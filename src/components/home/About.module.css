@@ -223,21 +223,58 @@
   --art-hover: rotate(-9deg) scale(1.04);
 }
 
-/* Card 2: the shot counter, in the brand's dark + red */
-.rule {
-  display: block;
-  width: 56px;
-  height: 3px;
-  margin-top: 22px;
-  border-radius: 999px;
-  background: var(--c-red);
+/* Card 2: the shot counter. Everything is sized from the card's width (cqw), so the composition holds at any size. */
+.shots {
+  container-type: inline-size;
+  font-family: var(--nf-inter-tight-italic), var(--font-ui);
+  font-style: italic;
+  background:
+    radial-gradient(70% 34% at 100% 0%, rgba(110, 16, 14, 0.55), transparent 70%),
+    radial-gradient(75% 30% at 0% 100%, rgba(150, 22, 18, 0.85), transparent 72%),
+    radial-gradient(65% 30% at 100% 100%, rgba(140, 20, 16, 0.7), transparent 72%),
+    radial-gradient(60% 24% at 0% 56%, rgba(44, 58, 78, 0.6), transparent 72%), #0b0c0f;
 }
+.shotsHead {
+  margin: 0;
+  font: inherit;
+}
+.shotsPre,
+.shotsNum,
+.shotsCap {
+  position: absolute;
+  z-index: 3;
+  left: 12cqw;
+}
+.shotsPre {
+  top: 12cqw;
+  font-size: 9.2cqw;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.shotsNum {
+  top: 20cqw;
+  font-size: 34cqw;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: #f03a2d;
+}
+.shotsCap {
+  top: 56cqw;
+  font-size: 9.4cqw;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
 .dial {
   position: absolute;
   z-index: 2;
-  top: 34%;
-  right: 4%;
-  width: min(58%, 300px);
+  left: 35.7cqw;
+  top: 70cqw;
+  width: 52cqw;
   aspect-ratio: 1;
   pointer-events: none;
 }
@@ -249,14 +286,14 @@
 }
 .tick,
 .tickLit {
-  stroke-width: 1.4;
+  stroke-width: 1.7;
   stroke-linecap: round;
 }
 .tick {
-  stroke: rgba(255, 255, 255, 0.85);
+  stroke: #fff;
 }
 .tickLit {
-  stroke: var(--c-red);
+  stroke: #f03a2d;
 }
 .dialLabel {
   position: absolute;
@@ -268,30 +305,28 @@
   text-align: center;
 }
 .dialLabel span {
-  font-size: clamp(2.6rem, 5vw, 4rem);
-  font-weight: 600;
+  font-size: 12.5cqw;
+  font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
 }
 .dialLabel small {
-  margin-top: 4px;
-  font-size: 0.95rem;
-  color: rgba(255, 255, 255, 0.7);
+  margin-top: 1cqw;
+  font-size: 6.2cqw;
+  font-weight: 500;
 }
 
-/* Card 2 — dark, with the label's red glow */
-.dark {
-  background:
-    radial-gradient(90% 60% at 18% 112%, #8a1410 0%, rgba(138, 20, 16, 0) 62%),
-    radial-gradient(80% 60% at 100% 0%, #3a0c0a, transparent 70%), #0d0d0f;
-}
-.canArtLying {
-  right: -30%;
-  bottom: -8%;
-  width: 112%;
+.shotsCan {
+  z-index: 4;
+  left: 1.3cqw;
+  top: 77cqw;
+  width: 140cqw;
   aspect-ratio: 1;
-  transform: rotate(-64deg);
-  --art-hover: rotate(-64deg) scale(1.04);
+  transform: rotate(-50deg);
+  --art-hover: rotate(-50deg) scale(1.03);
+}
+.shotsCan img {
+  filter: drop-shadow(0 4cqw 4cqw rgba(0, 0, 0, 0.5));
 }
 
 /* Card 3 — the real photo */
@@ -324,6 +359,12 @@
   }
   .card {
     min-height: clamp(420px, 110vw, 560px);
+  }
+  .shots {
+    width: min(100%, 440px);
+    min-height: 0;
+    aspect-ratio: 0.56;
+    margin-inline: auto;
   }
 }
 

@@ -39,7 +39,15 @@ const playfair = Playfair_Display({
 });
 // New design system: one grotesque family, weights 400–600.
 const interTight = Inter_Tight({ subsets: ['latin'], display: 'swap', variable: '--nf-inter-tight' });
-const fontVars = [bebas, cormorant, dmSans, playfair, interTight].map((f) => f.variable).join(' ');
+// Italic cut used only by the "200 shots" card, so it is not preloaded.
+const interTightItalic = Inter_Tight({
+  subsets: ['latin'],
+  style: ['italic'],
+  display: 'swap',
+  preload: false,
+  variable: '--nf-inter-tight-italic',
+});
+const fontVars = [bebas, cormorant, dmSans, playfair, interTight, interTightItalic].map((f) => f.variable).join(' ');
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
