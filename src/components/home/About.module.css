@@ -223,6 +223,62 @@
   --art-hover: rotate(-9deg) scale(1.04);
 }
 
+/* Card 2: the shot counter, in the brand's dark + red */
+.rule {
+  display: block;
+  width: 56px;
+  height: 3px;
+  margin-top: 22px;
+  border-radius: 999px;
+  background: var(--c-red);
+}
+.dial {
+  position: absolute;
+  z-index: 2;
+  top: 34%;
+  right: 4%;
+  width: min(58%, 300px);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.dial svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tick,
+.tickLit {
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.tick {
+  stroke: rgba(255, 255, 255, 0.85);
+}
+.tickLit {
+  stroke: var(--c-red);
+}
+.dialLabel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  color: #fff;
+  text-align: center;
+}
+.dialLabel span {
+  font-size: clamp(2.6rem, 5vw, 4rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.dialLabel small {
+  margin-top: 4px;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
 /* Card 2 — dark, with the label's red glow */
 .dark {
   background:
@@ -230,9 +286,9 @@
     radial-gradient(80% 60% at 100% 0%, #3a0c0a, transparent 70%), #0d0d0f;
 }
 .canArtLying {
-  right: -34%;
-  bottom: -2%;
-  width: 124%;
+  right: -30%;
+  bottom: -8%;
+  width: 112%;
   aspect-ratio: 1;
   transform: rotate(-64deg);
   --art-hover: rotate(-64deg) scale(1.04);

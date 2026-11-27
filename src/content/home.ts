@@ -6,13 +6,20 @@
 export const whyCards = [
   {
     num: '01',
-    img: 'lifestyle-trek.webp',
-    title: 'High Altitude & Pilgrimage',
-    desc: 'Every year thousands travel to Kedarnath, Badrinath, Ladakh, Sikkim. As altitude rises, oxygen drops. Breathlessness, fatigue, headache and dizziness follow.',
-    list: ['Pilgrims fulfilling faith', 'Bikers conquering terrain', 'Travellers & photographers'],
+    img: 'lifestyle-gym.webp',
+    title: 'Fitness & Athletes',
+    desc: 'Physical exertion increases oxygen demand. breathEN supports muscle recovery, reduces fatigue, improves alertness and restores energy faster after intense sessions.',
+    list: ['Athletes & gym users', 'Cyclists & runners', 'Sports professionals'],
   },
   {
     num: '02',
+    img: 'lifestyle-yoga.webp',
+    title: 'Physiotherapy & Rehabilitation',
+    desc: 'It can be incorporated into exercise routines, mobility training and recovery breaks to support breathing comfort and help patients feel refreshed during physical activity.',
+    list: ['Physiotherapy clinics', 'Rehabilitation centres'],
+  },
+  {
+    num: '03',
     img: 'lifestyle-yoga.webp',
     title: 'Elderly & Vulnerable',
     desc: 'With age, lung capacity to exchange oxygen in the blood decreases. Walking, climbing stairs, travelling — simple activities become exhausting... and suffocating. breathEN provides gentle, immediate comfort.',
@@ -23,25 +30,18 @@ export const whyCards = [
     ],
   },
   {
-    num: '03',
+    num: '04',
     img: 'lifestyle-fire.webp',
-    title: 'First Aid & Emergency',
+    title: 'Prevention for Emergency Situations',
     desc: 'Emergencies give no warnings. Fire incidents, factory accidents, smoke, chemical and gases exposure, sudden breathlessness — breathEN acts as immediate temporary oxygen boost before help arrives.',
     list: ['Police & fire rescue teams', 'Factory and industrial staff and personnel', 'Residential building dwellers'],
   },
   {
-    num: '04',
-    img: 'lifestyle-office.webp',
-    title: 'Indoor Professionals',
-    desc: 'Millions spend 8–12 hours indoors daily. AC environments have lower oxygen, higher CO₂ — causing mental fatigue, low productivity, sleepiness and headaches.',
-    list: ['Office workers & IT professionals', 'Designers & students', 'Anyone working indoors'],
-  },
-  {
     num: '05',
-    img: 'lifestyle-gym.webp',
-    title: 'Fitness & Athletes',
-    desc: 'Physical exertion increases oxygen demand. breathEN supports muscle recovery, reduces fatigue, improves alertness and restores energy faster after intense sessions.',
-    list: ['Athletes & gym users', 'Cyclists & runners', 'Sports professionals'],
+    img: 'lifestyle-trek.webp',
+    title: 'High Altitude & Pilgrimage',
+    desc: 'Every year thousands travel to Kedarnath, Badrinath, Ladakh, Sikkim. As altitude rises, oxygen drops. Breathlessness, fatigue, headache and dizziness follow.',
+    list: ['Pilgrims fulfilling faith', 'Bikers conquering terrain', 'Travellers & photographers'],
   },
 ];
 

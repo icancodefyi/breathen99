@@ -69,10 +69,22 @@ export default function Product() {
 
         {/* How to use */}
         <Reveal className={styles.howto}>
-          <span className={styles.label}>Instructions for Use</span>
-          <h3 className={styles.subTitle}>
-            Simple as Taking a <span>Breath.</span>
-          </h3>
+          <div className={styles.howHead}>
+            <div className={styles.howCopy}>
+              <span className={styles.label}>Instructions for Use</span>
+              <h3 className={styles.subTitle}>
+                Simple as Taking a <span>Breath.</span>
+              </h3>
+            </div>
+            <div className={styles.howPhoto}>
+              <Image
+                src="/assets/brand/how-to/use-mouthpiece.webp"
+                alt="Close-up of a man breathing from the breathEN canister through its red mouthpiece"
+                fill
+                sizes="(max-width: 900px) 100vw, 40vw"
+              />
+            </div>
+          </div>
           <ol className={styles.steps}>
             {howToSteps.map((s) => (
               <li key={s.n} className={styles.step}>
