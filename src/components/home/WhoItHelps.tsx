@@ -41,8 +41,8 @@ export default function WhoItHelps() {
           <figure className={styles.photo}>
             <div className={styles.photoFrame}>
               <Image
-                src="/assets/person-using.jpg"
-                alt="Person using breathEN"
+                src="/assets/brand/lifestyle/person-using-canister.webp"
+                alt="Man breathing from the breathEN canister through its red mouthpiece"
                 fill
                 sizes="(max-width: 900px) 100vw, 40vw"
               />

@@ -360,11 +360,26 @@
   .card {
     min-height: clamp(420px, 110vw, 560px);
   }
+  .canArt {
+    right: -6%;
+    bottom: -12%;
+    width: 80%;
+  }
   .shots {
     width: min(100%, 440px);
     min-height: 0;
-    aspect-ratio: 0.56;
+    aspect-ratio: 0.66;
     margin-inline: auto;
+  }
+}
+
+/* Tablet: two columns, with the photo card spanning the full row */
+@media (min-width: 601px) and (max-width: 900px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wide {
+    grid-column: 1 / -1;
   }
 }
 

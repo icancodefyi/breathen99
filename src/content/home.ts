@@ -20,7 +20,7 @@ export const whyCards = [
   },
   {
     num: '03',
-    img: 'lifestyle-yoga.webp',
+    img: 'brand/lifestyle/elderly-rehab.webp',
     title: 'Elderly & Vulnerable',
     desc: 'With age, lung capacity to exchange oxygen in the blood decreases. Walking, climbing stairs, travelling — simple activities become exhausting... and suffocating. breathEN provides gentle, immediate comfort.',
     list: [

@@ -24,14 +24,9 @@ export default function HowToVideo() {
         />
       ) : (
         <button type="button" className={styles.poster} onClick={() => setPlaying(true)} aria-label="Play how-to video">
-          {/* Remote YouTube still: a plain img avoids the optimiser's remote-image config. */}
+          {/* Local still (the mouthpiece photo), so the poster never depends on a YouTube thumbnail. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            className={styles.still}
-            src={`https://i.ytimg.com/vi/${VIDEO_ID}/hqdefault.jpg`}
-            alt=""
-            loading="lazy"
-          />
+          <img className={styles.still} src="/assets/brand/how-to/use-mouthpiece.webp" alt="" loading="lazy" />
           <span className={styles.play} aria-hidden="true">
             <svg viewBox="0 0 24 24">
               <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />

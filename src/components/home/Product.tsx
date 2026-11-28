@@ -14,7 +14,9 @@ export default function Product() {
           <h2 id="product-title" className={styles.title}>
             Everything You Need.
             <br />
-            <span>Nothing</span> You Don&apos;t.
+            <span className={styles.line}>
+              <span>Nothing</span> You Don&apos;t.
+            </span>
           </h2>
         </Reveal>
 
@@ -69,22 +71,10 @@ export default function Product() {
 
         {/* How to use */}
         <Reveal className={styles.howto}>
-          <div className={styles.howHead}>
-            <div className={styles.howCopy}>
-              <span className={styles.label}>Instructions for Use</span>
-              <h3 className={styles.subTitle}>
-                Simple as Taking a <span>Breath.</span>
-              </h3>
-            </div>
-            <div className={styles.howPhoto}>
-              <Image
-                src="/assets/brand/how-to/use-mouthpiece.webp"
-                alt="Close-up of a man breathing from the breathEN canister through its red mouthpiece"
-                fill
-                sizes="(max-width: 900px) 100vw, 40vw"
-              />
-            </div>
-          </div>
+          <span className={styles.label}>Instructions for Use</span>
+          <h3 className={styles.subTitle}>
+            Simple as Taking a <span>Breath.</span>
+          </h3>
           <ol className={styles.steps}>
             {howToSteps.map((s) => (
               <li key={s.n} className={styles.step}>

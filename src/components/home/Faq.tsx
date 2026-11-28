@@ -25,7 +25,7 @@ export default function Faq() {
             Buy Now
           </Button>
           <div className={styles.art} aria-hidden="true">
-            <Image src="/assets/brand/shots/can-front.png" alt="" fill sizes="(max-width: 900px) 80vw, 30vw" />
+            <Image src="/assets/brand/shots/can-hero.png" alt="" fill sizes="(max-width: 900px) 80vw, 30vw" />
           </div>
         </Reveal>
 

@@ -16,7 +16,7 @@
 }
 .title {
   margin: 0;
-  font-size: clamp(2.6rem, 5.6vw, 5.4rem);
+  font-size: clamp(2.2rem, 5.6vw, 5.4rem);
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.045em;
@@ -26,8 +26,10 @@
 .subTitle span {
   color: var(--c-ink-3);
 }
-.title span {
+.title .line {
   display: block;
+  white-space: nowrap;
+  color: var(--c-ink);
 }
 .subTitle {
   margin: 0;
@@ -406,35 +408,4 @@
 /* How-to video, full width under the steps */
 .video {
   margin-top: clamp(40px, 5vw, 64px);
-}
-
-/* How-to header: heading on the left, the mouthpiece photo on the right */
-.howHead {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: clamp(28px, 4vw, 64px);
-  align-items: end;
-}
-.howCopy {
-  align-self: center;
-}
-.howPhoto {
-  position: relative;
-  aspect-ratio: 1 / 1;
-  border-radius: var(--radius-card);
-  overflow: hidden;
-  background: var(--c-surface);
-}
-.howPhoto img {
-  object-fit: cover;
-  object-position: 50% 40%;
-}
-
-@media (max-width: 900px) {
-  .howHead {
-    grid-template-columns: 1fr;
-  }
-  .howPhoto {
-    aspect-ratio: 4 / 3;
-  }
 }

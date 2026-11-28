@@ -68,7 +68,7 @@ export default function About() {
             </Button>
           </div>
           <div className={styles.introArt} aria-hidden="true">
-            <Image src="/assets/brand/shots/can-front.png" alt="" fill sizes="(max-width: 900px) 100vw, 40vw" />
+            <Image src="/assets/brand/shots/can-front-cutout.png" alt="" fill sizes="(max-width: 900px) 100vw, 40vw" />
           </div>
         </Reveal>
 
@@ -122,7 +122,7 @@ export default function About() {
             </div>
           </Reveal>
 
-          <Reveal delay={200}>
+          <Reveal delay={200} className={styles.wide}>
             <div className={`${styles.card} ${styles.photo}`}>
               <div className={styles.stat}>
                 <span className={styles.pre} aria-hidden="true" />
