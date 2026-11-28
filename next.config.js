@@ -37,6 +37,9 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: {
+    // Serve image files as they are. The optimiser's /_next/image route returns 404 for
+    // several sizes on the Netlify deploy, so photos were missing on the live site.
+    unoptimized: true,
     formats: ['image/avif', 'image/webp'],
   },
   async headers() {
