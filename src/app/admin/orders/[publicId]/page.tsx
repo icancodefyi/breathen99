@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import styles from '@/components/admin/admin.module.css';
 import PageHead from '@/components/admin/PageHead';
 import FulfilmentForm from '@/components/admin/FulfilmentForm';
 import { orderPublicIdSchema } from '@/lib/validation/admin';
 import { requireAdminPage } from '@/server/services/admin-auth';
 import { getAdminOrder } from '@/server/services/admin-orders';
 import { orderRef } from '@/server/emails/templates';
+import { BADGE, badgeTone } from '@/components/ui/Badge';
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 const when = (d?: Date) =>
@@ -23,8 +23,11 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ pub
   const p = o.pricing;
 
   return (
-    <main className={styles.main}>
-      <Link href="/admin/orders" className={styles.back}>
+    <main className="mx-auto max-w-[1240px] px-[clamp(20px,4vw,48px)] pb-[104px] pt-[clamp(32px,4.5vw,64px)]">
+      <Link
+        href="/admin/orders"
+        className="mb-[22px] inline-block text-small text-ink-3 no-underline transition-colors duration-300 hover:text-ink"
+      >
         ← All orders
       </Link>
       <PageHead
@@ -32,16 +35,16 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ pub
         title={orderRef(o)}
         lede={
           <>
-            <span className={`${styles.badge} ${styles[o.status]}`}>{o.status}</span>{' '}
-            <span className={`${styles.badge} ${styles[f]}`}>{f}</span>
+            <span className={`${BADGE} ${badgeTone(o.status)}`}>{o.status}</span>{' '}
+            <span className={`${BADGE} ${badgeTone(f)}`}>{f}</span>
           </>
         }
       />
 
-      <div className={styles.grid}>
-        <section className={styles.card}>
-          <h2 className={styles.cardTitle}>Customer</h2>
-          <dl className={styles.dl}>
+      <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(300px,1fr))]">
+        <section className="mb-4 rounded-(--radius-card) bg-surface p-[clamp(22px,3vw,36px)]">
+          <h2 className="mb-5 mt-0 text-h3 font-medium tracking-[-0.025em] text-ink">Customer</h2>
+          <dl className="m-0 grid grid-cols-[150px_1fr] gap-x-4 gap-y-3 text-body [&_dt]:font-normal [&_dt]:text-ink-3 [&_dd]:m-0 [&_dd]:break-words">
             <dt>Name</dt>
             <dd>{o.customer.name}</dd>
             <dt>Phone</dt>
@@ -59,9 +62,9 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ pub
           </dl>
         </section>
 
-        <section className={styles.card}>
-          <h2 className={styles.cardTitle}>Payment</h2>
-          <dl className={styles.dl}>
+        <section className="mb-4 rounded-(--radius-card) bg-surface p-[clamp(22px,3vw,36px)]">
+          <h2 className="mb-5 mt-0 text-h3 font-medium tracking-[-0.025em] text-ink">Payment</h2>
+          <dl className="m-0 grid grid-cols-[150px_1fr] gap-x-4 gap-y-3 text-body [&_dt]:font-normal [&_dt]:text-ink-3 [&_dd]:m-0 [&_dd]:break-words">
             <dt>Quantity</dt>
             <dd>{o.qty}</dd>
             <dt>Subtotal</dt>
@@ -87,16 +90,20 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ pub
           </dl>
           {o.status === 'paid' && (
             <p style={{ marginTop: 20 }}>
-              <a className={styles.btnGhost} href={`/api/orders/${o.publicId}/invoice`} download>
+              <a
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-(--radius-pill) border px-6 py-[0.85rem] font-sans text-[0.92rem] font-medium leading-none no-underline transition-[background-color,transform,border-color] duration-300 ease-[var(--ease-out)] hover:-translate-y-px disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 border-line-strong bg-transparent text-ink hover:border-ink hover:bg-white"
+                href={`/api/orders/${o.publicId}/invoice`}
+                download
+              >
                 Download invoice (PDF)
               </a>
             </p>
           )}
         </section>
 
-        <section className={styles.card}>
-          <h2 className={styles.cardTitle}>Source</h2>
-          <dl className={styles.dl}>
+        <section className="mb-4 rounded-(--radius-card) bg-surface p-[clamp(22px,3vw,36px)]">
+          <h2 className="mb-5 mt-0 text-h3 font-medium tracking-[-0.025em] text-ink">Source</h2>
+          <dl className="m-0 grid grid-cols-[150px_1fr] gap-x-4 gap-y-3 text-body [&_dt]:font-normal [&_dt]:text-ink-3 [&_dd]:m-0 [&_dd]:break-words">
             <dt>Creator</dt>
             <dd>
               {o.attribution?.creatorSlug ? (
@@ -114,17 +121,17 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ pub
           </dl>
         </section>
 
-        <section className={styles.card}>
-          <h2 className={styles.cardTitle}>Fulfilment</h2>
+        <section className="mb-4 rounded-(--radius-card) bg-surface p-[clamp(22px,3vw,36px)]">
+          <h2 className="mb-5 mt-0 text-h3 font-medium tracking-[-0.025em] text-ink">Fulfilment</h2>
           <FulfilmentForm publicId={o.publicId} status={f} note={o.fulfilment?.note ?? ''} />
-          <p className={styles.muted} style={{ marginTop: 12 }}>
+          <p className="text-caption text-ink-3" style={{ marginTop: 12 }}>
             Last updated: {when(o.fulfilment?.updatedAt)}
           </p>
         </section>
 
-        <section className={styles.card}>
-          <h2 className={styles.cardTitle}>Timeline</h2>
-          <dl className={styles.dl}>
+        <section className="mb-4 rounded-(--radius-card) bg-surface p-[clamp(22px,3vw,36px)]">
+          <h2 className="mb-5 mt-0 text-h3 font-medium tracking-[-0.025em] text-ink">Timeline</h2>
+          <dl className="m-0 grid grid-cols-[150px_1fr] gap-x-4 gap-y-3 text-body [&_dt]:font-normal [&_dt]:text-ink-3 [&_dd]:m-0 [&_dd]:break-words">
             <dt>Created</dt>
             <dd>{when(o.createdAt)}</dd>
             <dt>Paid</dt>

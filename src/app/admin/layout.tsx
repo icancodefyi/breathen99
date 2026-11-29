@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import styles from '@/components/admin/admin.module.css';
 import AdminShell from '@/components/admin/AdminShell';
 import { isAdminAuthenticated } from '@/server/services/admin-auth';
 
@@ -16,9 +15,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   // Signed out: no navigation, just the brand above the sign-in form.
   return (
-    <div className={styles.shell} data-signed-out>
-      <header className={styles.loginBar}>
-        <span className={styles.brand}>
+    <div className="min-h-screen bg-bg font-sans text-ink">
+      <header className="flex items-center border-b border-line px-(--gutter) py-[22px]">
+        <span className="text-[1.15rem] font-medium tracking-[-0.04em] text-ink no-underline [&_span]:text-red">
           breath<span>EN</span> admin
         </span>
       </header>

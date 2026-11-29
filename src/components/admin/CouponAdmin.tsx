@@ -1,8 +1,8 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import styles from './admin.module.css';
 import { send, todayIst } from './api';
+import { CONTROL } from '@/components/ui/controls';
 
 export interface CouponFields {
   code: string;
@@ -25,10 +25,10 @@ export function CouponFieldInputs(props: {
 }) {
   return (
     <>
-      <label className={styles.field}>
+      <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
         Discount %
         <input
-          className={styles.input}
+          className={CONTROL}
           type="number"
           min={1}
           max={90}
@@ -37,20 +37,20 @@ export function CouponFieldInputs(props: {
           required
         />
       </label>
-      <label className={styles.field}>
+      <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
         Max uses (blank = no limit)
         <input
-          className={styles.input}
+          className={CONTROL}
           type="number"
           min={1}
           value={props.limit}
           onChange={(e) => props.setLimit(e.target.value)}
         />
       </label>
-      <label className={styles.field}>
+      <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
         Expires on (blank = never)
         <input
-          className={styles.input}
+          className={CONTROL}
           type="date"
           min={todayIst()}
           value={props.expires}
@@ -96,21 +96,21 @@ export function CouponForm() {
   }
 
   return (
-    <form onSubmit={submit} className={styles.filters} aria-label="Create a coupon">
-      <label className={styles.field}>
+    <form onSubmit={submit} className="mb-5 flex flex-wrap items-end gap-3.5" aria-label="Create a coupon">
+      <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
         Name
         <input
-          className={styles.input}
+          className={CONTROL}
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Diwali sale"
           maxLength={80}
         />
       </label>
-      <label className={styles.field}>
+      <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
         Code
         <input
-          className={styles.input}
+          className={CONTROL}
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase())}
           placeholder="DIWALI10"
@@ -126,11 +126,19 @@ export function CouponForm() {
         expires={expires}
         setExpires={setExpires}
       />
-      <button type="submit" className={styles.btn} disabled={busy}>
+      <button
+        type="submit"
+        className="inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-(--radius-pill) border px-6 py-[0.85rem] font-sans text-[0.92rem] font-medium leading-none no-underline transition-[background-color,transform,border-color] duration-300 ease-[var(--ease-out)] hover:-translate-y-px disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 border-ink bg-ink text-white hover:bg-ink-hover"
+        disabled={busy}
+      >
         {busy ? 'Creating…' : 'Create coupon'}
       </button>
       {msg && (
-        <p role="status" className={msg.ok ? styles.ok : styles.error} style={{ width: '100%' }}>
+        <p
+          role="status"
+          className={msg.ok ? 'mt-2.5 text-small text-success' : 'mt-2.5 text-small text-red-deep'}
+          style={{ width: '100%' }}
+        >
           {msg.text}
         </p>
       )}
@@ -169,10 +177,10 @@ export function CouponEditForm({ coupon }: { coupon: CouponFields }) {
   }
 
   return (
-    <form onSubmit={submit} className={styles.filters} aria-label="Edit coupon">
-      <label className={styles.field}>
+    <form onSubmit={submit} className="mb-5 flex flex-wrap items-end gap-3.5" aria-label="Edit coupon">
+      <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
         Name
-        <input className={styles.input} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+        <input className={CONTROL} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
       </label>
       <CouponFieldInputs
         pct={pct}
@@ -182,11 +190,19 @@ export function CouponEditForm({ coupon }: { coupon: CouponFields }) {
         expires={expires}
         setExpires={setExpires}
       />
-      <button type="submit" className={styles.btn} disabled={busy}>
+      <button
+        type="submit"
+        className="inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-(--radius-pill) border px-6 py-[0.85rem] font-sans text-[0.92rem] font-medium leading-none no-underline transition-[background-color,transform,border-color] duration-300 ease-[var(--ease-out)] hover:-translate-y-px disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 border-ink bg-ink text-white hover:bg-ink-hover"
+        disabled={busy}
+      >
         {busy ? 'Saving…' : 'Save changes'}
       </button>
       {msg && (
-        <p role="status" className={msg.ok ? styles.ok : styles.error} style={{ width: '100%' }}>
+        <p
+          role="status"
+          className={msg.ok ? 'mt-2.5 text-small text-success' : 'mt-2.5 text-small text-red-deep'}
+          style={{ width: '100%' }}
+        >
           {msg.text}
         </p>
       )}
@@ -215,10 +231,15 @@ export function CouponToggle({ code, active }: { code: string; active: boolean }
 
   return (
     <>
-      <button type="button" className={styles.btnGhost} onClick={toggle} disabled={busy}>
+      <button
+        type="button"
+        className="inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-(--radius-pill) border px-6 py-[0.85rem] font-sans text-[0.92rem] font-medium leading-none no-underline transition-[background-color,transform,border-color] duration-300 ease-[var(--ease-out)] hover:-translate-y-px disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 border-line-strong bg-transparent text-ink hover:border-ink hover:bg-white"
+        onClick={toggle}
+        disabled={busy}
+      >
         {active ? 'Turn off' : 'Turn on'}
       </button>
-      {err && <span className={styles.error}>{err}</span>}
+      {err && <span className="mt-2.5 text-small text-red-deep">{err}</span>}
     </>
   );
 }

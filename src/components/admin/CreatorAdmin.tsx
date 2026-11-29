@@ -1,9 +1,9 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import styles from './admin.module.css';
 import { send } from './api';
 import { CouponFieldInputs } from './CouponAdmin';
+import { CONTROL } from '@/components/ui/controls';
 
 const slugFrom = (name: string) =>
   name
@@ -50,11 +50,11 @@ export function CreatorForm() {
   }
 
   return (
-    <form onSubmit={submit} className={styles.filters} aria-label="Create a creator">
-      <label className={styles.field}>
+    <form onSubmit={submit} className="mb-5 flex flex-wrap items-end gap-3.5" aria-label="Create a creator">
+      <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
         Creator name
         <input
-          className={styles.input}
+          className={CONTROL}
           value={name}
           onChange={(e) => {
             setName(e.target.value);
@@ -65,10 +65,10 @@ export function CreatorForm() {
           required
         />
       </label>
-      <label className={styles.field}>
+      <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
         Link name (/c/…)
         <input
-          className={styles.input}
+          className={CONTROL}
           value={slug}
           onChange={(e) => {
             setSlugTouched(true);
@@ -79,20 +79,20 @@ export function CreatorForm() {
           required
         />
       </label>
-      <label className={styles.field}>
+      <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
         Instagram handle
         <input
-          className={styles.input}
+          className={CONTROL}
           value={handle}
           onChange={(e) => setHandle(e.target.value)}
           placeholder="@riya"
           maxLength={60}
         />
       </label>
-      <label className={styles.field}>
+      <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
         Coupon code (blank = link name)
         <input
-          className={styles.input}
+          className={CONTROL}
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase())}
           placeholder="RIYA"
@@ -107,11 +107,15 @@ export function CreatorForm() {
         expires={expires}
         setExpires={setExpires}
       />
-      <button type="submit" className={styles.btn} disabled={busy}>
+      <button
+        type="submit"
+        className="inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-(--radius-pill) border px-6 py-[0.85rem] font-sans text-[0.92rem] font-medium leading-none no-underline transition-[background-color,transform,border-color] duration-300 ease-[var(--ease-out)] hover:-translate-y-px disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 border-ink bg-ink text-white hover:bg-ink-hover"
+        disabled={busy}
+      >
         {busy ? 'Creating…' : 'Add creator'}
       </button>
       {msg && (
-        <p role="status" className={styles.error} style={{ width: '100%' }}>
+        <p role="status" className="mt-2.5 text-small text-red-deep" style={{ width: '100%' }}>
           {msg.text}
         </p>
       )}
@@ -152,28 +156,32 @@ export function CreatorEditForm({
   }
 
   return (
-    <div className={styles.stack}>
+    <div className="grid gap-4">
       <form
-        className={styles.filters}
+        className="mb-5 flex flex-wrap items-end gap-3.5"
         onSubmit={(e) => {
           e.preventDefault();
           void save({ name: n.trim(), handle: h.trim() || null }, 'Saved.');
         }}
       >
-        <label className={styles.field}>
+        <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
           Name
-          <input className={styles.input} value={n} onChange={(e) => setN(e.target.value)} maxLength={80} required />
+          <input className={CONTROL} value={n} onChange={(e) => setN(e.target.value)} maxLength={80} required />
         </label>
-        <label className={styles.field}>
+        <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
           Instagram handle
-          <input className={styles.input} value={h} onChange={(e) => setH(e.target.value)} maxLength={60} />
+          <input className={CONTROL} value={h} onChange={(e) => setH(e.target.value)} maxLength={60} />
         </label>
-        <button type="submit" className={styles.btn} disabled={busy}>
+        <button
+          type="submit"
+          className="inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-(--radius-pill) border px-6 py-[0.85rem] font-sans text-[0.92rem] font-medium leading-none no-underline transition-[background-color,transform,border-color] duration-300 ease-[var(--ease-out)] hover:-translate-y-px disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 border-ink bg-ink text-white hover:bg-ink-hover"
+          disabled={busy}
+        >
           Save
         </button>
         <button
           type="button"
-          className={styles.btnGhost}
+          className="inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-(--radius-pill) border px-6 py-[0.85rem] font-sans text-[0.92rem] font-medium leading-none no-underline transition-[background-color,transform,border-color] duration-300 ease-[var(--ease-out)] hover:-translate-y-px disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 border-line-strong bg-transparent text-ink hover:border-ink hover:bg-white"
           disabled={busy}
           onClick={() => void save({ active: !active }, active ? 'Link switched off.' : 'Link switched on.')}
         >
@@ -181,7 +189,7 @@ export function CreatorEditForm({
         </button>
       </form>
       {msg && (
-        <p role="status" className={msg.ok ? styles.ok : styles.error}>
+        <p role="status" className={msg.ok ? 'mt-2.5 text-small text-success' : 'mt-2.5 text-small text-red-deep'}>
           {msg.text}
         </p>
       )}
@@ -214,29 +222,33 @@ export function LinkBuilder({ siteUrl, slug }: { siteUrl: string; slug: string }
   }
 
   return (
-    <div className={styles.stack}>
-      <div className={styles.filters}>
-        <label className={styles.field}>
+    <div className="grid gap-4">
+      <div className="mb-5 flex flex-wrap items-end gap-3.5">
+        <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
           utm_source
-          <input className={styles.input} value={source} onChange={(e) => setSource(e.target.value)} />
+          <input className={CONTROL} value={source} onChange={(e) => setSource(e.target.value)} />
         </label>
-        <label className={styles.field}>
+        <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
           utm_medium
-          <input className={styles.input} value={medium} onChange={(e) => setMedium(e.target.value)} />
+          <input className={CONTROL} value={medium} onChange={(e) => setMedium(e.target.value)} />
         </label>
-        <label className={styles.field}>
+        <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
           utm_campaign (optional)
           <input
-            className={styles.input}
+            className={CONTROL}
             value={campaign}
             onChange={(e) => setCampaign(e.target.value)}
             placeholder="diwali-reel"
           />
         </label>
       </div>
-      <div className={styles.linkBox}>
+      <div className="flex flex-wrap items-center gap-3 break-all rounded-[20px] border border-line-strong bg-white py-3.5 pl-5 pr-3.5 text-small [&_code]:min-w-0 [&_code]:flex-[1_1_220px] [&_code]:font-sans">
         <code>{url}</code>
-        <button type="button" className={styles.btn} onClick={copy}>
+        <button
+          type="button"
+          className="inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-(--radius-pill) border px-6 py-[0.85rem] font-sans text-[0.92rem] font-medium leading-none no-underline transition-[background-color,transform,border-color] duration-300 ease-[var(--ease-out)] hover:-translate-y-px disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 border-ink bg-ink text-white hover:bg-ink-hover"
+          onClick={copy}
+        >
           {copied ? 'Copied' : 'Copy link'}
         </button>
       </div>

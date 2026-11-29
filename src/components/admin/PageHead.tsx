@@ -1,5 +1,3 @@
-import styles from './admin.module.css';
-
 /** Page header in the storefront's style: a small uppercase label over a large, tightly tracked title. */
 export default function PageHead({
   eyebrow,
@@ -17,21 +15,21 @@ export default function PageHead({
   children?: React.ReactNode;
 }) {
   return (
-    <div className={styles.pageHead}>
+    <div className="mb-[clamp(28px,4vw,44px)] flex flex-wrap items-end justify-between gap-5">
       <div>
-        <span className={styles.eyebrow}>{eyebrow}</span>
-        <h1 className={styles.h1}>
+        <span className="mb-3.5 block text-eyebrow font-medium uppercase text-ink-3">{eyebrow}</span>
+        <h1 className="m-0 text-display font-medium text-ink">
           {title}
           {muted && (
             <>
               {' '}
-              <span>{muted}</span>
+              <span className="text-ink-3">{muted}</span>
             </>
           )}
         </h1>
-        {lede && <p className={styles.lede}>{lede}</p>}
+        {lede && <p className="mb-0 mt-3.5 max-w-[56ch] text-body text-ink-2">{lede}</p>}
       </div>
-      {children && <div className={styles.headActions}>{children}</div>}
+      {children && <div className="flex flex-wrap items-center gap-2.5">{children}</div>}
     </div>
   );
 }

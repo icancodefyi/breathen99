@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import styles from './admin.module.css';
 import LogoutButton from './LogoutButton';
 
 const NAV = [
@@ -11,7 +10,11 @@ const NAV = [
   { href: '/admin/creators', label: 'Creators' },
   { href: '/admin/coupons', label: 'Coupons' },
   { href: '/admin/pricing', label: 'Prices' },
+  { href: '/admin/design-system', label: 'Design system' },
 ];
+
+const LINK =
+  'flex items-center rounded-(--radius-pill) px-4 py-3 text-[0.95rem] font-medium tracking-[-0.005em] text-ink-2 no-underline transition-[background-color,color] duration-300 ease-[var(--ease-out)] hover:bg-surface hover:text-ink aria-[current=page]:bg-ink aria-[current=page]:text-white';
 
 /** The signed-in admin frame: a sidebar on desktop, a slide-over menu on phones. */
 export default function AdminShell({ children }: { children: React.ReactNode }) {
@@ -20,21 +23,29 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const isActive = (href: string) => (href === '/admin' ? pathname === '/admin' : pathname.startsWith(href));
 
   return (
-    <div className={styles.shell}>
-      <aside id="admin-sidebar" className={styles.sidebar} data-open={open}>
-        <Link href="/admin" className={styles.sideBrand} onClick={() => setOpen(false)}>
-          <span className={styles.sideLogo}>
-            breath<b>EN</b>
+    <div className="min-h-screen bg-bg font-sans text-ink max-[900px]:block min-[901px]:grid min-[901px]:grid-cols-[248px_minmax(0,1fr)]">
+      <aside
+        id="admin-sidebar"
+        data-open={open}
+        className="sticky top-0 z-30 flex h-screen flex-col gap-10 border-r border-line bg-bg px-5 pb-6 pt-8 max-[900px]:fixed max-[900px]:inset-y-0 max-[900px]:left-0 max-[900px]:w-[min(300px,86vw)] max-[900px]:-translate-x-full max-[900px]:transition-transform max-[900px]:duration-[400ms] max-[900px]:ease-[var(--ease-out)] data-[open=true]:max-[900px]:translate-x-0 data-[open=true]:max-[900px]:shadow-[0_0_60px_rgba(11,11,12,0.18)]"
+      >
+        <Link
+          href="/admin"
+          className="flex flex-col gap-1.5 px-3.5 text-ink no-underline"
+          onClick={() => setOpen(false)}
+        >
+          <span className="text-[1.5rem] font-medium leading-none tracking-[-0.045em]">
+            breath<b className="font-medium text-red">EN</b>
           </span>
-          <small>Admin</small>
+          <small className="text-[0.72rem] font-medium uppercase tracking-[0.16em] text-ink-3">Admin</small>
         </Link>
 
-        <nav className={styles.sideNav} aria-label="Admin sections">
+        <nav className="flex flex-col gap-1" aria-label="Admin sections">
           {NAV.map((n) => (
             <Link
               key={n.href}
               href={n.href}
-              className={styles.sideLink}
+              className={LINK}
               aria-current={isActive(n.href) ? 'page' : undefined}
               onClick={() => setOpen(false)}
             >
@@ -43,21 +54,28 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           ))}
         </nav>
 
-        <div className={styles.sideFoot}>
-          <Link href="/" target="_blank" rel="noopener" className={styles.sideLink}>
+        <div className="mt-auto flex flex-col gap-0.5 border-t border-line pt-4">
+          <Link href="/" target="_blank" rel="noopener" className={LINK}>
             View store ↗
           </Link>
-          <LogoutButton className={styles.sideSignOut} />
+          <LogoutButton className="flex w-full cursor-pointer items-center rounded-(--radius-pill) border-0 bg-transparent px-4 py-3 text-left font-sans text-[0.95rem] font-medium text-ink-3 transition-[background-color,color] duration-300 ease-[var(--ease-out)] hover:bg-surface hover:text-ink" />
         </div>
       </aside>
 
-      {open && <button type="button" className={styles.scrim} aria-label="Close menu" onClick={() => setOpen(false)} />}
+      {open && (
+        <button
+          type="button"
+          className="fixed inset-0 z-20 cursor-default border-0 bg-[rgba(11,11,12,0.4)] min-[901px]:hidden"
+          aria-label="Close menu"
+          onClick={() => setOpen(false)}
+        />
+      )}
 
-      <div className={styles.content}>
-        <header className={styles.mobileBar}>
+      <div className="min-w-0">
+        <header className="sticky top-0 z-10 hidden items-center gap-3.5 border-b border-line bg-white/92 px-5 py-3 backdrop-blur-[12px] max-[900px]:flex">
           <button
             type="button"
-            className={styles.menuBtn}
+            className="grid h-[42px] w-[42px] cursor-pointer place-items-center rounded-(--radius-pill) border border-line-strong bg-white text-ink"
             aria-label="Open menu"
             aria-expanded={open}
             aria-controls="admin-sidebar"
@@ -76,8 +94,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
               <path d="M4 8h16M4 16h16" />
             </svg>
           </button>
-          <span className={styles.brand}>
-            breath<span>EN</span> admin
+          <span className="text-[1.15rem] font-medium tracking-[-0.04em] text-ink">
+            breath<span className="text-red">EN</span> admin
           </span>
         </header>
         {children}

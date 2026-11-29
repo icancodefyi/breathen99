@@ -1,8 +1,8 @@
 'use client';
 import { useState } from 'react';
 import Field from '@/components/ui/Field';
+import { Caption, H3 } from '@/components/ui/Type';
 import { contactSchema, type ContactTopic } from '@/lib/validation/contact';
-import styles from './ContactForm.module.css';
 
 type Values = {
   name: string;
@@ -67,16 +67,18 @@ export default function ContactForm() {
 
   if (done) {
     return (
-      <div className={styles.thanks} role="status">
-        <h2 className={styles.thanksTitle}>Thank you, we have your message.</h2>
-        <p>We usually reply within one working day. For anything urgent, WhatsApp is quickest.</p>
+      <div role="status" className="rounded-(--radius-card) bg-surface p-[clamp(24px,3vw,36px)]">
+        <H3 className="mb-2.5">Thank you, we have your message.</H3>
+        <p className="m-0 text-ink-2">
+          We usually reply within one working day. For anything urgent, WhatsApp is quickest.
+        </p>
       </div>
     );
   }
 
   return (
-    <form className={styles.form} onSubmit={submit} noValidate aria-label="Contact form">
-      <div className={styles.grid}>
+    <form className="grid gap-5" onSubmit={submit} noValidate aria-label="Contact form">
+      <div className="grid gap-5 md:grid-cols-2">
         <Field id="name" label="Full name" required error={errors.name}>
           {(p) => (
             <input {...p} type="text" autoComplete="name" value={values.name} onChange={set('name')} maxLength={100} />
@@ -123,25 +125,32 @@ export default function ContactForm() {
       </Field>
 
       {/* Hidden from people and screen readers. Bots tend to fill it in. */}
-      <div className={styles.trap} aria-hidden="true">
+      <div className="absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden="true">
         <label>
           Website
           <input tabIndex={-1} autoComplete="off" value={values.website} onChange={set('website')} />
         </label>
       </div>
 
-      <p className={styles.note}>
+      <Caption className="leading-[1.6]">
         We use your details only to reply to you. We do not share them or add you to a mailing list. Read our{' '}
-        <a href="/privacy-policy">Privacy Policy</a>.
-      </p>
+        <a href="/privacy-policy" className="text-ink underline">
+          Privacy Policy
+        </a>
+        .
+      </Caption>
 
       {errors.form && (
-        <p className={styles.error} role="alert">
+        <p className="m-0 text-small text-red-deep" role="alert">
           {errors.form}
         </p>
       )}
 
-      <button type="submit" className={styles.submit} disabled={busy}>
+      <button
+        type="submit"
+        disabled={busy}
+        className="w-fit cursor-pointer rounded-(--radius-pill) bg-ink px-[var(--btn-pad-x)] py-[var(--btn-pad-y)] font-sans text-(length:--fs-body) font-medium text-white transition-[background-color,transform] duration-300 ease-[var(--ease-out)] hover:-translate-y-px hover:bg-ink-hover disabled:cursor-wait disabled:opacity-60"
+      >
         {busy ? 'Sending…' : 'Send message'}
       </button>
     </form>

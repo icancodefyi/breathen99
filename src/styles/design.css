@@ -6,46 +6,7 @@
  * for brand moments. The five-step "breath scale" (--b-1 … --b-5) comes from the circles
  * on the can label. Component styles live in CSS Modules next to each component.
  */
-:root {
-  /* Canvas & ink */
-  --c-bg: #ffffff;
-  --c-surface: #f4f4f2;
-  --c-surface-2: #eaeae6;
-  --c-ink: #0b0b0c;
-  --c-ink-2: #4c4c52;
-  --c-ink-3: #8b8b92;
-  --c-line: rgba(11, 11, 12, 0.1);
-  --c-line-strong: rgba(11, 11, 12, 0.2);
-
-  /* Brand */
-  --c-red: #e4231b;
-  --c-red-deep: #b01712;
-
-  /* Breath scale — the label's circles, bright to near-black */
-  --b-1: #f04a2e;
-  --b-2: #d9231d;
-  --b-3: #a3151a;
-  --b-4: #6b0f0f;
-  --b-5: #2a0a08;
-
-  /* Sky (hero atmosphere) */
-  --sky-top: #5b8cbc;
-  --sky-mid: #93b8d9;
-  --sky-low: #d3e3f0;
-
-  /* Type */
-  --font-ui: var(--nf-inter-tight), system-ui, -apple-system, 'Segoe UI', sans-serif;
-
-  /* Layout */
-  --container: 1280px;
-  --gutter: clamp(20px, 4vw, 48px);
-  --nav-h: 88px; /* floating nav: 58px bar + 14px top + breathing room */
-  --section-y: clamp(88px, 11vw, 168px);
-  --radius-card: 28px;
-
-  /* Motion */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-}
+/* Tokens live in tokens.css (the single source). */
 
 html {
   scroll-behavior: smooth;

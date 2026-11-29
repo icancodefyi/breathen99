@@ -5,8 +5,9 @@ import { useSearchParams } from 'next/navigation';
 import { siteConfig } from '@/config/site';
 import { Tm } from '@/components/ui/Tm';
 import Button from '@/components/ui/Button';
+import { Card } from '@/components/ui/Surface';
+import { Caption, Display, Eyebrow, H3 } from '@/components/ui/Type';
 import CheckoutHeader from './CheckoutHeader';
-import styles from './ThankYouClient.module.css';
 
 interface PublicOrder {
   publicId: string;
@@ -125,9 +126,12 @@ export default function ThankYouClient() {
   return (
     <>
       <CheckoutHeader />
-      <main className={styles.main}>
-        <div className={styles.wrap}>
-          <div className={styles.status} data-state={paid ? 'paid' : failed ? 'failed' : 'wait'} aria-hidden="true">
+      <main className="pb-[clamp(64px,9vw,120px)] pt-[clamp(40px,7vw,88px)]">
+        <div className="mx-auto max-w-[640px] px-(--gutter) text-center">
+          <div
+            className={`mx-auto mb-7 grid h-[76px] w-[76px] place-items-center rounded-full text-white ${paid ? 'bg-success' : failed || state === 'missing' ? 'bg-red' : 'bg-ink'} [&_svg]:h-[34px] [&_svg]:w-[34px]`}
+            aria-hidden="true"
+          >
             {paid ? (
               <svg viewBox="0 0 24 24" fill="none">
                 <path
@@ -143,23 +147,23 @@ export default function ThankYouClient() {
                 <path d="M7 7l10 10M17 7L7 17" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
               </svg>
             ) : (
-              <span className={styles.spinner} />
+              <span className="h-[30px] w-[30px] animate-spin rounded-full border-[2.5px] border-white/30 border-t-white" />
             )}
           </div>
 
           <div aria-live="polite">
-            <span className={styles.label}>{label}</span>
-            <h1 className={styles.title}>{title}</h1>
-            <p className={styles.sub}>{sub}</p>
+            <Eyebrow>{label}</Eyebrow>
+            <Display>{title}</Display>
+            <p className="mx-auto mb-0 mt-5 max-w-[34em] text-body-lg text-ink-2">{sub}</p>
           </div>
 
           {state === 'ready' && order && (
             <>
-              <section className={styles.card} aria-labelledby="ty-details">
-                <h2 id="ty-details" className={styles.cardTitle}>
+              <Card className="mt-7 text-left">
+                <H3 id="ty-details" className="mb-[18px]">
                   Order details
-                </h2>
-                <dl className={styles.rows}>
+                </H3>
+                <dl className="m-0 [&>div]:flex [&>div]:justify-between [&>div]:gap-4 [&>div]:border-b [&>div]:border-line [&>div]:py-3 [&>div]:text-body [&>div:first-child]:pt-0 [&_dt]:text-ink-2 [&_dd]:m-0 [&_dd]:text-right [&_dd]:font-medium">
                   <div>
                     <dt>Order reference</dt>
                     <dd>{orderRef(order.publicId)}</dd>
@@ -174,22 +178,25 @@ export default function ThankYouClient() {
                     <dt>Shipping</dt>
                     <dd>Free</dd>
                   </div>
-                  <div className={styles.totalRow}>
+                  <div className="border-b-0 pb-0 text-h4">
                     <dt>{paid ? 'Amount paid' : 'Amount'}</dt>
                     <dd>{inr(order.amount)}</dd>
                   </div>
                 </dl>
-                {order.paymentId && <p className={styles.pid}>Payment ID: {order.paymentId}</p>}
-              </section>
+                {order.paymentId && <Caption className="mt-4 break-all">Payment ID: {order.paymentId}</Caption>}
+              </Card>
 
               {paid && (
-                <section className={styles.card} aria-labelledby="ty-next">
-                  <h2 id="ty-next" className={styles.cardTitle}>
+                <Card className="mt-7 text-left">
+                  <H3 id="ty-next" className="mb-[18px]">
                     What happens next
-                  </h2>
-                  <ol className={styles.steps}>
+                  </H3>
+                  <ol className="m-0 flex list-none flex-col gap-[18px] p-0 [&_li]:flex [&_li]:gap-3.5 [&_p]:m-0 [&_p]:text-body [&_p]:leading-[1.55] [&_p]:text-ink-2 [&_strong]:font-medium [&_strong]:text-ink [&_a]:text-ink [&_a]:underline-offset-[3px]">
                     <li>
-                      <span className={styles.stepNum} aria-hidden="true">
+                      <span
+                        className="mt-px grid h-7 w-7 flex-none place-items-center rounded-full bg-ink text-caption font-medium text-white"
+                        aria-hidden="true"
+                      >
                         1
                       </span>
                       <p>
@@ -200,7 +207,10 @@ export default function ThankYouClient() {
                       </p>
                     </li>
                     <li>
-                      <span className={styles.stepNum} aria-hidden="true">
+                      <span
+                        className="mt-px grid h-7 w-7 flex-none place-items-center rounded-full bg-ink text-caption font-medium text-white"
+                        aria-hidden="true"
+                      >
                         2
                       </span>
                       <p>
@@ -209,7 +219,10 @@ export default function ThankYouClient() {
                       </p>
                     </li>
                     <li>
-                      <span className={styles.stepNum} aria-hidden="true">
+                      <span
+                        className="mt-px grid h-7 w-7 flex-none place-items-center rounded-full bg-ink text-caption font-medium text-white"
+                        aria-hidden="true"
+                      >
                         3
                       </span>
                       <p>
@@ -217,12 +230,12 @@ export default function ThankYouClient() {
                       </p>
                     </li>
                   </ol>
-                </section>
+                </Card>
               )}
             </>
           )}
 
-          <div className={styles.actions}>
+          <div className="mt-9 flex flex-wrap justify-center gap-3">
             {(failed || (pending && gaveUp) || state === 'missing') && (
               <Button href="/checkout" variant="primary">
                 Try again
@@ -239,12 +252,12 @@ export default function ThankYouClient() {
             </Button>
           </div>
 
-          <p className={styles.help}>
+          <Caption className="mt-7 text-small [&_a]:text-ink [&_a]:underline-offset-[3px]">
             Questions? WhatsApp us on{' '}
             <a href={siteConfig.contact.whatsapp} target="_blank" rel="noopener noreferrer">
               +91 98192 50202
             </a>
-          </p>
+          </Caption>
         </div>
       </main>
     </>

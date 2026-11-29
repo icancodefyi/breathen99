@@ -8,10 +8,9 @@ import { siteConfig } from '@/config/site';
 import { INDIAN_STATES } from '@/config/states';
 import { calcPrices, type PriceTable } from '@/lib/pricing';
 import { customerSchema } from '@/lib/validation/order';
-import Field from '@/components/ui/Field';
+import Field, { CONTROL } from '@/components/ui/Field';
 import { Tm } from '@/components/ui/Tm';
 import CheckoutHeader from './CheckoutHeader';
-import styles from './CheckoutClient.module.css';
 
 const RAZORPAY_SRC = 'https://checkout.razorpay.com/v1/checkout.js';
 
@@ -290,10 +289,19 @@ export default function CheckoutClient({
     phase === 'starting' ? 'Preparing secure payment…' : phase === 'paying' ? 'Complete the payment…' : null;
 
   const payButton = (
-    <button type="submit" form="checkout-form" className={styles.pay} disabled={busy} aria-busy={busy}>
+    <button
+      type="submit"
+      form="checkout-form"
+      className="flex min-h-[58px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-(--radius-pill) border-0 bg-red px-6 font-sans text-[1.02rem] font-medium text-white transition-[background-color,transform] duration-300 ease-[var(--ease-out)] enabled:hover:-translate-y-px enabled:hover:bg-red-deep disabled:cursor-wait disabled:opacity-75 [&_svg]:h-4 [&_svg]:w-4"
+      disabled={busy}
+      aria-busy={busy}
+    >
       {payLabel ? (
         <>
-          <span className={styles.spinner} aria-hidden="true" />
+          <span
+            className="h-[18px] w-[18px] animate-spin rounded-full border-2 border-white/35 border-t-white"
+            aria-hidden="true"
+          />
           {payLabel}
         </>
       ) : (
@@ -313,19 +321,19 @@ export default function CheckoutClient({
 
       <CheckoutHeader />
 
-      <main className={styles.main}>
-        <div className={styles.wrap}>
-          <div className={styles.head}>
-            <span className={styles.label}>Checkout</span>
-            <h1 className={styles.title}>
-              Complete your <span>order.</span>
+      <main className="pt-[clamp(32px,5vw,64px)] pb-[clamp(128px,12vw,160px)]">
+        <div className="mx-auto max-w-[1160px] px-(--gutter)">
+          <div className="mb-[clamp(28px,4vw,48px)]">
+            <span className="mb-4 block text-eyebrow font-medium uppercase text-ink-3">Checkout</span>
+            <h1 className="m-0 text-display font-medium text-ink">
+              Complete your <span className="text-ink-3">order.</span>
             </h1>
           </div>
 
-          <div className={styles.layout}>
+          <div className="grid grid-cols-1 items-start gap-[clamp(24px,4vw,56px)] min-[901px]:grid-cols-[minmax(0,1fr)_minmax(340px,420px)]">
             <form
               id="checkout-form"
-              className={styles.form}
+              className="flex min-w-0 flex-col gap-4"
               noValidate
               onSubmit={(e) => {
                 e.preventDefault();
@@ -333,38 +341,47 @@ export default function CheckoutClient({
               }}
             >
               {/* 1 — Order */}
-              <section className={styles.panel} aria-labelledby="s-order">
-                <div className={styles.panelHead}>
-                  <span className={styles.num} aria-hidden="true">
+              <section
+                className="rounded-(--radius-card) bg-surface p-[clamp(22px,3vw,36px)]"
+                aria-labelledby="s-order"
+              >
+                <div className="mb-6 flex items-center gap-3.5">
+                  <span
+                    className="grid h-8 w-8 flex-none place-items-center rounded-full bg-ink text-caption font-medium text-white"
+                    aria-hidden="true"
+                  >
                     1
                   </span>
-                  <h2 id="s-order" className={styles.panelTitle}>
+                  <h2 id="s-order" className="m-0 text-h3 font-medium tracking-[-0.025em] text-ink">
                     Your order
                   </h2>
                 </div>
-                <fieldset className={styles.packs}>
-                  <legend className={styles.packsLegend}>Choose your pack</legend>
+                <fieldset className="m-0 grid min-w-0 grid-cols-4 items-stretch gap-3 border-0 p-0 max-[560px]:grid-cols-2 [&>legend]:col-span-full">
+                  <legend className="mb-3.5 p-0 text-caption font-medium text-ink">Choose your pack</legend>
                   {store.packs.map((p) => {
                     const selected = qty === p.qty;
                     return (
-                      <label key={p.qty} className={`${styles.pack} ${selected ? styles.packOn : ''}`}>
+                      <label
+                        key={p.qty}
+                        className={`relative flex cursor-pointer flex-col items-center gap-1 rounded-[20px] border border-line-strong bg-white px-3 pb-[18px] pt-3.5 text-center transition-[border-color,box-shadow] duration-200 ease-[var(--ease-out)] hover:border-[rgba(11,11,12,0.4)] focus-within:outline-2 focus-within:outline-offset-[3px] focus-within:outline-ink ${selected ? 'border-ink shadow-[0_0_0_1px_var(--c-ink)]' : ''}`}
+                      >
                         <input
                           type="radio"
                           name="pack"
                           value={p.qty}
                           checked={selected}
                           onChange={() => setQty(p.qty)}
-                          className={styles.packInput}
+                          className="pointer-events-none absolute h-px w-px opacity-0"
                         />
-                        <span className={styles.packImg}>
+                        <span className="mb-1.5 block aspect-square w-full overflow-hidden rounded-[14px] bg-surface [&_img]:h-full [&_img]:w-full [&_img]:object-cover">
                           <Image src={p.image} alt="" width={400} height={400} sizes="(max-width: 560px) 45vw, 180px" />
                         </span>
-                        <span className={styles.packName}>{p.label}</span>
-                        <span className={styles.packPrices}>
-                          <s className={styles.packMrp}>{inr(p.mrp)}</s>
-                          <span className={styles.packPrice}>{inr(p.price)}</span>
+                        <span className="text-[0.95rem] font-medium tracking-[-0.01em]">{p.label}</span>
+                        <span className="mt-1.5 flex w-full flex-col items-center gap-1">
+                          <s className="block min-h-[1.2em] text-caption text-ink-3">{inr(p.mrp)}</s>
+                          <span className="text-[1.15rem] font-medium tracking-[-0.02em]">{inr(p.price)}</span>
                           {p.mrp - p.price > 0 && (
-                            <span className={styles.packOff}>
+                            <span className="mt-2 inline-block whitespace-nowrap rounded-(--radius-pill) bg-success-bg px-2.5 py-[5px] text-[0.74rem] font-medium leading-[1.2] text-success">
                               Save {inr(p.mrp - p.price)} · {Math.round(((p.mrp - p.price) / p.mrp) * 100)}%
                             </span>
                           )}
@@ -373,20 +390,26 @@ export default function CheckoutClient({
                     );
                   })}
                 </fieldset>
-                <p className={styles.packNote}>Delivery is free on every pack.</p>
+                <p className="mb-0 mt-3.5 text-caption text-ink-3">Delivery is free on every pack.</p>
               </section>
 
               {/* 2 — Contact */}
-              <section className={styles.panel} aria-labelledby="s-contact">
-                <div className={styles.panelHead}>
-                  <span className={styles.num} aria-hidden="true">
+              <section
+                className="rounded-(--radius-card) bg-surface p-[clamp(22px,3vw,36px)]"
+                aria-labelledby="s-contact"
+              >
+                <div className="mb-6 flex items-center gap-3.5">
+                  <span
+                    className="grid h-8 w-8 flex-none place-items-center rounded-full bg-ink text-caption font-medium text-white"
+                    aria-hidden="true"
+                  >
                     2
                   </span>
-                  <h2 id="s-contact" className={styles.panelTitle}>
+                  <h2 id="s-contact" className="m-0 text-h3 font-medium tracking-[-0.025em] text-ink">
                     Contact details
                   </h2>
                 </div>
-                <div className={styles.stack}>
+                <div className="flex flex-col gap-5">
                   <Field id="f-name" label="Full name" required error={errors.name}>
                     {(p) => (
                       <input
@@ -401,7 +424,7 @@ export default function CheckoutClient({
                       />
                     )}
                   </Field>
-                  <div className={styles.grid2}>
+                  <div className="grid grid-cols-2 gap-5 max-[560px]:grid-cols-1">
                     <Field
                       id="f-phone"
                       label="Mobile number"
@@ -450,16 +473,22 @@ export default function CheckoutClient({
               </section>
 
               {/* 3 — Delivery */}
-              <section className={styles.panel} aria-labelledby="s-delivery">
-                <div className={styles.panelHead}>
-                  <span className={styles.num} aria-hidden="true">
+              <section
+                className="rounded-(--radius-card) bg-surface p-[clamp(22px,3vw,36px)]"
+                aria-labelledby="s-delivery"
+              >
+                <div className="mb-6 flex items-center gap-3.5">
+                  <span
+                    className="grid h-8 w-8 flex-none place-items-center rounded-full bg-ink text-caption font-medium text-white"
+                    aria-hidden="true"
+                  >
                     3
                   </span>
-                  <h2 id="s-delivery" className={styles.panelTitle}>
+                  <h2 id="s-delivery" className="m-0 text-h3 font-medium tracking-[-0.025em] text-ink">
                     Delivery address
                   </h2>
                 </div>
-                <div className={styles.stack}>
+                <div className="flex flex-col gap-5">
                   <Field id="f-address" label="Address" required error={errors.address}>
                     {(p) => (
                       <textarea
@@ -473,7 +502,7 @@ export default function CheckoutClient({
                       />
                     )}
                   </Field>
-                  <div className={styles.grid2}>
+                  <div className="grid grid-cols-2 gap-5 max-[560px]:grid-cols-1">
                     <Field id="f-city" label="City" required error={errors.city}>
                       {(p) => (
                         <input
@@ -528,30 +557,41 @@ export default function CheckoutClient({
               </section>
 
               {/* 4 — Coupon */}
-              <section className={styles.panel} aria-labelledby="s-coupon">
-                <div className={styles.panelHead}>
-                  <span className={styles.num} aria-hidden="true">
+              <section
+                className="rounded-(--radius-card) bg-surface p-[clamp(22px,3vw,36px)]"
+                aria-labelledby="s-coupon"
+              >
+                <div className="mb-6 flex items-center gap-3.5">
+                  <span
+                    className="grid h-8 w-8 flex-none place-items-center rounded-full bg-ink text-caption font-medium text-white"
+                    aria-hidden="true"
+                  >
                     4
                   </span>
-                  <h2 id="s-coupon" className={styles.panelTitle}>
+                  <h2 id="s-coupon" className="m-0 text-h3 font-medium tracking-[-0.025em] text-ink">
                     Offer code
                   </h2>
-                  <span className={styles.optional}>Optional</span>
+                  <span className="ml-auto text-caption text-ink-3">Optional</span>
                 </div>
                 {coupon ? (
-                  <div className={styles.chip}>
+                  <div className="inline-flex items-center gap-2.5 rounded-(--radius-pill) border border-success-line bg-success-bg py-2.5 pl-4 pr-2.5 text-small text-success">
                     <span>
                       <strong>{coupon.code}</strong> · {coupon.pct}% off applied
                     </span>
-                    <button type="button" onClick={removeCoupon}>
+                    <button
+                      type="button"
+                      onClick={removeCoupon}
+                      className="cursor-pointer rounded-(--radius-pill) border border-success-line bg-white px-3 py-1.5 font-sans text-caption text-success"
+                    >
                       Remove
                     </button>
                   </div>
                 ) : couponOpen ? (
                   <>
-                    <div className={styles.couponRow}>
+                    <div className="flex gap-2.5 max-[560px]:flex-col">
                       <input
                         type="text"
+                        className={`${CONTROL} min-w-0 flex-1 uppercase`}
                         aria-label="Offer code"
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value)}
@@ -569,25 +609,29 @@ export default function CheckoutClient({
                       />
                       <button
                         type="button"
-                        className={styles.couponBtn}
+                        className="flex-none cursor-pointer rounded-(--radius-pill) border-0 bg-ink px-6 font-sans font-medium text-white transition-colors duration-200 hover:bg-ink-hover disabled:cursor-wait disabled:opacity-60 max-[560px]:min-h-[52px]"
                         onClick={applyCoupon}
                         disabled={couponChecking}
                       >
                         {couponChecking ? 'Checking…' : 'Apply'}
                       </button>
                     </div>
-                    <p className={styles.couponMsg} role="status" aria-live="polite">
+                    <p className="mb-0 mt-2.5 text-caption text-red-deep" role="status" aria-live="polite">
                       {couponMsg}
                     </p>
                   </>
                 ) : (
-                  <button type="button" className={styles.couponToggle} onClick={() => setCouponOpen(true)}>
+                  <button
+                    type="button"
+                    className="cursor-pointer border-0 border-b border-current bg-transparent p-0 font-sans text-small text-ink"
+                    onClick={() => setCouponOpen(true)}
+                  >
                     I have a code
                   </button>
                 )}
               </section>
 
-              <p className={styles.legal}>
+              <p className="mx-1 mb-0 mt-2 text-caption leading-[1.6] text-ink-3 [&_a]:text-ink-2 [&_a]:underline-offset-[3px]">
                 By placing your order you agree to our <Link href="/terms">Terms</Link>,{' '}
                 <Link href="/privacy-policy">Privacy Policy</Link>, <Link href="/refund-policy">Refund Policy</Link> and{' '}
                 <Link href="/shipping-policy">Shipping Policy</Link>.
@@ -595,10 +639,10 @@ export default function CheckoutClient({
             </form>
 
             {/* Order summary: always visible on desktop, a tap-to-open bar on phones */}
-            <aside className={styles.aside} aria-label="Order summary">
+            <aside className="sticky top-6 max-[900px]:static max-[900px]:order-[-1]" aria-label="Order summary">
               <button
                 type="button"
-                className={styles.summaryToggle}
+                className="hidden w-full cursor-pointer items-center justify-between gap-3 rounded-[22px] border-0 bg-ink px-[22px] py-[18px] font-sans text-body font-medium text-white max-[900px]:flex aria-expanded:rounded-b-none [&_svg]:h-4 [&_svg]:w-4 [&_svg]:transition-transform [&_svg]:duration-300 aria-expanded:[&_svg]:rotate-180"
                 aria-expanded={summaryOpen}
                 aria-controls="order-summary"
                 onClick={() => setSummaryOpen((o) => !o)}
@@ -608,66 +652,77 @@ export default function CheckoutClient({
                 </span>
                 <span>{inr(price.total)}</span>
               </button>
-              <div id="order-summary" className={styles.summary} data-open={summaryOpen}>
-                <h2 className={styles.summaryTitle}>Order summary</h2>
-                <div className={styles.sumProduct}>
-                  <div className={styles.sumThumb}>
+              <div
+                id="order-summary"
+                className="rounded-(--radius-card) bg-ink p-[clamp(24px,3vw,32px)] text-white max-[900px]:hidden max-[900px]:rounded-t-none max-[900px]:border-t max-[900px]:border-white/15 max-[900px]:data-[open=true]:block"
+                data-open={summaryOpen}
+              >
+                <h2 className="mb-[22px] mt-0 text-h3 font-medium tracking-[-0.025em] text-white">Order summary</h2>
+                <div className="mb-[22px] flex items-center gap-3.5 border-b border-white/15 pb-[22px]">
+                  <div className="h-16 w-16 flex-none overflow-hidden rounded-[16px] bg-[linear-gradient(180deg,var(--sky-top),var(--sky-mid))] [&_img]:h-full [&_img]:w-full [&_img]:object-contain [&_img]:scale-[1.35] [&_img]:translate-y-[4%]">
                     <Image src={currentPack.image} alt="" width={160} height={160} />
                   </div>
                   <div>
-                    <p className={styles.sumName}>
+                    <p className="mb-0.5 mt-0 text-body font-medium">
                       breathEN
                       <Tm /> Oxygen Canister
                     </p>
-                    <p className={styles.sumQty}>
+                    <p className="m-0 text-caption text-white/60">
                       {qty} can{qty > 1 ? 's' : ''} · {inr(price.packPrice)}
                     </p>
                   </div>
                 </div>
 
-                <ul className={styles.lines}>
-                  <li className={styles.line}>
+                <ul className="m-0 flex list-none flex-col gap-3 p-0">
+                  <li className="flex justify-between gap-4 text-body text-white/70 [&_b]:font-normal [&_b]:text-white">
                     <span>{price.label}</span>
                     <b>{inr(price.packPrice)}</b>
                   </li>
-                  <li className={styles.line}>
+                  <li className="flex justify-between gap-4 text-body text-white/70 [&_b]:font-normal [&_b]:text-white">
                     <span>MRP ({price.label})</span>
-                    <b className={styles.mrpStrike}>{inr(mrpTotal)}</b>
+                    <b className="line-through text-white/50">{inr(mrpTotal)}</b>
                   </li>
                   {discountAmt > 0 && (
-                    <li className={`${styles.line} ${styles.save}`}>
+                    <li
+                      className={`flex justify-between gap-4 text-body text-white/70 [&_b]:font-normal [&_b]:text-white [&_b]:text-success-soft`}
+                    >
                       <span>Discount</span>
                       <b>−{inr(discountAmt)}</b>
                     </li>
                   )}
                   {coupon && price.couponAmt > 0 && (
-                    <li className={`${styles.line} ${styles.save}`}>
+                    <li
+                      className={`flex justify-between gap-4 text-body text-white/70 [&_b]:font-normal [&_b]:text-white [&_b]:text-success-soft`}
+                    >
                       <span>Code {coupon.code}</span>
                       <b>−{inr(price.couponAmt)}</b>
                     </li>
                   )}
-                  <li className={styles.line}>
+                  <li className="flex justify-between gap-4 text-body text-white/70 [&_b]:font-normal [&_b]:text-white">
                     <span>Delivery</span>
                     <b>Free</b>
                   </li>
                 </ul>
 
-                <div className={styles.total}>
-                  <span className={styles.totalLabel}>Total</span>
-                  <span className={styles.totalValue}>{inr(price.total)}</span>
+                <div className="mt-[22px] flex items-baseline justify-between gap-4 border-t border-white/15 pt-[22px]">
+                  <span className="text-body text-white/80">Total</span>
+                  <span className="text-[2.2rem] font-medium leading-none tracking-[-0.04em]">{inr(price.total)}</span>
                 </div>
-                <p className={styles.totalNote}>Inclusive of all taxes</p>
+                <p className="mb-0 mt-1.5 text-right text-caption text-white/55">Inclusive of all taxes</p>
 
-                <div className={styles.payDesktop}>
+                <div className="mt-[22px] max-[900px]:hidden">
                   {alert && (
-                    <p className={styles.alert} role="alert">
+                    <p
+                      className="mb-3.5 mt-0 rounded-[14px] border border-on-dark-alert-line bg-on-dark-alert-bg px-3.5 py-3 text-small leading-[1.45] text-on-dark-alert"
+                      role="alert"
+                    >
                       {alert}
                     </p>
                   )}
                   {payButton}
                 </div>
 
-                <ul className={styles.trust}>
+                <ul className="m-0 mt-[22px] flex list-none flex-col gap-2.5 p-0 text-caption text-white/65 [&_li]:flex [&_li]:items-center [&_li]:gap-2.5 [&_svg]:h-4 [&_svg]:w-4 [&_svg]:flex-none">
                   <li>
                     <Lock />
                     Secured by Razorpay · UPI, cards, netbanking
@@ -693,10 +748,13 @@ export default function CheckoutClient({
       </main>
 
       {/* Phones and tablets: the pay button stays in reach */}
-      <div className={styles.payBar}>
-        <div className={styles.payBarInner}>
+      <div className="fixed inset-x-0 bottom-0 z-[200] hidden border-t border-line bg-white/94 px-(--gutter) pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 backdrop-blur-[14px] max-[900px]:block">
+        <div className="mx-auto max-w-[620px]">
           {alert && (
-            <p className={`${styles.alert} ${styles.alertLight}`} role="alert">
+            <p
+              className={`mb-3.5 mt-0 rounded-[14px] border border-on-dark-alert-line bg-on-dark-alert-bg px-3.5 py-3 text-small leading-[1.45] text-on-dark-alert border-danger-line bg-danger-soft text-red-deep`}
+              role="alert"
+            >
               {alert}
             </p>
           )}
@@ -705,11 +763,20 @@ export default function CheckoutClient({
       </div>
 
       {phase === 'confirming' && (
-        <div className={styles.overlay} role="status" aria-live="polite">
-          <span className={styles.spinner} aria-hidden="true" />
-          <p>
+        <div
+          className="fixed inset-0 z-[1000] grid place-content-center justify-items-center gap-[18px] bg-white/94 p-6 text-center backdrop-blur-[6px]"
+          role="status"
+          aria-live="polite"
+        >
+          <span
+            className="h-[34px] w-[34px] animate-spin rounded-full border-2 border-line-strong border-t-ink"
+            aria-hidden="true"
+          />
+          <p className="m-0 text-[1.1rem] font-medium tracking-[-0.02em]">
             Confirming your payment…
-            <small>Please do not close or refresh this page.</small>
+            <small className="mt-1.5 block text-small font-normal text-ink-3">
+              Please do not close or refresh this page.
+            </small>
           </p>
         </div>
       )}

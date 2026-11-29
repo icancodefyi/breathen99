@@ -1,7 +1,6 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import styles from './admin.module.css';
 
 /** Asks the server to check Razorpay for any order that was paid but not confirmed. */
 export default function SyncPaymentsButton() {
@@ -30,11 +29,16 @@ export default function SyncPaymentsButton() {
 
   return (
     <span style={{ display: 'inline-flex', gap: 12, alignItems: 'center' }}>
-      <button type="button" className={styles.btnGhost} onClick={run} disabled={busy}>
+      <button
+        type="button"
+        className="inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-(--radius-pill) border px-6 py-[0.85rem] font-sans text-[0.92rem] font-medium leading-none no-underline transition-[background-color,transform,border-color] duration-300 ease-[var(--ease-out)] hover:-translate-y-px disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 border-line-strong bg-transparent text-ink hover:border-ink hover:bg-white"
+        onClick={run}
+        disabled={busy}
+      >
         {busy ? 'Checking Razorpay…' : 'Check unpaid orders with Razorpay'}
       </button>
       {msg && (
-        <span role="status" className={styles.muted}>
+        <span role="status" className="text-caption text-ink-3">
           {msg}
         </span>
       )}

@@ -1,0 +1,115 @@
+/*
+ * DESIGN TOKENS: the single source of every colour, type size, radius, shadow and motion value.
+ * Change a value here and it changes everywhere: the storefront, checkout, admin, emails' sibling pages,
+ * and the Tailwind utilities (see the @theme block in src/app/globals.css, which reads these).
+ * Never type a raw colour or size into a component; use a token.
+ */
+:root {
+  /* ---- Colour: canvas and ink ---- */
+  --c-bg: #ffffff;
+  --c-surface: #f4f4f2;
+  --c-surface-2: #eaeae6;
+  --c-ink: #0b0b0c;
+  --c-ink-2: #4c4c52;
+  --c-ink-3: #8b8b92;
+  --c-ink-hover: #2a2a2e;
+  --c-line: rgba(11, 11, 12, 0.1);
+  --c-line-strong: rgba(11, 11, 12, 0.2);
+
+  /* ---- Colour: brand ---- */
+  --c-red: #e4231b;
+  --c-red-deep: #b01712;
+
+  /* Breath scale: the circles on the can label, bright to near-black */
+  --b-1: #f04a2e;
+  --b-2: #d9231d;
+  --b-3: #a3151a;
+  --b-4: #6b0f0f;
+  --b-5: #2a0a08;
+
+  /* Sky, used for the hero atmosphere and product thumbnails */
+  --sky-top: #5b8cbc;
+  --sky-mid: #93b8d9;
+  --sky-low: #d3e3f0;
+
+  /* ---- Colour: soft variants used on dark panels and alerts ---- */
+  --c-success-soft: #8fe0ad;
+  --c-success-line: #c9e4d1;
+  --c-danger-soft: #fff3f2;
+  --c-danger-line: #f5c4bf;
+  --c-on-dark-alert: #ffd9d5;
+  --c-on-dark-alert-bg: rgba(228, 35, 27, 0.2);
+  --c-on-dark-alert-line: rgba(255, 140, 130, 0.4);
+
+  /* ---- Colour: status (never used for decoration) ---- */
+  --c-success: #15703a;
+  --c-success-bg: #dff3e6;
+  --c-warning: #7a5700;
+  --c-warning-bg: #fcefc8;
+  --c-danger: #b01712;
+  --c-danger-bg: #fde4e1;
+  --c-info: #1a4fb0;
+  --c-info-bg: #e3ecff;
+
+  /* ---- Type ---- */
+  --font-ui: var(--nf-inter-tight), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Weights: body and labels 400, everything emphasised 500. 600 and up are not used. */
+  --fw-regular: 400;
+  --fw-medium: 500;
+
+  /* Sizes. Display sizes are fluid so they scale with the viewport. */
+  --fs-display-xl: clamp(2.6rem, 5.6vw, 5.4rem);
+  --fs-display: clamp(2.1rem, 4vw, 3.6rem);
+  --fs-h2: clamp(1.9rem, 4.2vw, 3.7rem);
+  --fs-h3: 1.3rem;
+  --fs-h4: 1.05rem;
+  --fs-body-lg: 1.1rem;
+  --fs-body: 1rem;
+  --fs-small: 0.92rem;
+  --fs-caption: 0.85rem;
+  --fs-eyebrow: 0.78rem;
+
+  /* Tracking: tight for headings, open for uppercase labels */
+  --ls-display: -0.045em;
+  --ls-heading: -0.025em;
+  --ls-body: -0.005em;
+  --ls-eyebrow: 0.16em;
+
+  --lh-display: 1;
+  --lh-heading: 1.1;
+  --lh-body: 1.6;
+
+  /* ---- Shape ---- */
+  --radius-pill: 999px;
+  --radius-card: 28px;
+  --radius-tile: 24px;
+  --radius-field: 16px;
+  --radius-thumb: 16px;
+
+  /* ---- Elevation ---- */
+  --shadow-float: 0 12px 34px rgba(11, 11, 12, 0.06);
+  --shadow-lift: 0 12px 36px rgba(11, 11, 12, 0.14);
+  --ring-focus: 0 0 0 4px rgba(11, 11, 12, 0.08);
+  --ring-focus-red: 0 0 0 4px rgba(228, 35, 27, 0.12);
+
+  /* ---- Icons (kept here so every select uses the same chevron) ---- */
+  --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%230b0b0c' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  /* ---- Control sizes ---- */
+  --control-h: 54px;
+  --control-h-sm: 42px;
+  --btn-pad-y: 1.05rem;
+  --btn-pad-x: 1.9rem;
+
+  /* ---- Layout ---- */
+  --container: 1280px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --nav-h: 88px;
+  --section-y: clamp(88px, 11vw, 168px);
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 0.2s;
+  --dur-base: 0.3s;
+  --dur-slow: 0.9s;
+}

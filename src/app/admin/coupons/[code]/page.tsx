@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import styles from '@/components/admin/admin.module.css';
 import PageHead from '@/components/admin/PageHead';
 import { CouponEditForm, CouponToggle } from '@/components/admin/CouponAdmin';
 import { day, when } from '@/components/admin/format';
 import { couponCodeParamSchema } from '@/lib/validation/admin';
 import { requireAdminPage } from '@/server/services/admin-auth';
 import { getCouponWithStatus } from '@/server/services/coupons';
+import { BADGE, badgeTone } from '@/components/ui/Badge';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,8 +23,11 @@ export default async function AdminCouponPage({ params }: { params: Promise<{ co
   const status = c.status;
 
   return (
-    <main className={styles.main}>
-      <Link href="/admin/coupons" className={styles.back}>
+    <main className="mx-auto max-w-[1240px] px-[clamp(20px,4vw,48px)] pb-[104px] pt-[clamp(32px,4.5vw,64px)]">
+      <Link
+        href="/admin/coupons"
+        className="mb-[22px] inline-block text-small text-ink-3 no-underline transition-colors duration-300 hover:text-ink"
+      >
         ← All coupons
       </Link>
       <PageHead
@@ -34,7 +37,7 @@ export default async function AdminCouponPage({ params }: { params: Promise<{ co
           <>
             <strong>{c.code}</strong> ·{' '}
             <span
-              className={`${styles.badge} ${styles[status === 'Used up' ? 'usedup' : (status.toLowerCase() as 'active')]}`}
+              className={`${BADGE} ${badgeTone(status === 'Used up' ? 'usedup' : (status.toLowerCase() as 'active'))}`}
             >
               {status}
             </span>{' '}
@@ -43,9 +46,9 @@ export default async function AdminCouponPage({ params }: { params: Promise<{ co
         }
       />
 
-      <div className={styles.split}>
-        <section className={styles.card}>
-          <h2 className={styles.cardTitle}>Edit coupon</h2>
+      <div className="grid items-start gap-4 grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] max-[860px]:grid-cols-1 [&>.card]:mb-0">
+        <section className="mb-4 rounded-(--radius-card) bg-surface p-[clamp(22px,3vw,36px)]">
+          <h2 className="mb-5 mt-0 text-h3 font-medium tracking-[-0.025em] text-ink">Edit coupon</h2>
           <CouponEditForm
             coupon={{
               code: c.code,
@@ -56,14 +59,14 @@ export default async function AdminCouponPage({ params }: { params: Promise<{ co
               active: c.active,
             }}
           />
-          <p className={styles.muted} style={{ marginTop: 8 }}>
+          <p className="text-caption text-ink-3" style={{ marginTop: 8 }}>
             The code cannot be changed, because past orders keep a record of it. Leave expiry blank for no end date.
           </p>
         </section>
 
-        <section className={styles.card}>
-          <h2 className={styles.cardTitle}>Usage</h2>
-          <dl className={styles.dl}>
+        <section className="mb-4 rounded-(--radius-card) bg-surface p-[clamp(22px,3vw,36px)]">
+          <h2 className="mb-5 mt-0 text-h3 font-medium tracking-[-0.025em] text-ink">Usage</h2>
+          <dl className="m-0 grid grid-cols-[150px_1fr] gap-x-4 gap-y-3 text-body [&_dt]:font-normal [&_dt]:text-ink-3 [&_dd]:m-0 [&_dd]:break-words">
             <dt>Times used</dt>
             <dd>
               {c.usedCount}

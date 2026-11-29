@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import styles from './admin.module.css';
+import { CONTROL } from '@/components/ui/controls';
 
 export default function LoginForm() {
   const router = useRouter();
@@ -34,13 +34,16 @@ export default function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className={styles.card}>
-      <label className={styles.field} htmlFor="admin-password">
+    <form onSubmit={onSubmit} className="mb-4 rounded-(--radius-card) bg-surface p-[clamp(22px,3vw,36px)]">
+      <label
+        className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink"
+        htmlFor="admin-password"
+      >
         Password
         <input
           id="admin-password"
           type="password"
-          className={styles.input}
+          className={CONTROL}
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -49,11 +52,15 @@ export default function LoginForm() {
         />
       </label>
       <div style={{ marginTop: 14 }}>
-        <button type="submit" className={`${styles.btn} ${styles.btnRed}`} disabled={busy}>
+        <button
+          type="submit"
+          className={`inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-(--radius-pill) border px-6 py-[0.85rem] font-sans text-[0.92rem] font-medium leading-none no-underline transition-[background-color,transform,border-color] duration-300 ease-[var(--ease-out)] hover:-translate-y-px disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 border-red bg-red text-white hover:bg-red-deep`}
+          disabled={busy}
+        >
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
       </div>
-      <div role="alert" className={styles.error}>
+      <div role="alert" className="mt-2.5 text-small text-red-deep">
         {error}
       </div>
     </form>
