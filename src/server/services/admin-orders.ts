@@ -25,7 +25,13 @@ function buildFilter(f: ListFilters): Filter<OrderDoc> {
   }
   if (f.source) {
     // A source is either a creator's link name or a UTM source (e.g. "instagram").
-    and.push({ $or: [{ 'attribution.creatorSlug': f.source }, { 'attribution.utmSource': f.source }] });
+    and.push({
+      $or: [
+        { 'attribution.creatorSlug': f.source },
+        { 'attribution.trackingSlug': f.source },
+        { 'attribution.utmSource': f.source },
+      ],
+    });
   }
   if (and.length) filter.$and = and;
   if (f.q) {

@@ -6,15 +6,12 @@ import { Stat } from '@/components/ui/Surface';
 import { requireAdminPage } from '@/server/services/admin-auth';
 import { overview } from '@/server/services/admin-overview';
 import { listCreators } from '@/server/services/creators';
-import { getSetupStatus } from '@/server/services/setup-status';
-import { BADGE, badgeTone } from '@/components/ui/Badge';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminOverviewPage() {
   await requireAdminPage();
   const [o, creators] = await Promise.all([overview(), listCreators()]);
-  const todo = getSetupStatus().filter((x) => !x.ok);
   const topCreators = [...creators].sort((a, b) => b.revenue - a.revenue || b.visits - a.visits).slice(0, 5);
 
   return (
@@ -34,25 +31,6 @@ export default async function AdminOverviewPage() {
         </Link>
         <SyncPaymentsButton />
       </PageHead>
-
-      {todo.length > 0 && (
-        <section
-          className="mb-4 rounded-(--radius-card) bg-warning-bg p-[clamp(20px,3vw,28px)] [&_ul]:m-0 [&_ul]:grid [&_ul]:list-none [&_ul]:gap-3.5 [&_ul]:p-0 [&_code]:rounded-md [&_code]:bg-white [&_code]:px-1.5 [&_code]:py-px [&_code]:text-[0.8rem]"
-          aria-label="Setup needed"
-        >
-          <h2 className="mb-5 mt-0 text-h3 font-medium tracking-[-0.025em] text-ink">Setup needed</h2>
-          <ul>
-            {todo.map((t) => (
-              <li key={t.key}>
-                <strong>{t.label}</strong> <span className={`${BADGE} ${badgeTone(t.level)}`}>{t.level}</span>
-                <div className="text-caption text-ink-3">
-                  <code>{t.key}</code> — {t.hint}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       <div className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3">
         <Stat label="Revenue" value={inr(o.revenue)} tone="dark" />
@@ -74,10 +52,10 @@ export default async function AdminOverviewPage() {
           <table className="w-full border-collapse text-[0.92rem] tabular-nums [&_th]:whitespace-nowrap [&_th]:px-6 [&_th]:pb-3.5 [&_th]:pt-5 [&_th]:text-left [&_th]:text-eyebrow [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.14em] [&_th]:text-ink-3 [&_td]:border-t [&_td]:border-line [&_td]:px-6 [&_td]:py-[18px] [&_td]:align-top [&_a]:font-medium [&_a]:text-ink [&_a]:no-underline [&_a]:border-b [&_a]:border-line-strong [&_a]:transition-colors [&_a]:duration-300 hover:[&_a]:text-red">
             <thead>
               <tr>
-                <th>Source (utm_source)</th>
+                <th>Where people came from</th>
                 <th className="text-right">Visits</th>
                 <th className="text-right">Paid orders</th>
-                <th className="text-right">Conversion</th>
+                <th className="text-right">Buy rate</th>
                 <th className="text-right">Revenue</th>
               </tr>
             </thead>
@@ -115,7 +93,7 @@ export default async function AdminOverviewPage() {
                 <th>Creator</th>
                 <th className="text-right">Visits</th>
                 <th className="text-right">Paid orders</th>
-                <th className="text-right">Conversion</th>
+                <th className="text-right">Buy rate</th>
                 <th className="text-right">Revenue</th>
               </tr>
             </thead>

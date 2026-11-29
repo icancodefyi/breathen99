@@ -62,7 +62,7 @@ export default function SiteFooter() {
           <div className={styles.col}>
             <h4 className={styles.colTitle}>Contact Us</h4>
             <a href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email}</a>
-            <a href={`tel:${siteConfig.contact.phone}`}>+91 98192 50202</a>
+            <a href={`tel:${siteConfig.contact.phone}`}>+91 98693 23232</a>
             <address>
               Office no.01, 1st floor, B wing
               <br />

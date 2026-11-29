@@ -255,7 +255,7 @@ export default function ThankYouClient() {
           <Caption className="mt-7 text-small [&_a]:text-ink [&_a]:underline-offset-[3px]">
             Questions? WhatsApp us on{' '}
             <a href={siteConfig.contact.whatsapp} target="_blank" rel="noopener noreferrer">
-              +91 98192 50202
+              +91 98693 23232
             </a>
           </Caption>
         </div>

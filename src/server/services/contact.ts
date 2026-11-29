@@ -2,7 +2,8 @@ import 'server-only';
 import { legal } from '@/config/legal';
 import { escapeHtml as h, oneLine } from '@/lib/html';
 import { CONTACT_TOPICS, type ContactInput } from '@/lib/validation/contact';
-import { getAlertRecipients, sendEmail } from './email';
+import { sendEmail } from './email';
+import { getNotificationRecipients } from './notification-recipients';
 
 const TOPIC_LABEL: Record<(typeof CONTACT_TOPICS)[number], string> = {
   order: 'About an order',
@@ -12,7 +13,7 @@ const TOPIC_LABEL: Record<(typeof CONTACT_TOPICS)[number], string> = {
 
 /** Emails the message to the team. The sender's address goes in Reply-To so replying just works. */
 export async function sendContactMessage(input: ContactInput) {
-  const to = getAlertRecipients();
+  const to = await getNotificationRecipients();
   const recipients = to.length > 0 ? to : [legal.email];
   const topic = TOPIC_LABEL[input.topic];
   const reach = [input.email, input.phone].filter(Boolean).join(' · ');

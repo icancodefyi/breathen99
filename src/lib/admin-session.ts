@@ -1,6 +1,11 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
-export const ADMIN_COOKIE = process.env.NODE_ENV === 'production' ? '__Host-admin_session' : 'admin_session';
+/** Cookies are only marked Secure (and the __Host- prefix only used) when the site is served over https. */
+export function cookiesSecure(): boolean {
+  return (process.env.NEXT_PUBLIC_SITE_URL ?? '').startsWith('https://');
+}
+
+export const ADMIN_COOKIE = cookiesSecure() ? '__Host-admin_session' : 'admin_session';
 export const ADMIN_SESSION_TTL_SEC = 60 * 60 * 8; // 8 hours
 
 /**
@@ -11,7 +16,7 @@ export const ADMIN_SESSION_TTL_SEC = 60 * 60 * 8; // 8 hours
 export function sessionCookieOptions(maxAge: number) {
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure: cookiesSecure(),
     sameSite: 'strict' as const,
     path: '/',
     maxAge,

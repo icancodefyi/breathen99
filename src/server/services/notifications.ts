@@ -7,7 +7,8 @@ import {
   orderStatusEmail,
   type StatusEmailStatus,
 } from '@/server/emails/templates';
-import { getAlertRecipients, isEmailConfigured, sendEmail, type EmailMessage } from './email';
+import { isEmailConfigured, sendEmail, type EmailMessage } from './email';
+import { getNotificationRecipients } from './notification-recipients';
 import { renderInvoice } from './invoices';
 
 type EmailKey = 'confirmationAt' | 'alertAt' | 'shippedAt' | 'deliveredAt' | 'cancelledAt';
@@ -85,7 +86,7 @@ export async function sendOrderEmailsOnce(publicId: string) {
     const order = await (await ordersCol()).findOne({ publicId, status: 'paid' });
     if (order?.customer.email) await claimAndSend(publicId, 'confirmationAt', confirmationWithInvoice);
 
-    const recipients = getAlertRecipients();
+    const recipients = await getNotificationRecipients();
     if (recipients.length > 0) {
       await claimAndSend(publicId, 'alertAt', (o) => newOrderAlertEmail(o, recipients));
     }

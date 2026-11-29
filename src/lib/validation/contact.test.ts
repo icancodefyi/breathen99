@@ -15,9 +15,9 @@ describe('contactSchema', () => {
   });
 
   it('accepts a message with only a mobile number, cleaning spaces and dashes', () => {
-    const r = contactSchema.safeParse({ ...ok, email: '', phone: '98192 50202' });
+    const r = contactSchema.safeParse({ ...ok, email: '', phone: '98693 23232' });
     expect(r.success).toBe(true);
-    if (r.success) expect(r.data.phone).toBe('9819250202');
+    if (r.success) expect(r.data.phone).toBe('9869323232');
   });
 
   it('needs a way to reply', () => {

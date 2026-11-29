@@ -112,11 +112,11 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ pub
                 '—'
               )}
             </dd>
-            <dt>utm_source</dt>
+            <dt>Shared on</dt>
             <dd>{o.attribution?.utmSource ?? '—'}</dd>
-            <dt>utm_medium</dt>
+            <dt>Type of link</dt>
             <dd>{o.attribution?.utmMedium ?? '—'}</dd>
-            <dt>utm_campaign</dt>
+            <dt>Campaign</dt>
             <dd>{o.attribution?.utmCampaign ?? '—'}</dd>
           </dl>
         </section>

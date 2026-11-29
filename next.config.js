@@ -1,4 +1,7 @@
 const isDev = process.env.NODE_ENV !== 'production';
+// Only ask browsers to upgrade http:// files when the site itself is served over https.
+// Otherwise every stylesheet, script and image on a plain-http site is blocked.
+const isHttps = (process.env.NEXT_PUBLIC_SITE_URL || '').startsWith('https://');
 
 /**
  * Content Security Policy.
@@ -19,7 +22,7 @@ const csp = [
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
-  ...(isDev ? [] : ['upgrade-insecure-requests']),
+  ...(isDev || !isHttps ? [] : ['upgrade-insecure-requests']),
 ].join('; ');
 
 const securityHeaders = [

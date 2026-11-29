@@ -22,9 +22,10 @@ vi.mock('@/server/models/collections', () => ({
     },
   }),
 }));
+vi.mock('./notification-recipients', () => ({ getNotificationRecipients: async () => alerts }));
 vi.mock('./email', () => ({
   isEmailConfigured: () => true,
-  getAlertRecipients: () => alerts,
+
   sendEmail: (...a: unknown[]) => sendEmail(...a),
 }));
 vi.mock('./invoices', () => ({ renderInvoice: (...a: unknown[]) => renderInvoice(...a) }));

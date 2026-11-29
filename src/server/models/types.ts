@@ -70,6 +70,27 @@ export interface CreatorDoc {
   updatedAt: Date;
 }
 
+/** An admin-made tracking link for one channel (email, Instagram, Telegram, WhatsApp, ...). */
+export interface TrackingLinkDoc {
+  slug: string;
+  name: string;
+  /** Where it is posted, e.g. "Instagram" or "Email newsletter". Free text for reporting. */
+  platform: string;
+  utmSource: string;
+  utmMedium: string | null;
+  utmCampaign: string | null;
+  destination: 'home' | 'checkout';
+  active: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+/** One opening of a tracking link. No IP or personal data is stored. */
+export interface TrackingVisitDoc {
+  linkSlug: string;
+  createdAt: Date;
+}
+
 /** One opening of a creator link. No IP or personal data is stored. */
 export interface VisitDoc {
   creatorSlug: string;

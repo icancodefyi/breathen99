@@ -10,7 +10,7 @@ const order: OrderDoc = {
   status: 'paid',
   customer: {
     name: 'Riya Sharma',
-    phone: '9819250202',
+    phone: '9869323232',
     email: 'riya@example.com',
     address: 'Flat 12, Sunrise Apartments, Linking Road, Bandra West',
     city: 'Mumbai',

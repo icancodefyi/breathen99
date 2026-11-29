@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { send } from './api';
 import { inr } from './format';
 import { CONTROL } from '@/components/ui/controls';
+import { useToast } from '@/components/ui/Toast';
 
 interface Row {
   qty: number;
@@ -17,6 +18,7 @@ interface Row {
 /** Edits each pack's MRP and selling price. This is the one place prices are changed. */
 export default function PricingForm({ rows }: { rows: Row[] }) {
   const router = useRouter();
+  const toast = useToast();
   const [prices, setPrices] = useState(rows);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -33,6 +35,7 @@ export default function PricingForm({ rows }: { rows: Row[] }) {
         packs: prices.map((r) => ({ qty: r.qty, mrp: Number(r.mrp), price: Number(r.price) })),
       });
       setMsg({ ok: true, text: 'Saved. The landing page and checkout now show these prices.' });
+      toast('Prices saved');
       router.refresh();
     } catch (err) {
       setMsg({ ok: false, text: err instanceof Error ? err.message : 'Network error. Nothing was saved.' });

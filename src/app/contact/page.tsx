@@ -20,7 +20,7 @@ export default function ContactPage() {
 
       <ul>
         <li>
-          <strong>WhatsApp:</strong> <a href={siteConfig.contact.whatsapp}>+91 98192 50202</a>
+          <strong>WhatsApp:</strong> <a href={siteConfig.contact.whatsapp}>+91 98693 23232</a>
         </li>
         <li>
           <strong>Email:</strong> <a href={`mailto:${legal.email}`}>{legal.email}</a>

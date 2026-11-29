@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { TEXTAREA } from '@/components/ui/controls';
 import { SELECT } from '@/components/ui/controls';
+import { useToast } from '@/components/ui/Toast';
 
 const OPTIONS = [
   { value: 'new', label: 'New (to ship)' },
@@ -13,6 +14,7 @@ const OPTIONS = [
 
 export default function FulfilmentForm({ publicId, status, note }: { publicId: string; status: string; note: string }) {
   const router = useRouter();
+  const toast = useToast();
   const [value, setValue] = useState(status);
   const [text, setText] = useState(note);
   const [msg, setMsg] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
@@ -30,6 +32,7 @@ export default function FulfilmentForm({ publicId, status, note }: { publicId: s
       });
       if (res.ok) {
         setMsg({ type: 'ok', text: 'Saved.' });
+        toast('Order updated');
         router.refresh();
       } else {
         const data = await res.json().catch(() => ({}));

@@ -7,7 +7,7 @@ let env: Record<string, string | undefined>;
 vi.mock('nodemailer', () => ({ default: { createTransport } }));
 vi.mock('@/lib/env', () => ({ getServerEnv: () => env }));
 
-const { sendEmail, isEmailConfigured, getAlertRecipients } = await import('./email');
+const { sendEmail, isEmailConfigured } = await import('./email');
 
 const msg = { to: 'c@example.com', subject: 'Hi', html: '<p>Hi</p>', text: 'Hi' };
 
@@ -66,16 +66,5 @@ describe('email service (Gmail SMTP)', () => {
     env = { GMAIL_USER: 'a@b.com', GMAIL_APP_PASSWORD: 'x' };
     sendMail.mockRejectedValueOnce(new Error('535 bad credentials'));
     await expect(sendEmail(msg)).rejects.toThrow('535');
-  });
-});
-
-describe('getAlertRecipients', () => {
-  it('splits, trims and drops empties', () => {
-    env = { ORDER_ALERT_EMAILS: ' a@x.com, ,b@x.com ,' };
-    expect(getAlertRecipients()).toEqual(['a@x.com', 'b@x.com']);
-  });
-  it('returns an empty list when unset', () => {
-    env = {};
-    expect(getAlertRecipients()).toEqual([]);
   });
 });

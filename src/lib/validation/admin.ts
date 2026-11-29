@@ -112,3 +112,39 @@ export const pricingSchema = z.object({
       'Prices must cover the 1, 2, 3 and 6 can packs.',
     ),
 });
+
+const tag = (min: number, max: number, msg: string) =>
+  z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(min, msg)
+    .max(max, msg)
+    .regex(/^[a-z0-9._ -]+$/, msg);
+
+/** An admin-made tracking link. The short link name (slug) is generated, not typed. */
+export const trackingLinkCreateSchema = z.object({
+  name: z.string().trim().min(2, 'Give the link a name').max(80),
+  platform: tag(2, 40, 'Use letters, numbers, spaces, dots or dashes'),
+  utmSource: tag(2, 60, 'Use letters, numbers, dots, dashes or underscores'),
+  utmMedium: tag(0, 60, 'Use letters, numbers, dots, dashes or underscores')
+    .optional()
+    .or(z.literal('').transform(() => undefined)),
+  utmCampaign: tag(0, 60, 'Use letters, numbers, dots, dashes or underscores')
+    .optional()
+    .or(z.literal('').transform(() => undefined)),
+  destination: z.enum(['home', 'checkout']),
+});
+
+export const trackingLinkUpdateSchema = z
+  .object({ active: z.boolean().optional(), name: z.string().trim().min(2).max(80).optional() })
+  .refine((v) => Object.keys(v).length > 0, 'Nothing to change.');
+
+export const trackingSlugParamSchema = z.string().regex(/^[a-z0-9]{6,12}$/);
+
+/** The team addresses that receive order alerts and contact messages. */
+export const notificationRecipientsSchema = z.object({
+  emails: z
+    .array(z.string().trim().toLowerCase().email('One of the addresses is not valid').max(200))
+    .max(20, 'Use up to 20 addresses.'),
+});

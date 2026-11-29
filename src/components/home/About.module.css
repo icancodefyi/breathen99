@@ -250,10 +250,10 @@
    coming out of the dial rather than sitting under it. */
 .shotsCan {
   z-index: 3;
-  right: -16%;
-  bottom: -22%;
-  width: 98%;
-  aspect-ratio: 1;
+  right: -4%;
+  bottom: -6%;
+  width: 72%;
+  aspect-ratio: 0.71;
   transform: rotate(-26deg);
   --art-hover: rotate(-24deg) scale(1.03);
 }

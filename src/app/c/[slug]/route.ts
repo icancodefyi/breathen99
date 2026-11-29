@@ -37,7 +37,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string }>
   res.cookies.set(ATTRIBUTION_COOKIE, encodeAttribution({ creatorSlug: creator.slug, ...utm }), {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: (process.env.NEXT_PUBLIC_SITE_URL ?? '').startsWith('https://'),
     path: '/',
     maxAge: ATTRIBUTION_MAX_AGE,
   });

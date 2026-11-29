@@ -8,8 +8,8 @@ export const siteConfig = {
   logo: '/assets/logo-white.jpg',
   contact: {
     email: 'info@breathen99.com',
-    phone: '+919819250202',
-    whatsapp: 'https://wa.me/919819250202',
+    phone: '+919869323232',
+    whatsapp: 'https://wa.me/919869323232',
   },
   social: {
     instagram: 'https://www.instagram.com/breathen_99',

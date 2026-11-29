@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PageHead from '@/components/admin/PageHead';
-import { CreatorEditForm, LinkBuilder } from '@/components/admin/CreatorAdmin';
+import { CreatorEditForm, CreatorLink } from '@/components/admin/CreatorAdmin';
 import { day, inr, pct, sourceLabel, when } from '@/components/admin/format';
 import { creatorSlugParamSchema } from '@/lib/validation/admin';
 import { publicEnv } from '@/lib/env';
@@ -27,7 +27,7 @@ export default async function AdminCreatorPage({ params }: { params: Promise<{ s
     stats,
     conversion,
     bySource,
-    byCampaign,
+
     recentOrders,
   } = detail;
 
@@ -44,7 +44,7 @@ export default async function AdminCreatorPage({ params }: { params: Promise<{ s
         title={c.name}
         lede={
           <>
-            {c.handle ? `@${c.handle} · ` : ''}/c/{c.slug} ·{' '}
+            /c/{c.slug} ·{' '}
             <span className={`${BADGE} ${badgeTone(c.active ? 'active' : 'off')}`}>
               {c.active ? 'Link live' : 'Link off'}
             </span>
@@ -55,7 +55,7 @@ export default async function AdminCreatorPage({ params }: { params: Promise<{ s
       <div className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3">
         <Stat label="Link visits" value={String(stats.visits)} />
         <Stat label="Paid orders" value={String(stats.orders)} />
-        <Stat label="Conversion" value={stats.visits > 0 ? pct(conversion) : '—'} />
+        <Stat label="Buy rate" value={stats.visits > 0 ? pct(conversion) : '—'} />
         <Stat label="Revenue" value={inr(stats.revenue)} />
         <Stat label="Cans sold" value={String(stats.cans)} />
         <Stat label="Coupon uses" value={String(coupon?.usedCount ?? 0)} />
@@ -65,14 +65,14 @@ export default async function AdminCreatorPage({ params }: { params: Promise<{ s
         <section className="mb-4 rounded-(--radius-card) bg-surface p-[clamp(22px,3vw,36px)]">
           <h2 className="mb-5 mt-0 text-h3 font-medium tracking-[-0.025em] text-ink">Link for stories and bio</h2>
           <p className="text-caption text-ink-3" style={{ marginBottom: 12 }}>
-            Opening this link records a visit under the UTM tags you choose, applies the coupon, and opens checkout.
+            Opening this link records a visit, applies the creator&apos;s coupon and opens checkout.
           </p>
-          <LinkBuilder siteUrl={publicEnv.NEXT_PUBLIC_SITE_URL} slug={c.slug} />
+          <CreatorLink siteUrl={publicEnv.NEXT_PUBLIC_SITE_URL} slug={c.slug} />
         </section>
 
         <section className="mb-4 rounded-(--radius-card) bg-surface p-[clamp(22px,3vw,36px)]">
           <h2 className="mb-5 mt-0 text-h3 font-medium tracking-[-0.025em] text-ink">Creator details</h2>
-          <CreatorEditForm slug={c.slug} name={c.name} handle={c.handle} active={c.active} />
+          <CreatorEditForm slug={c.slug} name={c.name} active={c.active} />
           <dl
             className="m-0 grid grid-cols-[150px_1fr] gap-x-4 gap-y-3 text-body [&_dt]:font-normal [&_dt]:text-ink-3 [&_dd]:m-0 [&_dd]:break-words"
             style={{ marginTop: 16 }}
@@ -123,7 +123,7 @@ export default async function AdminCreatorPage({ params }: { params: Promise<{ s
       </section>
 
       <h2 className="mb-4 mt-[clamp(36px,5vw,56px)] text-eyebrow font-medium uppercase text-ink-3">
-        Visits and sales by UTM source
+        Where their visitors came from
       </h2>
       <div className="overflow-x-auto rounded-(--radius-card) bg-surface">
         {bySource.length === 0 ? (
@@ -132,10 +132,10 @@ export default async function AdminCreatorPage({ params }: { params: Promise<{ s
           <table className="w-full border-collapse text-[0.92rem] tabular-nums [&_th]:whitespace-nowrap [&_th]:px-6 [&_th]:pb-3.5 [&_th]:pt-5 [&_th]:text-left [&_th]:text-eyebrow [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.14em] [&_th]:text-ink-3 [&_td]:border-t [&_td]:border-line [&_td]:px-6 [&_td]:py-[18px] [&_td]:align-top [&_a]:font-medium [&_a]:text-ink [&_a]:no-underline [&_a]:border-b [&_a]:border-line-strong [&_a]:transition-colors [&_a]:duration-300 hover:[&_a]:text-red">
             <thead>
               <tr>
-                <th>utm_source</th>
+                <th>Where from</th>
                 <th className="text-right">Visits</th>
                 <th className="text-right">Paid orders</th>
-                <th className="text-right">Conversion</th>
+                <th className="text-right">Buy rate</th>
                 <th className="text-right">Revenue</th>
               </tr>
             </thead>
@@ -153,32 +153,6 @@ export default async function AdminCreatorPage({ params }: { params: Promise<{ s
           </table>
         )}
       </div>
-
-      {byCampaign.length > 0 && (
-        <>
-          <h2 className="mb-4 mt-[clamp(36px,5vw,56px)] text-eyebrow font-medium uppercase text-ink-3">
-            Visits by campaign
-          </h2>
-          <div className="overflow-x-auto rounded-(--radius-card) bg-surface">
-            <table className="w-full border-collapse text-[0.92rem] tabular-nums [&_th]:whitespace-nowrap [&_th]:px-6 [&_th]:pb-3.5 [&_th]:pt-5 [&_th]:text-left [&_th]:text-eyebrow [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.14em] [&_th]:text-ink-3 [&_td]:border-t [&_td]:border-line [&_td]:px-6 [&_td]:py-[18px] [&_td]:align-top [&_a]:font-medium [&_a]:text-ink [&_a]:no-underline [&_a]:border-b [&_a]:border-line-strong [&_a]:transition-colors [&_a]:duration-300 hover:[&_a]:text-red">
-              <thead>
-                <tr>
-                  <th>utm_campaign</th>
-                  <th className="text-right">Visits</th>
-                </tr>
-              </thead>
-              <tbody>
-                {byCampaign.map((r) => (
-                  <tr key={sourceLabel(r.campaign)}>
-                    <td>{r.campaign ?? <span className="text-caption text-ink-3">(none)</span>}</td>
-                    <td className="text-right">{r.visits}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
 
       <h2 className="mb-4 mt-[clamp(36px,5vw,56px)] text-eyebrow font-medium uppercase text-ink-3">
         Orders from this creator

@@ -9,6 +9,8 @@ export const ATTRIBUTION_MAX_AGE = 60 * 60 * 24 * 30;
 
 export interface Attribution {
   creatorSlug: string | null;
+  /** The admin-made tracking link (email, Instagram, Telegram, ...) the visitor came through. */
+  trackingSlug?: string | null;
   utmSource: string | null;
   utmMedium: string | null;
   utmCampaign: string | null;
@@ -31,6 +33,7 @@ export function utmFromParams(params: URLSearchParams) {
 
 const attributionSchema = z.object({
   creatorSlug: z.string().max(60).nullable(),
+  trackingSlug: z.string().max(60).nullable().optional(),
   utmSource: z.string().max(60).nullable(),
   utmMedium: z.string().max(60).nullable(),
   utmCampaign: z.string().max(60).nullable(),

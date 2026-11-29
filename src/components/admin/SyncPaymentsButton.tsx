@@ -1,10 +1,12 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/components/ui/Toast';
 
 /** Asks the server to check Razorpay for any order that was paid but not confirmed. */
 export default function SyncPaymentsButton() {
   const router = useRouter();
+  const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
 
@@ -19,6 +21,7 @@ export default function SyncPaymentsButton() {
         return;
       }
       setMsg(`Checked ${data.checked} unpaid order(s); confirmed ${data.confirmed}.`);
+      toast(`Checked ${data.checked} unpaid orders. ${data.confirmed} newly confirmed.`);
       router.refresh();
     } catch {
       setMsg('Network error.');

@@ -35,13 +35,13 @@ describe('POST /api/admin/logout', () => {
 });
 
 describe('sessionCookieOptions', () => {
-  it('sets Secure in production (required for __Host- cookies to be set or cleared)', () => {
-    vi.stubEnv('NODE_ENV', 'production');
+  it('sets Secure when the site is served over https (required for __Host- cookies)', () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://breathen.example');
     expect(sessionCookieOptions(60)).toMatchObject({ secure: true, httpOnly: true, sameSite: 'strict', path: '/' });
     vi.unstubAllEnvs();
   });
-  it('omits Secure in development so http://localhost works', () => {
-    vi.stubEnv('NODE_ENV', 'development');
+  it('omits Secure on plain http so the admin login works on an IP address', () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'http://72.60.99.68:3100');
     expect(sessionCookieOptions(60).secure).toBe(false);
     vi.unstubAllEnvs();
   });

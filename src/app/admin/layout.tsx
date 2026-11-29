@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import AdminShell from '@/components/admin/AdminShell';
+import { ToastProvider } from '@/components/ui/Toast';
 import { isAdminAuthenticated } from '@/server/services/admin-auth';
 
 export const metadata: Metadata = {
@@ -11,7 +12,12 @@ export const dynamic = 'force-dynamic';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const authed = await isAdminAuthenticated();
-  if (authed) return <AdminShell>{children}</AdminShell>;
+  if (authed)
+    return (
+      <ToastProvider>
+        <AdminShell>{children}</AdminShell>
+      </ToastProvider>
+    );
 
   // Signed out: no navigation, just the brand above the sign-in form.
   return (

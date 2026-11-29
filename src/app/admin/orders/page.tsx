@@ -62,7 +62,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
             className={CONTROL}
             name="source"
             defaultValue={filters.source ?? ''}
-            placeholder="creator or utm source"
+            placeholder="creator or where they came from"
           />
         </label>
         <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">

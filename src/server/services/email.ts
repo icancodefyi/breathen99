@@ -25,14 +25,6 @@ export function isEmailConfigured(): boolean {
   return Boolean(env.GMAIL_USER && env.GMAIL_APP_PASSWORD);
 }
 
-export function getAlertRecipients(): string[] {
-  const raw = getServerEnv().ORDER_ALERT_EMAILS ?? '';
-  return raw
-    .split(',')
-    .map((e) => e.trim())
-    .filter(Boolean);
-}
-
 function getTransport(user: string, pass: string): Transporter {
   // Reuse the SMTP connection across warm serverless invocations.
   global._mailTransport ??= nodemailer.createTransport({

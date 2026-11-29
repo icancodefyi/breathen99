@@ -4,9 +4,9 @@ const sendEmail = vi.fn();
 let alerts: string[] = [];
 
 vi.mock('server-only', () => ({}));
+vi.mock('./notification-recipients', () => ({ getNotificationRecipients: async () => alerts }));
 vi.mock('./email', () => ({
   sendEmail: (...a: unknown[]) => sendEmail(...a),
-  getAlertRecipients: () => alerts,
 }));
 
 const { sendContactMessage } = await import('./contact');

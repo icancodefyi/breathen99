@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { send, todayIst } from './api';
 import { CONTROL } from '@/components/ui/controls';
+import { useToast } from '@/components/ui/Toast';
 
 export interface CouponFields {
   code: string;
@@ -64,6 +65,7 @@ export function CouponFieldInputs(props: {
 /** Create a general coupon. The server does all the checking; this just sends the form. */
 export function CouponForm() {
   const router = useRouter();
+  const toast = useToast();
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [pct, setPct] = useState('10');
@@ -85,6 +87,7 @@ export function CouponForm() {
         expiresOn: expires || null,
       });
       setMsg({ ok: true, text: `Coupon ${code.trim().toUpperCase()} created.` });
+      toast(`Coupon ${code.trim().toUpperCase()} created`);
       setName('');
       setCode('');
       router.refresh();
@@ -149,6 +152,7 @@ export function CouponForm() {
 /** Edit every editable field of a coupon. The code is fixed once created. */
 export function CouponEditForm({ coupon }: { coupon: CouponFields }) {
   const router = useRouter();
+  const toast = useToast();
   const [name, setName] = useState(coupon.name);
   const [pct, setPct] = useState(String(coupon.discountPct));
   const [limit, setLimit] = useState(coupon.usageLimit == null ? '' : String(coupon.usageLimit));
@@ -168,6 +172,7 @@ export function CouponEditForm({ coupon }: { coupon: CouponFields }) {
         expiresOn: expires || null,
       });
       setMsg({ ok: true, text: 'Saved.' });
+      toast('Coupon saved');
       router.refresh();
     } catch (err) {
       setMsg({ ok: false, text: err instanceof Error ? err.message : 'Could not save.' });
@@ -213,6 +218,7 @@ export function CouponEditForm({ coupon }: { coupon: CouponFields }) {
 /** Turn a coupon on or off without deleting it (so its usage history stays). */
 export function CouponToggle({ code, active }: { code: string; active: boolean }) {
   const router = useRouter();
+  const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -221,6 +227,7 @@ export function CouponToggle({ code, active }: { code: string; active: boolean }
     setErr('');
     try {
       await send(`/api/admin/coupons/${encodeURIComponent(code)}`, 'PATCH', { active: !active });
+      toast(active ? 'Coupon turned off' : 'Coupon turned on');
       router.refresh();
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'Could not update.');

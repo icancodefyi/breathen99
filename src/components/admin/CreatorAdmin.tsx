@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { send } from './api';
+import { copyText } from '@/lib/clipboard';
+import { useToast } from '@/components/ui/Toast';
 import { CouponFieldInputs } from './CouponAdmin';
 import { CONTROL } from '@/components/ui/controls';
 
@@ -15,10 +17,10 @@ const slugFrom = (name: string) =>
 /** Create a creator. Their link name and coupon are created together. */
 export function CreatorForm() {
   const router = useRouter();
+  const toast = useToast();
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
-  const [handle, setHandle] = useState('');
   const [code, setCode] = useState('');
   const [pct, setPct] = useState('10');
   const [limit, setLimit] = useState('');
@@ -35,12 +37,12 @@ export function CreatorForm() {
       await send('/api/admin/creators', 'POST', {
         slug: finalSlug,
         name: name.trim(),
-        handle: handle.trim() || null,
         couponCode: code.trim() ? code.trim().toUpperCase() : undefined,
         discountPct: Number(pct),
         usageLimit: limit ? Number(limit) : null,
         expiresOn: expires || null,
       });
+      toast('Creator added');
       router.push(`/admin/creators/${finalSlug}`);
       router.refresh();
     } catch (err) {
@@ -80,16 +82,6 @@ export function CreatorForm() {
         />
       </label>
       <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
-        Instagram handle
-        <input
-          className={CONTROL}
-          value={handle}
-          onChange={(e) => setHandle(e.target.value)}
-          placeholder="@riya"
-          maxLength={60}
-        />
-      </label>
-      <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
         Coupon code (blank = link name)
         <input
           className={CONTROL}
@@ -123,21 +115,11 @@ export function CreatorForm() {
   );
 }
 
-/** Edit a creator's name, handle, and whether their link is live. Their coupon is edited separately. */
-export function CreatorEditForm({
-  slug,
-  name,
-  handle,
-  active,
-}: {
-  slug: string;
-  name: string;
-  handle: string | null;
-  active: boolean;
-}) {
+/** Edit a creator's name and whether their link is live. Their coupon is edited separately. */
+export function CreatorEditForm({ slug, name, active }: { slug: string; name: string; active: boolean }) {
   const router = useRouter();
+  const toast = useToast();
   const [n, setN] = useState(name);
-  const [h, setH] = useState(handle ?? '');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -147,6 +129,7 @@ export function CreatorEditForm({
     try {
       await send(`/api/admin/creators/${encodeURIComponent(slug)}`, 'PATCH', patch);
       setMsg({ ok: true, text: okText });
+      toast(okText);
       router.refresh();
     } catch (err) {
       setMsg({ ok: false, text: err instanceof Error ? err.message : 'Could not save.' });
@@ -161,16 +144,12 @@ export function CreatorEditForm({
         className="mb-5 flex flex-wrap items-end gap-3.5"
         onSubmit={(e) => {
           e.preventDefault();
-          void save({ name: n.trim(), handle: h.trim() || null }, 'Saved.');
+          void save({ name: n.trim() }, 'Saved.');
         }}
       >
         <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
           Name
           <input className={CONTROL} value={n} onChange={(e) => setN(e.target.value)} maxLength={80} required />
-        </label>
-        <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
-          Instagram handle
-          <input className={CONTROL} value={h} onChange={(e) => setH(e.target.value)} maxLength={60} />
         </label>
         <button
           type="submit"
@@ -197,61 +176,29 @@ export function CreatorEditForm({
   );
 }
 
-/** Builds the link to put in a story or bio, with UTM tags so each post is tracked separately. */
-export function LinkBuilder({ siteUrl, slug }: { siteUrl: string; slug: string }) {
-  const [source, setSource] = useState('instagram');
-  const [medium, setMedium] = useState('story');
-  const [campaign, setCampaign] = useState('');
-  const [copied, setCopied] = useState(false);
+/** The creator's one link, for their bio and stories. Copy it from here. */
+export function CreatorLink({ siteUrl, slug }: { siteUrl: string; slug: string }) {
+  const url = `${siteUrl.replace(/\/$/, '')}/c/${slug}`;
+  return <CopyBox url={url} />;
+}
 
-  const params = new URLSearchParams();
-  if (source.trim()) params.set('utm_source', source.trim().toLowerCase());
-  if (medium.trim()) params.set('utm_medium', medium.trim().toLowerCase());
-  if (campaign.trim()) params.set('utm_campaign', campaign.trim().toLowerCase());
-  const qs = params.toString();
-  const url = `${siteUrl.replace(/\/$/, '')}/c/${slug}${qs ? `?${qs}` : ''}`;
-
+/** A link with a copy button. Shows a toast when copied, and reports if the browser refused. */
+export function CopyBox({ url }: { url: string }) {
+  const toast = useToast();
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
-    } catch {
-      setCopied(false);
-    }
+    const ok = await copyText(url);
+    toast(ok ? 'Link copied' : 'Could not copy. Select the link and copy it manually.', ok ? 'ok' : 'error');
   }
-
   return (
-    <div className="grid gap-4">
-      <div className="mb-5 flex flex-wrap items-end gap-3.5">
-        <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
-          utm_source
-          <input className={CONTROL} value={source} onChange={(e) => setSource(e.target.value)} />
-        </label>
-        <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
-          utm_medium
-          <input className={CONTROL} value={medium} onChange={(e) => setMedium(e.target.value)} />
-        </label>
-        <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
-          utm_campaign (optional)
-          <input
-            className={CONTROL}
-            value={campaign}
-            onChange={(e) => setCampaign(e.target.value)}
-            placeholder="diwali-reel"
-          />
-        </label>
-      </div>
-      <div className="flex flex-wrap items-center gap-3 break-all rounded-[20px] border border-line-strong bg-white py-3.5 pl-5 pr-3.5 text-small [&_code]:min-w-0 [&_code]:flex-[1_1_220px] [&_code]:font-sans">
-        <code>{url}</code>
-        <button
-          type="button"
-          className="inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-(--radius-pill) border px-6 py-[0.85rem] font-sans text-[0.92rem] font-medium leading-none no-underline transition-[background-color,transform,border-color] duration-300 ease-[var(--ease-out)] hover:-translate-y-px disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 border-ink bg-ink text-white hover:bg-ink-hover"
-          onClick={copy}
-        >
-          {copied ? 'Copied' : 'Copy link'}
-        </button>
-      </div>
+    <div className="flex flex-wrap items-center gap-3 break-all rounded-[20px] border border-line-strong bg-white py-3.5 pl-5 pr-3.5 text-small">
+      <code className="min-w-0 flex-[1_1_220px] font-sans">{url}</code>
+      <button
+        type="button"
+        onClick={copy}
+        className="inline-flex cursor-pointer items-center rounded-(--radius-pill) bg-ink px-5 py-2.5 font-sans text-small font-medium text-white"
+      >
+        Copy link
+      </button>
     </div>
   );
 }

@@ -15,7 +15,7 @@ export const legal = {
   /** CONFIRM: GSTIN, shown on policies when set */
   gstin: '',
   email: siteConfig.contact.email,
-  phone: '+91 98192 50202',
+  phone: '+91 98693 23232',
   /** CONFIRM: grievance officer (required under DPDP / consumer rules) */
   grievanceOfficer: { name: '', email: siteConfig.contact.email },
   /** CONFIRM: courts with jurisdiction */

@@ -183,6 +183,6 @@ export const faqs = [
   { q: 'Can I recycle the canisters?', a: 'Yes! Our canisters are made from aluminium, which is fully recyclable.' },
   {
     q: 'Can I collaborate or partner with breathEN?',
-    a: 'Yes! We collaborate with athletes & fitness professionals, corporate wellness programs, gyms & sports academies, and lifestyle & wellness brands. Contact us at info@breathen99.com or call +91 9819250202.',
+    a: 'Yes! We collaborate with athletes & fitness professionals, corporate wellness programs, gyms & sports academies, and lifestyle & wellness brands. Contact us at info@breathen99.com or call +91 9869323232.',
   },
 ];

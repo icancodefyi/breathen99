@@ -40,7 +40,7 @@ export default async function AdminCreatorsPage() {
                 <th>Coupon</th>
                 <th className="text-right">Visits</th>
                 <th className="text-right">Paid orders</th>
-                <th className="text-right">Conversion</th>
+                <th className="text-right">Buy rate</th>
                 <th className="text-right">Revenue</th>
                 <th>Status</th>
               </tr>

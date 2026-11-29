@@ -28,6 +28,7 @@ export async function createOrder(input: CreateOrderInput, source: Attribution |
   }
   const attribution: Attribution = {
     creatorSlug: couponCreator ?? source?.creatorSlug ?? null,
+    trackingSlug: source?.trackingSlug ?? null,
     utmSource: source?.utmSource ?? null,
     utmMedium: source?.utmMedium ?? null,
     utmCampaign: source?.utmCampaign ?? null,

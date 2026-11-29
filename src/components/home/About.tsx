@@ -110,7 +110,7 @@ export default function About() {
               <ShotDial />
               <div className={`${styles.art} ${styles.shotsCan}`}>
                 <Image
-                  src="/assets/brand/shots/can-cta.png"
+                  src="/assets/brand/shots/can-front-cutout.png"
                   alt=""
                   fill
                   sizes="(max-width: 900px) 100vw, 40vw"
