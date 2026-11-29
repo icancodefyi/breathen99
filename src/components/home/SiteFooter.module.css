@@ -1,7 +1,7 @@
 .footer {
   overflow: hidden;
   padding: clamp(64px, 8vw, 112px) 0 0;
-  border-radius: clamp(24px, 3vw, 40px) clamp(24px, 3vw, 40px) 0 0;
+  border-radius: var(--r-lp-03);
   background: var(--c-surface);
   color: var(--c-ink);
 }
@@ -15,9 +15,9 @@
 .logo {
   display: block;
   margin-bottom: 22px;
-  font-size: 1.9rem;
-  font-weight: 600;
-  letter-spacing: -0.04em;
+  font-size: var(--fs-lp-25);
+  font-weight: var(--fw-600);
+  letter-spacing: var(--ls-lp-10);
   color: var(--c-ink);
 }
 .en {
@@ -26,8 +26,8 @@
 .blurb {
   max-width: 26em;
   margin: 0 0 24px;
-  font-size: 1.05rem;
-  line-height: 1.55;
+  font-size: var(--fs-lp-09);
+  line-height: var(--lh-lp-13);
   color: var(--c-ink-2);
 }
 .social {
@@ -40,10 +40,10 @@
   align-items: center;
   gap: 8px;
   padding: 9px 14px;
-  border-radius: 999px;
-  background: #fff;
-  font-size: 0.88rem;
-  font-weight: 500;
+  border-radius: var(--r-lp-02);
+  background: var(--c-bg);
+  font-size: var(--fs-lp-01);
+  font-weight: var(--fw-500);
   color: var(--c-ink);
   text-decoration: none;
   transition: background-color 0.25s var(--ease-out);
@@ -58,18 +58,18 @@
 
 .colTitle {
   margin: 0 0 16px;
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
+  font-size: var(--fs-lp-06);
+  font-weight: var(--fw-500);
+  letter-spacing: var(--ls-lp-11);
   text-transform: uppercase;
   color: var(--c-ink-3);
 }
 .col a,
 .col address {
   display: block;
-  font-size: 1rem;
+  font-size: var(--fs-lp-14);
   font-style: normal;
-  line-height: 1.5;
+  line-height: var(--lh-lp-07);
   color: var(--c-ink);
   text-decoration: none;
 }
@@ -93,7 +93,7 @@
   margin-top: clamp(48px, 6vw, 80px);
   padding: 22px 0;
   border-top: 1px solid var(--c-line);
-  font-size: 0.88rem;
+  font-size: var(--fs-lp-01);
   color: var(--c-ink-3);
 }
 .bottomLinks {

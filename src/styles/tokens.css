@@ -112,4 +112,183 @@
   --dur-fast: 0.2s;
   --dur-base: 0.3s;
   --dur-slow: 0.9s;
+
+  /* ================================================================
+     LANDING PAGE VALUES. Moved here from the landing stylesheets so every
+     page reads the same values. Names with a number are a landing-page
+     scale; rename them to a role (e.g. --fs-hero) when a value is reused. */
+
+  /* Colour: white and ink at fixed opacities */
+  --c-ink-a03: rgba(11, 11, 12, 0.03);
+  --c-ink-a06: rgba(11, 11, 12, 0.06);
+  --c-ink-a08: rgba(11, 11, 12, 0.08);
+  --c-ink-a14: rgba(11, 11, 12, 0.14);
+  --c-white-a06: rgba(255, 255, 255, 0.06);
+  --c-white-a10: rgba(255, 255, 255, 0.1);
+  --c-white-a16: rgba(255, 255, 255, 0.16);
+  --c-white-a20: rgba(255, 255, 255, 0.2);
+  --c-white-a26: rgba(255, 255, 255, 0.26);
+  --c-white-a30: rgba(255, 255, 255, 0.3);
+  --c-white-a32: rgba(255, 255, 255, 0.32);
+  --c-white-a34: rgba(255, 255, 255, 0.34);
+  --c-white-a36: rgba(255, 255, 255, 0.36);
+  --c-white-a40: rgba(255, 255, 255, 0.4);
+  --c-white-a42: rgba(255, 255, 255, 0.42);
+  --c-white-a50: rgba(255, 255, 255, 0.5);
+  --c-white-a55: rgba(255, 255, 255, 0.55);
+  --c-white-a58: rgba(255, 255, 255, 0.58);
+  --c-white-a60: rgba(255, 255, 255, 0.6);
+  --c-white-a70: rgba(255, 255, 255, 0.7);
+  --c-white-a72: rgba(255, 255, 255, 0.72);
+  --c-white-a86: rgba(255, 255, 255, 0.86);
+  --c-white-a90: rgba(255, 255, 255, 0.9);
+  --c-white-a92: rgba(255, 255, 255, 0.92);
+
+  /* Colour: landing palette */
+  --c-0b0c0f: #0b0c0f;
+  --c-3b72aa: #3b72aa;
+  --c-5a8fc2: #5a8fc2;
+  --c-5f93c4: #5f93c4;
+  --c-6f9fcb: #6f9fcb;
+  --c-7ba8d2: #7ba8d2;
+  --c-7fabd3: #7fabd3;
+  --c-e6e6ea: #e6e6ea;
+  --c-f03a2d: #f03a2d;
+  --c-f0f0f3: #f0f0f3;
+  --c-f1f1f4: #f1f1f4;
+  --c-ff3b2f: #ff3b2f;
+
+  /* Colour: landing one-offs (to be named by role) */
+  --c-tone-01: rgba(0, 0, 0, 0.3);
+  --c-tone-02: rgba(0, 0, 0, 0.5);
+  --c-tone-03: rgba(8, 28, 60, 0.4);
+  --c-tone-04: rgba(110, 16, 14, 0.55);
+  --c-tone-05: rgba(150, 22, 18, 0.85);
+  --c-tone-06: rgba(140, 20, 16, 0.7);
+  --c-tone-07: rgba(44, 58, 78, 0.6);
+  --c-tone-08: rgba(240, 58, 45, 0.2);
+  --c-tone-09: rgba(0, 0, 0, 0.55);
+  --c-tone-10: rgba(8, 10, 14, 0.62);
+  --c-tone-11: rgba(8, 10, 14, 0);
+  --c-tone-12: rgba(40, 20, 12, 0.2);
+  --c-tone-13: rgba(138, 20, 16, 0.55);
+  --c-tone-14: rgba(58, 12, 10, 0.7);
+  --c-tone-15: rgba(40, 20, 12, 0.22);
+  --c-tone-16: rgba(12, 40, 80, 0.28);
+  --c-tone-17: rgba(10, 36, 72, 0.4);
+  --c-tone-18: rgba(12, 40, 80, 0.3);
+  --c-tone-19: rgba(10, 38, 78, 0.55);
+  --c-tone-20: rgba(10, 38, 78, 0.5);
+  --c-tone-21: rgba(18, 38, 64, 0.08);
+  --c-tone-22: rgba(18, 38, 64, 0.12);
+
+  /* Font sizes: landing scale */
+  --fs-lp-01: 0.88rem;
+  --fs-lp-02: 0.85rem;
+  --fs-lp-03: clamp(1.5rem, min(2.6vw, 4.6svh), 2.6rem);
+  --fs-lp-04: 0.8rem;
+  --fs-lp-05: 1.02rem;
+  --fs-lp-06: 0.78rem;
+  --fs-lp-07: clamp(1.6rem, 6.5vw, 2rem);
+  --fs-lp-08: clamp(2.1rem, 3.6vw, 3.4rem);
+  --fs-lp-09: 1.05rem;
+  --fs-lp-10: clamp(1.1rem, 1.5vw, 1.3rem);
+  --fs-lp-11: 0.98rem;
+  --fs-lp-12: clamp(2.6rem, 5.6vw, 5.4rem);
+  --fs-lp-13: clamp(1.1rem, 1.4vw, 1.3rem);
+  --fs-lp-14: 1rem;
+  --fs-lp-15: clamp(1.5rem, 2.6vw, 2.4rem);
+  --fs-lp-16: clamp(6rem, 17vw, 15rem);
+  --fs-lp-17: clamp(1.25rem, 1.9vw, 1.7rem);
+  --fs-lp-18: clamp(1.7rem, 3.2vw, 2.9rem);
+  --fs-lp-19: 0.95rem;
+  --fs-lp-20: clamp(1.9rem, 4.2vw, 3.7rem);
+  --fs-lp-21: clamp(4.5rem, 9vw, 8.5rem);
+  --fs-lp-22: 1.1rem;
+  --fs-lp-23: 22cqw;
+  --fs-lp-24: 6.4cqw;
+  --fs-lp-25: 1.9rem;
+  --fs-lp-26: clamp(2.6rem, min(6.4vw, 11svh), 6.6rem);
+  --fs-lp-27: clamp(2.4rem, 11vw, 4rem);
+  --fs-lp-28: clamp(2.2rem, 5.6vw, 5.4rem);
+  --fs-lp-29: clamp(2.1rem, 4vw, 3.6rem);
+  --fs-lp-30: 0.74rem;
+  --fs-lp-31: clamp(1.4rem, 2vw, 1.9rem);
+  --fs-lp-32: clamp(1.3rem, 1.6vw, 1.55rem);
+  --fs-lp-33: 1.25rem;
+  --fs-lp-34: clamp(3.2rem, 10vw, 10rem);
+  --fs-lp-35: clamp(1.6rem, 3.6vw, 3.4rem);
+  --fs-lp-36: clamp(3.4rem, min(11.8vw, 19vh), 12rem);
+  --fs-lp-37: clamp(1.2rem, 1.9vw, 1.6rem);
+  --fs-lp-38: clamp(1.35rem, 3.1vw, 3rem);
+  --fs-lp-39: clamp(2rem, 3.8vw, 3.5rem);
+  --fs-lp-40: clamp(1.4rem, 2.1vw, 2rem);
+  --fs-lp-41: clamp(2.6rem, 14vw, 7rem);
+  --fs-lp-42: clamp(1.05rem, 1.3vw, 1.2rem);
+  --fs-lp-43: clamp(2.4rem, 5vw, 4.6rem);
+  --fs-lp-44: clamp(1.15rem, 1.5vw, 1.4rem);
+  --fs-lp-45: 0.76rem;
+  --fs-lp-46: clamp(1.9rem, 4vw, 3.4rem);
+  --fs-lp-47: 0.9rem;
+  --fs-lp-48: clamp(1.9rem, 8.5vw, 2.6rem);
+
+  /* Letter spacing: landing scale */
+  --ls-lp-01: -0.035em;
+  --ls-lp-02: 0.08em;
+  --ls-lp-03: 0.16em;
+  --ls-lp-04: -0.045em;
+  --ls-lp-05: -0.015em;
+  --ls-lp-06: -0.012em;
+  --ls-lp-07: -0.03em;
+  --ls-lp-08: -0.07em;
+  --ls-lp-09: -0.02em;
+  --ls-lp-10: -0.04em;
+  --ls-lp-11: 0.14em;
+  --ls-lp-12: -0.06em;
+  --ls-lp-13: -0.01em;
+  --ls-lp-14: -0.055em;
+  --ls-lp-15: -0.052em;
+  --ls-lp-16: -0.014em;
+  --ls-lp-17: 0.04em;
+
+  /* Line heights: landing scale */
+  --lh-lp-01: 1.2;
+  --lh-lp-02: 1.08;
+  --lh-lp-03: 1.6;
+  --lh-lp-04: 1;
+  --lh-lp-05: 1.3;
+  --lh-lp-06: 1.65;
+  --lh-lp-07: 1.5;
+  --lh-lp-08: 0.85;
+  --lh-lp-09: 1.4;
+  --lh-lp-10: 1.12;
+  --lh-lp-11: 1.05;
+  --lh-lp-12: 0.9;
+  --lh-lp-13: 1.55;
+  --lh-lp-14: 1.02;
+  --lh-lp-15: 1.1;
+  --lh-lp-16: 0.88;
+  --lh-lp-17: 1.04;
+  --lh-lp-18: 1.22;
+  --lh-lp-19: 0.98;
+  --lh-lp-20: 1.45;
+  --lh-lp-21: 0;
+
+  /* Radii: landing shapes */
+  --r-lp-01: 50%;
+  --r-lp-02: 999px;
+  --r-lp-03: clamp(24px, 3vw, 40px) clamp(24px, 3vw, 40px) 0 0;
+  --r-lp-04: clamp(24px, 3vw, 40px);
+  --r-lp-05: 22px;
+  --r-lp-06: 16px;
+  --r-lp-07: 24px;
+  --r-lp-08: 0 0 clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px);
+  --r-lp-09: 18px;
+
+  /* Font weights used by the landing page. 450, 600 and 800 are kept exactly as they were. */
+  --fw-450: 450;
+  --fw-500: 500;
+  --fw-600: 600;
+  --fw-800: 800;
+  --c-black: #000;
 }

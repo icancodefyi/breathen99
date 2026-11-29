@@ -27,10 +27,10 @@
   grid-column: 1 / span 7;
   display: flex;
   flex-direction: column;
-  font-size: clamp(2.6rem, 5.6vw, 5.4rem);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.045em;
+  font-size: var(--fs-lp-12);
+  font-weight: var(--fw-500);
+  line-height: var(--lh-lp-04);
+  letter-spacing: var(--ls-lp-04);
   color: var(--c-ink);
 }
 .chant span:nth-child(2) {
@@ -41,9 +41,9 @@
 }
 .aside {
   grid-column: 8 / span 5;
-  font-size: clamp(1.1rem, 1.4vw, 1.3rem);
-  line-height: 1.5;
-  letter-spacing: -0.012em;
+  font-size: var(--fs-lp-13);
+  line-height: var(--lh-lp-07);
+  letter-spacing: var(--ls-lp-06);
   color: var(--c-ink);
 }
 .caption {
@@ -51,8 +51,8 @@
   margin: 0;
   padding-top: 20px;
   border-top: 1px solid var(--c-line);
-  font-size: 1rem;
-  line-height: 1.6;
+  font-size: var(--fs-lp-14);
+  line-height: var(--lh-lp-03);
   color: var(--c-ink-3);
 }
 
@@ -60,19 +60,19 @@
 .question {
   max-width: 22em;
   margin: 0;
-  font-size: clamp(1.5rem, 2.6vw, 2.4rem);
-  font-weight: 450;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
+  font-size: var(--fs-lp-15);
+  font-weight: var(--fw-450);
+  line-height: var(--lh-lp-01);
+  letter-spacing: var(--ls-lp-07);
   color: var(--c-ink-3);
 }
 .no {
   display: block;
   margin-top: 0.12em;
-  font-size: clamp(6rem, 17vw, 15rem);
-  font-weight: 500;
-  line-height: 0.85;
-  letter-spacing: -0.07em;
+  font-size: var(--fs-lp-16);
+  font-weight: var(--fw-500);
+  line-height: var(--lh-lp-08);
+  letter-spacing: var(--ls-lp-08);
   color: var(--c-ink);
 }
 
@@ -85,9 +85,9 @@
 .companion {
   grid-column: 6 / span 7;
   margin: 0;
-  font-size: clamp(1.25rem, 1.9vw, 1.7rem);
-  line-height: 1.4;
-  letter-spacing: -0.02em;
+  font-size: var(--fs-lp-17);
+  line-height: var(--lh-lp-09);
+  letter-spacing: var(--ls-lp-09);
   color: var(--c-ink);
 }
 
@@ -95,10 +95,10 @@
 .danger {
   max-width: 20em;
   margin: 0;
-  font-size: clamp(1.7rem, 3.2vw, 2.9rem);
-  font-weight: 500;
-  line-height: 1.12;
-  letter-spacing: -0.035em;
+  font-size: var(--fs-lp-18);
+  font-weight: var(--fw-500);
+  line-height: var(--lh-lp-10);
+  letter-spacing: var(--ls-lp-01);
   color: var(--c-ink);
 }
 .danger span {
@@ -114,23 +114,23 @@
   margin: 0;
   padding-top: clamp(24px, 3vw, 40px);
   border-top: 1px solid var(--c-line);
-  font-size: 0.95rem;
+  font-size: var(--fs-lp-19);
   color: var(--c-ink-3);
 }
 .truth strong {
   display: block;
   max-width: 18em;
   margin-top: 14px;
-  font-size: clamp(1.9rem, 4.2vw, 3.7rem);
-  font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.04em;
+  font-size: var(--fs-lp-20);
+  font-weight: var(--fw-500);
+  line-height: var(--lh-lp-11);
+  letter-spacing: var(--ls-lp-10);
   color: var(--c-ink);
 }
 
 .tagline {
   margin: clamp(20px, 2.4vw, 32px) 0 0;
-  font-size: 1rem;
+  font-size: var(--fs-lp-14);
   color: var(--c-ink-3);
 }
 
@@ -151,7 +151,7 @@
   aspect-ratio: 0.66;
   padding: clamp(22px, 2.4vw, 34px);
   border-radius: var(--radius-card);
-  color: #fff;
+  color: var(--c-bg);
 }
 
 .stat {
@@ -162,25 +162,25 @@
   display: block;
   min-height: 1.3em;
   margin-bottom: 6px;
-  font-size: 0.8rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
+  font-size: var(--fs-lp-04);
+  font-weight: var(--fw-500);
+  letter-spacing: var(--ls-lp-11);
   text-transform: uppercase;
   opacity: 0.9;
 }
 .num {
   display: block;
-  font-size: clamp(4.5rem, 9vw, 8.5rem);
-  font-weight: 500;
-  line-height: 0.9;
-  letter-spacing: -0.06em;
+  font-size: var(--fs-lp-21);
+  font-weight: var(--fw-500);
+  line-height: var(--lh-lp-12);
+  letter-spacing: var(--ls-lp-12);
 }
 .cap {
   display: block;
   margin-top: 12px;
-  font-size: 1.1rem;
-  font-weight: 450;
-  letter-spacing: -0.01em;
+  font-size: var(--fs-lp-22);
+  font-weight: var(--fw-450);
+  letter-spacing: var(--ls-lp-13);
 }
 
 /* Moving artwork inside a card */
@@ -194,14 +194,14 @@
 }
 .art img {
   object-fit: contain;
-  filter: drop-shadow(0 40px 36px rgba(8, 28, 60, 0.4));
+  filter: drop-shadow(0 40px 36px var(--c-tone-03));
 }
 
 /* Card 1 — the hero's sky */
 .sky {
   background:
-    radial-gradient(70% 45% at 20% 12%, rgba(255, 255, 255, 0.36), transparent 70%),
-    linear-gradient(180deg, #3b72aa 0%, #5f93c4 55%, #7fabd3 100%);
+    radial-gradient(70% 45% at 20% 12%, var(--c-white-a36), transparent 70%),
+    linear-gradient(180deg, var(--c-3b72aa) 0%, var(--c-5f93c4) 55%, var(--c-7fabd3) 100%);
 }
 .skyGlow {
   position: absolute;
@@ -211,8 +211,8 @@
   width: 120%;
   aspect-ratio: 1;
   transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.3), transparent);
+  border-radius: var(--r-lp-01);
+  background: radial-gradient(closest-side, var(--c-white-a30), transparent);
 }
 .canArt {
   right: -10%;
@@ -227,10 +227,10 @@
 .shots {
   container-type: inline-size;
   background:
-    radial-gradient(70% 34% at 100% 0%, rgba(110, 16, 14, 0.55), transparent 70%),
-    radial-gradient(75% 30% at 0% 100%, rgba(150, 22, 18, 0.85), transparent 72%),
-    radial-gradient(65% 30% at 100% 100%, rgba(140, 20, 16, 0.7), transparent 72%),
-    radial-gradient(60% 24% at 0% 56%, rgba(44, 58, 78, 0.6), transparent 72%), #0b0c0f;
+    radial-gradient(70% 34% at 100% 0%, var(--c-tone-04), transparent 70%),
+    radial-gradient(75% 30% at 0% 100%, var(--c-tone-05), transparent 72%),
+    radial-gradient(65% 30% at 100% 100%, var(--c-tone-06), transparent 72%),
+    radial-gradient(60% 24% at 0% 56%, var(--c-tone-07), transparent 72%), var(--c-0b0c0f);
 }
 
 /* Soft red glow behind the dial, so the card has one warm light source */
@@ -242,8 +242,8 @@
   width: 110cqw;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(240, 58, 45, 0.2), transparent);
+  border-radius: var(--r-lp-01);
+  background: radial-gradient(closest-side, var(--c-tone-08), transparent);
   pointer-events: none;
 }
 /* The can tilts out of the lower right and runs off the card edge, so it reads as
@@ -258,7 +258,7 @@
   --art-hover: rotate(-24deg) scale(1.03);
 }
 .shotsCan img {
-  filter: drop-shadow(0 4cqw 4cqw rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 4cqw 4cqw var(--c-tone-09));
 }
 
 .dial {
@@ -283,10 +283,10 @@
   stroke-linecap: round;
 }
 .tick {
-  stroke: #fff;
+  stroke: var(--c-bg);
 }
 .tickLit {
-  stroke: #f03a2d;
+  stroke: var(--c-f03a2d);
 }
 .dialLabel {
   position: absolute;
@@ -294,19 +294,19 @@
   display: grid;
   place-content: center;
   justify-items: center;
-  color: #fff;
+  color: var(--c-bg);
   text-align: center;
 }
 .dialLabel span {
-  font-size: 22cqw;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  font-size: var(--fs-lp-23);
+  font-weight: var(--fw-800);
+  line-height: var(--lh-lp-04);
+  letter-spacing: var(--ls-lp-10);
 }
 .dialLabel small {
   margin-top: 2cqw;
-  font-size: 6.4cqw;
-  font-weight: 500;
+  font-size: var(--fs-lp-24);
+  font-weight: var(--fw-500);
 }
 .srOnly {
   position: absolute;
@@ -323,7 +323,7 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(180deg, rgba(8, 10, 14, 0.62) 0%, rgba(8, 10, 14, 0) 46%);
+  background: linear-gradient(180deg, var(--c-tone-10) 0%, var(--c-tone-11) 46%);
 }
 .photoArt {
   inset: 0;
@@ -393,7 +393,7 @@
 }
 .scale span {
   height: 4px;
-  border-radius: 999px;
+  border-radius: var(--r-lp-02);
 }
 .scale span:nth-child(1) {
   background: var(--b-5);
@@ -413,17 +413,17 @@
 .introTitle {
   margin: 0;
   max-width: 14em;
-  font-size: clamp(1.9rem, 4.2vw, 3.7rem);
-  font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.04em;
+  font-size: var(--fs-lp-20);
+  font-weight: var(--fw-500);
+  line-height: var(--lh-lp-11);
+  letter-spacing: var(--ls-lp-10);
   color: var(--c-ink);
   text-wrap: balance;
 }
 .introText {
   margin: 0;
-  font-size: 1.1rem;
-  line-height: 1.65;
+  font-size: var(--fs-lp-22);
+  line-height: var(--lh-lp-06);
   color: var(--c-ink-2);
   max-width: 26em;
 }
@@ -438,14 +438,14 @@
   position: absolute;
   inset: -20% -10%;
   background: repeating-radial-gradient(circle at 50% 50%, transparent 0 38px, var(--c-line-strong) 38px 39px);
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 8%, transparent 62%);
-  mask-image: radial-gradient(circle at 50% 50%, #000 8%, transparent 62%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, var(--c-black) 8%, transparent 62%);
+  mask-image: radial-gradient(circle at 50% 50%, var(--c-black) 8%, transparent 62%);
 }
 .introArt img {
   object-fit: contain;
   padding: 9% 12%;
   transform: rotate(-9deg);
-  filter: drop-shadow(0 28px 28px rgba(40, 20, 12, 0.2));
+  filter: drop-shadow(0 28px 28px var(--c-tone-12));
 }
 
 @media (max-width: 900px) {

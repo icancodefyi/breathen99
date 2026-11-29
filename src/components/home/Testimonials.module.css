@@ -8,18 +8,18 @@
 .label {
   display: block;
   margin-bottom: 20px;
-  font-size: 0.8rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
+  font-size: var(--fs-lp-04);
+  font-weight: var(--fw-500);
+  letter-spacing: var(--ls-lp-03);
   text-transform: uppercase;
   color: var(--c-ink-3);
 }
 .title {
   margin: 0;
-  font-size: clamp(2.6rem, 5.6vw, 5.4rem);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.045em;
+  font-size: var(--fs-lp-12);
+  font-weight: var(--fw-500);
+  line-height: var(--lh-lp-04);
+  letter-spacing: var(--ls-lp-04);
   color: var(--c-ink);
 }
 .en {
@@ -33,7 +33,7 @@
   gap: clamp(12px, 1.4vw, 18px);
   margin-top: clamp(40px, 6vw, 80px);
   padding: clamp(12px, 1.4vw, 18px);
-  border-radius: clamp(24px, 3vw, 40px);
+  border-radius: var(--r-lp-04);
   background: var(--c-surface);
 }
 
@@ -45,14 +45,14 @@
   margin: 0;
   padding: clamp(24px, 2.6vw, 38px);
   border-radius: calc(var(--radius-card) - 4px);
-  background: #fff;
+  background: var(--c-bg);
 }
 
 .cardText {
   margin: 0;
-  font-size: clamp(1.15rem, 1.5vw, 1.4rem);
-  line-height: 1.45;
-  letter-spacing: -0.015em;
+  font-size: var(--fs-lp-44);
+  line-height: var(--lh-lp-20);
+  letter-spacing: var(--ls-lp-05);
   color: var(--c-ink);
 }
 
@@ -68,10 +68,10 @@
   flex: none;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #fff;
+  border-radius: var(--r-lp-01);
+  font-size: var(--fs-lp-02);
+  font-weight: var(--fw-600);
+  color: var(--c-bg);
 }
 .card:nth-child(1) .avatar {
   background: var(--b-1);
@@ -87,23 +87,23 @@
 }
 .name {
   display: block;
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: var(--fs-lp-14);
+  font-weight: var(--fw-600);
   font-style: normal;
 }
 .role {
   display: block;
-  font-size: 0.88rem;
+  font-size: var(--fs-lp-01);
   color: var(--c-ink-3);
 }
 .tag {
   margin-left: auto;
   padding: 7px 12px;
-  border-radius: 999px;
+  border-radius: var(--r-lp-02);
   border: 1px solid var(--c-line-strong);
-  font-size: 0.76rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-size: var(--fs-lp-45);
+  font-weight: var(--fw-500);
+  letter-spacing: var(--ls-lp-17);
   color: var(--c-ink-2);
 }
 
@@ -116,17 +116,17 @@
   gap: 24px 48px;
   margin-top: clamp(48px, 6vw, 88px);
   padding: clamp(32px, 4.5vw, 64px);
-  border-radius: clamp(24px, 3vw, 40px);
-  color: #fff;
-  background: radial-gradient(70% 120% at 0% 100%, rgba(138, 20, 16, 0.55), transparent 60%), #0b0b0c;
+  border-radius: var(--r-lp-04);
+  color: var(--c-bg);
+  background: radial-gradient(70% 120% at 0% 100%, var(--c-tone-13), transparent 60%), var(--c-ink);
 }
 .band p {
   margin: 0;
   max-width: 15em;
-  font-size: clamp(1.9rem, 4vw, 3.4rem);
-  font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.04em;
+  font-size: var(--fs-lp-46);
+  font-weight: var(--fw-500);
+  line-height: var(--lh-lp-11);
+  letter-spacing: var(--ls-lp-10);
 }
 
 @media (max-width: 900px) {

@@ -17,20 +17,20 @@
   height: 58px;
   margin-inline: auto;
   padding: 0 10px 0 28px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.58);
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: var(--r-lp-09);
+  background: var(--c-white-a58);
+  border: 1px solid var(--c-white-a70);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
   backdrop-filter: blur(18px) saturate(1.5);
-  box-shadow: 0 10px 34px rgba(18, 38, 64, 0.08);
+  box-shadow: 0 10px 34px var(--c-tone-21);
   transition:
     background-color 0.4s var(--ease-out),
     box-shadow 0.4s var(--ease-out);
 }
 
 .header[data-solid='true'] .pill {
-  background: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 10px 34px rgba(18, 38, 64, 0.12);
+  background: var(--c-white-a86);
+  box-shadow: 0 10px 34px var(--c-tone-22);
 }
 
 .group {
@@ -49,8 +49,8 @@
   position: relative;
   display: inline-block;
   padding: 6px 0;
-  font-size: 0.9rem;
-  font-weight: 450;
+  font-size: var(--fs-lp-47);
+  font-weight: var(--fw-450);
   color: var(--c-ink-2);
   text-decoration: none;
   transition: color 0.25s var(--ease-out);
@@ -76,7 +76,7 @@
 
 .logo {
   display: block;
-  line-height: 0;
+  line-height: var(--lh-lp-21);
   padding: 0 clamp(8px, 2vw, 28px);
 }
 .logo img {
@@ -129,7 +129,7 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 104px var(--gutter) max(28px, env(safe-area-inset-bottom));
-  background: #fff;
+  background: var(--c-bg);
   visibility: hidden;
   opacity: 0;
   transition:
@@ -152,10 +152,10 @@
   display: block;
   padding: 18px 0;
   border-bottom: 1px solid var(--c-line);
-  font-size: clamp(1.9rem, 8.5vw, 2.6rem);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
+  font-size: var(--fs-lp-48);
+  font-weight: var(--fw-500);
+  line-height: var(--lh-lp-15);
+  letter-spacing: var(--ls-lp-01);
   color: var(--c-ink);
   text-decoration: none;
 }

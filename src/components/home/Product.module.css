@@ -8,18 +8,18 @@
 .label {
   display: block;
   margin-bottom: 20px;
-  font-size: 0.8rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
+  font-size: var(--fs-lp-04);
+  font-weight: var(--fw-500);
+  letter-spacing: var(--ls-lp-03);
   text-transform: uppercase;
   color: var(--c-ink-3);
 }
 .title {
   margin: 0;
-  font-size: clamp(2.2rem, 5.6vw, 5.4rem);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.045em;
+  font-size: var(--fs-lp-28);
+  font-weight: var(--fw-500);
+  line-height: var(--lh-lp-04);
+  letter-spacing: var(--ls-lp-04);
   color: var(--c-ink);
 }
 .title span,
@@ -33,10 +33,10 @@
 }
 .subTitle {
   margin: 0;
-  font-size: clamp(2.1rem, 4vw, 3.6rem);
-  font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: -0.04em;
+  font-size: var(--fs-lp-29);
+  font-weight: var(--fw-500);
+  line-height: var(--lh-lp-14);
+  letter-spacing: var(--ls-lp-10);
   color: var(--c-ink);
 }
 
@@ -50,8 +50,8 @@
   gap: clamp(16px, 3vw, 48px);
   margin-top: clamp(40px, 6vw, 80px);
   padding: clamp(32px, 5vw, 80px) clamp(20px, 4vw, 64px);
-  border-radius: clamp(24px, 3vw, 40px);
-  background: radial-gradient(60% 70% at 50% 46%, #ffffff 0%, var(--c-surface) 72%);
+  border-radius: var(--r-lp-04);
+  background: radial-gradient(60% 70% at 50% 46%, var(--c-bg) 0%, var(--c-surface) 72%);
 }
 
 .canWrap {
@@ -65,7 +65,7 @@
   width: 212%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%) rotate(-5deg);
-  filter: drop-shadow(0 36px 32px rgba(40, 20, 12, 0.22));
+  filter: drop-shadow(0 36px 32px var(--c-tone-15));
 }
 .canImg img {
   object-fit: contain;
@@ -75,9 +75,9 @@
   position: relative;
   z-index: 2;
   padding: clamp(20px, 2.2vw, 30px);
-  border-radius: 22px;
-  background: #fff;
-  box-shadow: 0 12px 34px rgba(11, 11, 12, 0.06);
+  border-radius: var(--r-lp-05);
+  background: var(--c-bg);
+  box-shadow: 0 12px 34px var(--c-ink-a06);
 }
 .calloutA {
   align-self: start;
@@ -104,7 +104,7 @@
   width: 9px;
   height: 9px;
   margin-top: -4px;
-  border-radius: 50%;
+  border-radius: var(--r-lp-01);
   background: var(--c-red);
 }
 .calloutA::after {
@@ -124,7 +124,7 @@
   position: relative;
   aspect-ratio: 4 / 3;
   margin: -6px -6px 18px;
-  border-radius: 16px;
+  border-radius: var(--r-lp-06);
   overflow: hidden;
   background: var(--c-surface);
 }
@@ -136,18 +136,18 @@
 .calloutLabel {
   display: block;
   margin-bottom: 10px;
-  font-size: 0.74rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
+  font-size: var(--fs-lp-30);
+  font-weight: var(--fw-500);
+  letter-spacing: var(--ls-lp-11);
   text-transform: uppercase;
   color: var(--c-ink-3);
 }
 .calloutTitle {
   margin: 0 0 10px;
-  font-size: clamp(1.4rem, 2vw, 1.9rem);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  font-size: var(--fs-lp-31);
+  font-weight: var(--fw-500);
+  line-height: var(--lh-lp-15);
+  letter-spacing: var(--ls-lp-07);
   color: var(--c-ink);
 }
 .calloutTitle span {
@@ -155,8 +155,8 @@
 }
 .calloutDesc {
   margin: 0;
-  font-size: 0.98rem;
-  line-height: 1.6;
+  font-size: var(--fs-lp-11);
+  line-height: var(--lh-lp-03);
   color: var(--c-ink-2);
 }
 
@@ -178,11 +178,11 @@
   grid-template-columns: 1fr 1fr;
   width: min(100%, 440px);
   padding: 4px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #e6e6ea 0%, #f0f0f3 100%);
+  border-radius: var(--r-lp-02);
+  background: linear-gradient(180deg, var(--c-e6e6ea) 0%, var(--c-f0f0f3) 100%);
   box-shadow:
-    inset 0 1px 2px rgba(11, 11, 12, 0.08),
-    0 1px 0 rgba(255, 255, 255, 0.9);
+    inset 0 1px 2px var(--c-ink-a08),
+    0 1px 0 var(--c-white-a90);
 }
 .thumb {
   position: absolute;
@@ -191,11 +191,11 @@
   bottom: 4px;
   left: 4px;
   width: calc(50% - 4px);
-  border-radius: 999px;
-  background: linear-gradient(180deg, #ffffff 0%, #f1f1f4 100%);
+  border-radius: var(--r-lp-02);
+  background: linear-gradient(180deg, var(--c-bg) 0%, var(--c-f1f1f4) 100%);
   box-shadow:
-    0 1px 3px rgba(11, 11, 12, 0.1),
-    0 0 0 1px rgba(11, 11, 12, 0.03);
+    0 1px 3px var(--c-line),
+    0 0 0 1px var(--c-ink-a03);
   transition: transform 0.5s var(--ease-out);
 }
 .tab {
@@ -205,8 +205,8 @@
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: 0.95rem;
-  font-weight: 500;
+  font-size: var(--fs-lp-19);
+  font-weight: var(--fw-500);
   color: var(--c-ink-3);
   cursor: pointer;
   transition: color 0.35s var(--ease-out);
@@ -233,28 +233,28 @@
   gap: 40px;
   min-height: 270px;
   padding: clamp(22px, 2.2vw, 30px);
-  border-radius: 24px;
+  border-radius: var(--r-lp-07);
   background: var(--c-surface);
   animation: tileIn 0.6s var(--ease-out) backwards;
   animation-delay: calc(var(--i, 0) * 60ms);
 }
 .tileIndex {
-  font-size: 0.8rem;
-  font-weight: 500;
+  font-size: var(--fs-lp-04);
+  font-weight: var(--fw-500);
   color: var(--c-red);
 }
 .tileTitle {
   margin: 0 0 10px;
-  font-size: clamp(1.3rem, 1.6vw, 1.55rem);
-  font-weight: 500;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
+  font-size: var(--fs-lp-32);
+  font-weight: var(--fw-500);
+  line-height: var(--lh-lp-10);
+  letter-spacing: var(--ls-lp-07);
   color: var(--c-ink);
 }
 .tileDesc {
   margin: 0;
-  font-size: 0.98rem;
-  line-height: 1.55;
+  font-size: var(--fs-lp-11);
+  line-height: var(--lh-lp-13);
   color: var(--c-ink-2);
 }
 @keyframes tileIn {
@@ -296,10 +296,10 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: #fff;
+  border-radius: var(--r-lp-01);
+  font-size: var(--fs-lp-19);
+  font-weight: var(--fw-500);
+  color: var(--c-bg);
   box-shadow: 0 0 0 6px var(--c-bg);
 }
 .step:nth-child(1) .stepDot {
@@ -319,15 +319,15 @@
 }
 .stepTitle {
   margin: 22px 0 8px;
-  font-size: 1.25rem;
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  font-size: var(--fs-lp-33);
+  font-weight: var(--fw-500);
+  letter-spacing: var(--ls-lp-09);
   color: var(--c-ink);
 }
 .stepText {
   margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.55;
+  font-size: var(--fs-lp-19);
+  line-height: var(--lh-lp-13);
   color: var(--c-ink-2);
 }
 

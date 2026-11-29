@@ -4,7 +4,7 @@
   aspect-ratio: 16 / 9;
   border-radius: calc(var(--radius-card) - 4px);
   overflow: hidden;
-  background: #0b0b0c;
+  background: var(--c-ink);
 }
 .video {
   position: absolute;
@@ -20,7 +20,7 @@
   height: 100%;
   padding: 0;
   border: 0;
-  background: #0b0b0c;
+  background: var(--c-ink);
   cursor: pointer;
 }
 .still {
@@ -44,11 +44,11 @@
   place-items: center;
   width: clamp(64px, 8vw, 88px);
   aspect-ratio: 1;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
+  border-radius: var(--r-lp-01);
+  background: var(--c-white-a92);
   color: var(--c-ink);
   transform: translate(-50%, -50%);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 10px 30px var(--c-tone-01);
   transition: transform 0.4s var(--ease-out);
 }
 .play svg {

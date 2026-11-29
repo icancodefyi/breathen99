@@ -22,11 +22,11 @@
   max-width: 1400px;
   margin-inline: auto;
   padding: clamp(28px, 5.5vw, 96px);
-  border-radius: clamp(24px, 3vw, 40px);
-  color: #fff;
+  border-radius: var(--r-lp-04);
+  color: var(--c-bg);
   background:
-    radial-gradient(70% 60% at 0% 110%, rgba(138, 20, 16, 0.55), transparent 65%),
-    radial-gradient(50% 50% at 100% 0%, rgba(58, 12, 10, 0.7), transparent 70%), #0b0b0c;
+    radial-gradient(70% 60% at 0% 110%, var(--c-tone-13), transparent 65%),
+    radial-gradient(50% 50% at 100% 0%, var(--c-tone-14), transparent 70%), var(--c-ink);
 }
 
 .label {
@@ -34,11 +34,11 @@
   z-index: 2;
   display: block;
   margin-bottom: clamp(20px, 3vh, 36px);
-  font-size: 0.8rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
+  font-size: var(--fs-lp-04);
+  font-weight: var(--fw-500);
+  letter-spacing: var(--ls-lp-03);
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--c-white-a50);
 }
 
 .title {
@@ -46,10 +46,10 @@
   z-index: 2;
   max-width: 11.5em;
   margin: 0;
-  font-size: clamp(2.6rem, min(6.4vw, 11svh), 6.6rem);
-  font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: -0.045em;
+  font-size: var(--fs-lp-26);
+  font-weight: var(--fw-500);
+  line-height: var(--lh-lp-14);
+  letter-spacing: var(--ls-lp-04);
 }
 
 /* Each word's opacity is driven by scroll progress (set inline by the component). */
@@ -59,7 +59,7 @@
   will-change: opacity;
 }
 .en {
-  color: #ff3b2f;
+  color: var(--c-ff3b2f);
 }
 
 /* The can label's five circles: bright red fading to near-black. */
@@ -76,7 +76,7 @@
 .circle {
   width: clamp(110px, 17svh, 190px);
   aspect-ratio: 1;
-  border-radius: 50%;
+  border-radius: var(--r-lp-01);
   margin-top: calc(clamp(110px, 17svh, 190px) * -0.42);
   transition:
     opacity 0.35s linear,
@@ -100,7 +100,7 @@
 }
 .circle:nth-child(5) {
   background: var(--b-5);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px var(--c-white-a06);
 }
 
 @media (max-width: 900px) {
@@ -112,7 +112,7 @@
     padding-top: clamp(40px, 10vw, 64px);
   }
   .title {
-    font-size: clamp(2.4rem, 11vw, 4rem);
+    font-size: var(--fs-lp-27);
   }
   .circles {
     top: auto;
