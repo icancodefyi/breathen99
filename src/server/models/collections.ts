@@ -1,7 +1,7 @@
 import 'server-only';
 import type { Collection } from 'mongodb';
 import { getDb } from '@/lib/db/mongo';
-import type { CouponDoc, OrderDoc, RateLimitDoc } from './types';
+import type { CouponDoc, OrderDoc, PricingDoc, RateLimitDoc } from './types';
 
 let indexesReady: Promise<void> | null = null;
 
@@ -37,6 +37,11 @@ export async function ordersCol(): Promise<Collection<OrderDoc>> {
 export async function couponsCol(): Promise<Collection<CouponDoc>> {
   await ready();
   return (await getDb()).collection<CouponDoc>('coupons');
+}
+
+export async function settingsCol(): Promise<Collection<PricingDoc>> {
+  await ready();
+  return (await getDb()).collection<PricingDoc>('settings');
 }
 
 export async function rateLimitsCol(): Promise<Collection<RateLimitDoc>> {

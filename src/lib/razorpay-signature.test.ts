@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { verifyPaymentSignature, verifyWebhookSignature } from './razorpay-signature';
+import { verifyPaymentSignature } from './razorpay-signature';
 
 const hmac = (secret: string, data: string) => createHmac('sha256', secret).update(data).digest('hex');
 
@@ -16,12 +16,4 @@ describe('verifyPaymentSignature', () => {
     expect(verifyPaymentSignature('order_1', 'pay_1', 'nope', 'secret')).toBe(false);
     expect(verifyPaymentSignature('order_1', 'pay_1', '', 'secret')).toBe(false);
   });
-});
-
-describe('verifyWebhookSignature', () => {
-  const body = '{"event":"payment.captured"}';
-  const sig = hmac('whsec', body);
-  it('accepts the exact body', () => expect(verifyWebhookSignature(body, sig, 'whsec')).toBe(true));
-  it('rejects a tampered body', () => expect(verifyWebhookSignature(body + ' ', sig, 'whsec')).toBe(false));
-  it('rejects the wrong secret', () => expect(verifyWebhookSignature(body, sig, 'x')).toBe(false));
 });

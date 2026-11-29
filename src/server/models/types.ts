@@ -10,7 +10,10 @@ export interface OrderDoc {
   customer: Customer;
   qty: number;
   pricing: {
+    /** qty × single-can price, before the pack discount. */
     base: number;
+    /** The pack price charged before any coupon. */
+    packPrice: number;
     bulkPct: number;
     bulkAmt: number;
     couponCode: string | null;
@@ -35,6 +38,15 @@ export interface CouponDoc {
   usageLimit?: number | null;
   usedCount: number;
   createdAt: Date;
+}
+
+/** The one settings document that holds the live price list (_id 'pricing'). */
+export interface PricingDoc {
+  _id: 'pricing';
+  mrpPrice: number;
+  packs: { qty: number; price: number }[];
+  updatedAt: Date;
+  updatedBy: string;
 }
 
 export interface RateLimitDoc {

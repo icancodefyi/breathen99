@@ -19,6 +19,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <Link href="/admin" className={styles.brand}>
           breath<span>EN</span> admin
         </Link>
+        {authed && (
+          <nav className={styles.topnav} aria-label="Admin sections">
+            <Link href="/admin">Orders</Link>
+            <Link href="/admin/coupons">Coupons</Link>
+            <Link href="/admin/pricing">Prices</Link>
+          </nav>
+        )}
         {authed && <LogoutButton />}
       </header>
       {children}

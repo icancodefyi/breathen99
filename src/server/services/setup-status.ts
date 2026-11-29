@@ -13,7 +13,6 @@ interface Input {
   mongodbUri?: string;
   razorpayKeyId?: string;
   razorpayKeySecret?: string;
-  razorpayWebhookSecret?: string;
   gmailUser?: string;
   gmailAppPassword?: string;
   orderAlertEmails?: string;
@@ -42,13 +41,6 @@ export function evaluateSetup(i: Input): SetupItem[] {
       label: 'Razorpay key secret',
       hint: 'Needed to create orders and verify payments.',
       ok: Boolean(i.razorpayKeySecret),
-      level: 'required',
-    },
-    {
-      key: 'RAZORPAY_WEBHOOK_SECRET',
-      label: 'Razorpay webhook secret',
-      hint: 'Confirms payments even if the customer closes the tab. Also add the webhook URL in the Razorpay dashboard.',
-      ok: Boolean(i.razorpayWebhookSecret),
       level: 'required',
     },
     {
@@ -81,7 +73,6 @@ export function getSetupStatus(): SetupItem[] {
     mongodbUri: env.MONGODB_URI,
     razorpayKeyId: publicEnv.NEXT_PUBLIC_RAZORPAY_KEY_ID,
     razorpayKeySecret: env.RAZORPAY_KEY_SECRET,
-    razorpayWebhookSecret: env.RAZORPAY_WEBHOOK_SECRET,
     gmailUser: env.GMAIL_USER,
     gmailAppPassword: env.GMAIL_APP_PASSWORD,
     orderAlertEmails: env.ORDER_ALERT_EMAILS,

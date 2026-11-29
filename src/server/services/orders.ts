@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { ordersCol } from '@/server/models/collections';
 import type { OrderDoc } from '@/server/models/types';
 import { calcPrices } from '@/lib/pricing';
+import { getPriceTable } from './pricing';
 import { HttpError } from '@/lib/http';
 import type { CreateOrderInput } from '@/lib/validation/order';
 import { findValidCoupon, recordCouponUse } from './coupons';
@@ -18,7 +19,8 @@ export async function createOrder(input: CreateOrderInput) {
     couponPct = coupon.discountPct;
   }
 
-  const price = calcPrices(input.qty, couponPct);
+  // Prices come from the database (set in the admin panel), never from the browser.
+  const price = calcPrices(await getPriceTable(), input.qty, couponPct);
   if (price.total < 1) throw new HttpError(400, 'Invalid order total.');
 
   const publicId = randomBytes(16).toString('hex');
@@ -36,6 +38,7 @@ export async function createOrder(input: CreateOrderInput) {
     qty: input.qty,
     pricing: {
       base: price.base,
+      packPrice: price.packPrice,
       bulkPct: price.bulkPct,
       bulkAmt: price.bulkAmt,
       couponCode,

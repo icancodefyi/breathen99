@@ -61,8 +61,10 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ pub
             <dd>{o.qty}</dd>
             <dt>Subtotal</dt>
             <dd>{inr(p.base)}</dd>
-            <dt>Bulk discount</dt>
-            <dd>{p.bulkAmt ? `−${inr(p.bulkAmt)} (${p.bulkPct}%)` : '—'}</dd>
+            <dt>Pack price</dt>
+            <dd>{inr(p.packPrice ?? p.base)}</dd>
+            <dt>Pack saving vs single cans</dt>
+            <dd>{p.bulkAmt ? `${p.bulkAmt < 0 ? '+' : '−'}${inr(Math.abs(p.bulkAmt))}` : '—'}</dd>
             <dt>Coupon</dt>
             <dd>{p.couponCode ? `${p.couponCode}: −${inr(p.couponAmt)} (${p.couponPct}%)` : '—'}</dd>
             <dt>Total</dt>

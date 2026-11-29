@@ -13,6 +13,13 @@ export function getRazorpayConfig() {
   return { keyId, keySecret: RAZORPAY_KEY_SECRET };
 }
 
+/** Asks Razorpay directly, so the amount is never taken from the browser. */
+export async function fetchPayment(paymentId: string) {
+  const { keyId, keySecret } = getRazorpayConfig();
+  const rzp = new Razorpay({ key_id: keyId, key_secret: keySecret });
+  return rzp.payments.fetch(paymentId);
+}
+
 export async function createRazorpayOrder(params: {
   amountPaise: number;
   receipt: string;
@@ -26,4 +33,12 @@ export async function createRazorpayOrder(params: {
     receipt: params.receipt,
     notes: params.notes,
   });
+}
+
+/** Every payment Razorpay holds for one of our orders. Used by the admin sync; never trusts the browser. */
+export async function fetchOrderPayments(razorpayOrderId: string) {
+  const { keyId, keySecret } = getRazorpayConfig();
+  const rzp = new Razorpay({ key_id: keyId, key_secret: keySecret });
+  const res = await rzp.orders.fetchPayments(razorpayOrderId);
+  return res.items;
 }

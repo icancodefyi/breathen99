@@ -3,7 +3,7 @@ import { verifyPaymentSchema } from '@/lib/validation/order';
 import { verifyPaymentSignature } from '@/lib/razorpay-signature';
 import { enforceRateLimit } from '@/server/services/rate-limit';
 import { getOrderByPublicId, markOrderPaid, toPublicOrder } from '@/server/services/orders';
-import { getRazorpayConfig } from '@/server/services/razorpay';
+import { fetchPayment, getRazorpayConfig } from '@/server/services/razorpay';
 import { sendOrderEmailsOnce } from '@/server/services/notifications';
 import { runAfter } from '@/lib/after';
 
@@ -23,6 +23,18 @@ export async function POST(req: Request) {
     const { keySecret } = getRazorpayConfig();
     if (!verifyPaymentSignature(body.razorpay_order_id, body.razorpay_payment_id, body.razorpay_signature, keySecret)) {
       throw new HttpError(400, 'Payment verification failed.', 'bad_signature');
+    }
+
+    // The signature proves Razorpay signed this payment. Also confirm with Razorpay that it was
+    // captured for this order and for exactly the amount we priced.
+    const payment = await fetchPayment(body.razorpay_payment_id);
+    if (
+      payment.order_id !== order.razorpay.orderId ||
+      payment.amount !== order.pricing.total * 100 ||
+      payment.currency !== 'INR' ||
+      payment.status !== 'captured'
+    ) {
+      throw new HttpError(409, 'Payment is not confirmed yet.', 'not_confirmed');
     }
 
     const paid = await markOrderPaid({ publicId: order.publicId }, body.razorpay_payment_id);

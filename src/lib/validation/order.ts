@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { INDIAN_STATES } from '@/config/states';
-import { pricing } from '@/config/pricing';
+import { PACK_QTYS } from '@/config/pricing';
+
+const packQtys: readonly number[] = PACK_QTYS;
 
 const trimmed = (min: number, max: number, msg: string) => z.string().trim().min(min, msg).max(max, msg);
 
@@ -28,7 +30,10 @@ export const couponCodeSchema = z
 
 export const createOrderSchema = z.object({
   customer: customerSchema,
-  qty: z.number().int().min(1).max(pricing.maxQty),
+  qty: z
+    .number()
+    .int()
+    .refine((q) => packQtys.includes(q), 'Please choose a pack'),
   couponCode: couponCodeSchema.optional().or(z.literal('').transform(() => undefined)),
 });
 

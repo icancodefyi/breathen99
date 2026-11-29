@@ -1,15 +1,24 @@
 /**
- * Display-side pricing constants.
- * The server (Cluster 2) owns the authoritative catalog; the client only
- * uses these values for rendering until the API takes over.
+ * Starting prices and the pack layout. The live prices are stored in MongoDB and edited from
+ * the admin panel (/admin/pricing); this file is only the fallback used before they are saved.
+ * The server prices every order, so the browser can never set a price.
  */
-export const pricing = {
-  currency: 'INR',
-  basePrice: 495,
+export const PACK_QTYS = [1, 2, 3, 6] as const;
+
+export const pricingDefaults = {
   mrpPrice: 900,
-  maxQty: 50,
-  bulkTiers: [
-    { min: 1, max: 3, discountPct: 0, label: '1–3 cans', note: 'Standard price' },
-    { min: 4, max: 999, discountPct: 33, label: 'Buy 4 Get 2 Free', note: 'Pay ₹1,980 · Get 6 cans' },
+  packs: [
+    { qty: 1, price: 495 },
+    { qty: 2, price: 1215 },
+    { qty: 3, price: 1640 },
+    { qty: 6, price: 2700 },
   ],
 } as const;
+
+/** Display details for each pack. The prices above are the defaults; labels and photos are fixed here. */
+export const packDisplay: Record<number, { label: string; image: string }> = {
+  1: { label: '1 can', image: '/assets/brand/packs/pack-1.jpg' },
+  2: { label: 'Pack of 2', image: '/assets/brand/packs/pack-2.jpg' },
+  3: { label: 'Pack of 3', image: '/assets/brand/packs/pack-3.jpg' },
+  6: { label: 'Pack of 6', image: '/assets/brand/packs/pack-6.jpg' },
+};

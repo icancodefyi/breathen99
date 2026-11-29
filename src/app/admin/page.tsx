@@ -5,6 +5,7 @@ import { requireAdminPage } from '@/server/services/admin-auth';
 import { listOrders, orderStats } from '@/server/services/admin-orders';
 import { getSetupStatus } from '@/server/services/setup-status';
 import { orderRef } from '@/server/emails/templates';
+import SyncPaymentsButton from '@/components/admin/SyncPaymentsButton';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -37,6 +38,9 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   return (
     <main className={styles.main}>
       <h1 className={styles.h1}>Orders</h1>
+      <p style={{ marginBottom: 16 }}>
+        <SyncPaymentsButton />
+      </p>
 
       {todo.length > 0 && (
         <section className={styles.setup} aria-label="Setup needed">

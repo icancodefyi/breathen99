@@ -45,7 +45,7 @@ describe('sendOrderEmailsOnce', () => {
     expect(sendEmail).toHaveBeenCalledTimes(2);
   });
 
-  it('does not send again when called a second time (verify + webhook race)', async () => {
+  it('does not send again when called a second time (verify + sync race)', async () => {
     await sendOrderEmailsOnce('abc');
     await sendOrderEmailsOnce('abc');
     expect(sendEmail).toHaveBeenCalledTimes(2);

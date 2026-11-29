@@ -1,53 +1,12 @@
 import type { Metadata } from 'next';
-import { Bebas_Neue, Cormorant_Garamond, DM_Sans, Inter_Tight, Playfair_Display } from 'next/font/google';
+import { Inter_Tight } from 'next/font/google';
 import './globals.css';
 import '../styles/design.css';
 import { siteConfig } from '@/config/site';
 
-// Legacy fonts below are used only by checkout/thank-you, so they are not preloaded.
-// Self-hosted at build time: no request to Google from the visitor's browser.
-const bebas = Bebas_Neue({
-  preload: false,
-  subsets: ['latin'],
-  weight: '400',
-  display: 'swap',
-  variable: '--nf-bebas',
-});
-const cormorant = Cormorant_Garamond({
-  preload: false,
-  subsets: ['latin'],
-  weight: ['300', '400'],
-  style: ['normal', 'italic'],
-  display: 'swap',
-  variable: '--nf-cormorant',
-});
-const dmSans = DM_Sans({
-  preload: false,
-  subsets: ['latin'],
-  weight: ['300', '400', '500'],
-  style: ['normal', 'italic'],
-  display: 'swap',
-  variable: '--nf-dm-sans',
-});
-const playfair = Playfair_Display({
-  preload: false,
-  subsets: ['latin'],
-  weight: ['700', '800'],
-  style: ['normal', 'italic'],
-  display: 'swap',
-  variable: '--nf-playfair',
-});
 // New design system: one grotesque family, weights 400–600.
 const interTight = Inter_Tight({ subsets: ['latin'], display: 'swap', variable: '--nf-inter-tight' });
-// Italic cut used only by the "200 shots" card, so it is not preloaded.
-const interTightItalic = Inter_Tight({
-  subsets: ['latin'],
-  style: ['italic'],
-  display: 'swap',
-  preload: false,
-  variable: '--nf-inter-tight-italic',
-});
-const fontVars = [bebas, cormorant, dmSans, playfair, interTight, interTightItalic].map((f) => f.variable).join(' ');
+const fontVars = interTight.variable;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),

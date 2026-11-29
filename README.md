@@ -20,7 +20,6 @@ npm run dev             # http://localhost:3000
 | `MONGODB_URI` | server only | MongoDB Atlas connection string |
 | `MONGODB_DB` | server only | Database name (default `breathen99`) |
 | `RAZORPAY_KEY_SECRET` | server only | Verifies payment signatures, creates orders |
-| `RAZORPAY_WEBHOOK_SECRET` | server only | Verifies Razorpay webhooks |
 | `GMAIL_USER` | server only | Gmail / Google Workspace address that sends order emails (optional; emails skipped if unset) |
 | `GMAIL_APP_PASSWORD` | server only | Google app password for that account (needs 2-Step Verification on) |
 | `EMAIL_FROM` | server only | Optional sender, e.g. `breathEN <orders@breathen99.com>`; must be the Gmail address or a verified "Send mail as" alias |
@@ -68,12 +67,12 @@ docs/seo/         SEO audit, proposal and keyword plan (for the later SEO phase)
 
 1. Browser sends only the customer details, quantity and coupon code to `POST /api/orders`.
 2. The server recalculates the price from `src/config/pricing.ts` + the coupon in MongoDB, creates the Razorpay order, and stores the order as `created`.
-3. After payment, `POST /api/orders/verify` checks the Razorpay signature and marks the order `paid`.
-4. `POST /api/webhooks/razorpay` independently confirms payment (and rejects amount mismatches). It is the source of truth if the browser closes early.
+3. After payment, `POST /api/orders/verify` checks the Razorpay signature, then asks Razorpay that the payment was captured for this order and the exact amount. Only then is the order marked `paid`.
+4. If the browser never reports back (for example the customer closed the tab), an admin runs "Check unpaid orders with Razorpay" on the orders page. The server asks Razorpay for each unpaid order's payments and confirms any captured payment for the exact amount. There is no Razorpay webhook.
 
 ## Emails
 
-When a payment is confirmed (by the browser verify call or the webhook, whichever arrives first), the customer gets an order
+When a payment is confirmed (by the browser verify call or the admin sync, whichever comes first), the customer gets an order
 confirmation and `ORDER_ALERT_EMAILS` get a new-order alert. Each email is claimed atomically in MongoDB, so it is sent at most
 once even if both paths race; a failed send releases the claim so a later attempt can retry. Sending happens after the HTTP
 response, and never blocks or fails a payment.
@@ -90,7 +89,6 @@ limited; state-changing requests must come from the site's own origin. Pages are
 - [ ] Gmail app password created; `GMAIL_USER`, `GMAIL_APP_PASSWORD` and `ORDER_ALERT_EMAILS` set; one test order emailed
 - [ ] `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` set (strong, unique)
 - [ ] MongoDB user limited to the `breathen99` database only (do not reuse a shared-cluster admin login)
-- [ ] Razorpay webhook -> `https://<domain>/api/webhooks/razorpay` (`payment.captured`, `order.paid`, `payment.failed`)
 - [ ] Coupons created
 - [ ] One test-mode payment on a preview deploy
 - [ ] `CONFIRM` values in `src/config/legal.ts` reviewed; policy pages checked by legal

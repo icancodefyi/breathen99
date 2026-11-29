@@ -19,7 +19,16 @@ const order = {
     pin: '400001',
     state: 'Maharashtra',
   },
-  pricing: { base: 990, bulkPct: 0, bulkAmt: 0, couponCode: 'FIRST10', couponPct: 10, couponAmt: 99, total: 891 },
+  pricing: {
+    base: 990,
+    packPrice: 990,
+    bulkPct: 0,
+    bulkAmt: 0,
+    couponCode: 'FIRST10',
+    couponPct: 10,
+    couponAmt: 99,
+    total: 891,
+  },
   razorpay: { orderId: 'order_1', paymentId: 'pay_1' },
 } as never;
 

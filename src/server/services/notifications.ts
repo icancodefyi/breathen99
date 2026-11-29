@@ -8,7 +8,7 @@ type EmailKey = 'confirmationAt' | 'alertAt';
 
 /**
  * Claims the right to send one email for a paid order (atomic, so the payment
- * verify route and the webhook racing each other can never double-send), sends
+ * payment confirmation paths racing each other can never double-send), sends
  * it, and releases the claim if sending fails so a later attempt can retry.
  */
 async function claimAndSend(publicId: string, key: EmailKey, build: (order: OrderDoc) => EmailMessage) {

@@ -11,9 +11,3 @@ export function verifyPaymentSignature(orderId: string, paymentId: string, signa
   const expected = createHmac('sha256', secret).update(`${orderId}|${paymentId}`).digest('hex');
   return safeEqualHex(expected, signature);
 }
-
-/** Webhook signature: HMAC_SHA256(raw request body, webhook_secret). */
-export function verifyWebhookSignature(rawBody: string, signature: string, secret: string): boolean {
-  const expected = createHmac('sha256', secret).update(rawBody).digest('hex');
-  return safeEqualHex(expected, signature);
-}
