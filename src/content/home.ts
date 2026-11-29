@@ -13,14 +13,14 @@ export const whyCards = [
   },
   {
     num: '02',
-    img: 'lifestyle-yoga.webp',
+    img: 'brand/lifestyle/elderly-rehab.webp',
     title: 'Physiotherapy & Rehabilitation',
     desc: 'It can be incorporated into exercise routines, mobility training and recovery breaks to support breathing comfort and help patients feel refreshed during physical activity.',
     list: ['Physiotherapy clinics', 'Rehabilitation centres'],
   },
   {
     num: '03',
-    img: 'brand/lifestyle/elderly-rehab.webp',
+    img: 'lifestyle-yoga.webp',
     title: 'Elderly & Vulnerable',
     desc: 'With age, lung capacity to exchange oxygen in the blood decreases. Walking, climbing stairs, travelling — simple activities become exhausting... and suffocating. breathEN provides gentle, immediate comfort.',
     list: [

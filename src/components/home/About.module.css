@@ -148,7 +148,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  min-height: clamp(460px, 46vw, 660px);
+  aspect-ratio: 0.66;
   padding: clamp(22px, 2.4vw, 34px);
   border-radius: var(--radius-card);
   color: #fff;
@@ -223,59 +223,52 @@
   --art-hover: rotate(-9deg) scale(1.04);
 }
 
-/* Card 2: the shot counter. Everything is sized from the card's width (cqw), so the composition holds at any size. */
+/* Card 2: the shot counter. The tick dial is the hero, with the count in its centre. Sized from the card width (cqw). */
 .shots {
   container-type: inline-size;
-  font-family: var(--nf-inter-tight-italic), var(--font-ui);
-  font-style: italic;
   background:
     radial-gradient(70% 34% at 100% 0%, rgba(110, 16, 14, 0.55), transparent 70%),
     radial-gradient(75% 30% at 0% 100%, rgba(150, 22, 18, 0.85), transparent 72%),
     radial-gradient(65% 30% at 100% 100%, rgba(140, 20, 16, 0.7), transparent 72%),
     radial-gradient(60% 24% at 0% 56%, rgba(44, 58, 78, 0.6), transparent 72%), #0b0c0f;
 }
-.shotsHead {
-  margin: 0;
-  font: inherit;
-}
-.shotsPre,
-.shotsNum,
-.shotsCap {
+
+/* Soft red glow behind the dial, so the card has one warm light source */
+.shotsGlow {
   position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 51cqw;
+  width: 110cqw;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(240, 58, 45, 0.2), transparent);
+  pointer-events: none;
+}
+/* The can tilts out of the lower right and runs off the card edge, so it reads as
+   coming out of the dial rather than sitting under it. */
+.shotsCan {
   z-index: 3;
-  left: 12cqw;
+  right: -16%;
+  bottom: -22%;
+  width: 98%;
+  aspect-ratio: 1;
+  transform: rotate(-26deg);
+  --art-hover: rotate(-24deg) scale(1.03);
 }
-.shotsPre {
-  top: 12cqw;
-  font-size: 9.2cqw;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.01em;
-}
-.shotsNum {
-  top: 20cqw;
-  font-size: 34cqw;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.05em;
-  color: #f03a2d;
-}
-.shotsCap {
-  top: 56cqw;
-  font-size: 9.4cqw;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.015em;
-  white-space: nowrap;
+.shotsCan img {
+  filter: drop-shadow(0 4cqw 4cqw rgba(0, 0, 0, 0.55));
 }
 
 .dial {
   position: absolute;
   z-index: 2;
-  left: 35.7cqw;
-  top: 70cqw;
-  width: 52cqw;
+  left: 50%;
+  top: 14cqw;
+  width: 74cqw;
   aspect-ratio: 1;
+  transform: translateX(-50%);
   pointer-events: none;
 }
 .dial svg {
@@ -305,28 +298,23 @@
   text-align: center;
 }
 .dialLabel span {
-  font-size: 12.5cqw;
+  font-size: 22cqw;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.04em;
 }
 .dialLabel small {
-  margin-top: 1cqw;
-  font-size: 6.2cqw;
+  margin-top: 2cqw;
+  font-size: 6.4cqw;
   font-weight: 500;
 }
-
-.shotsCan {
-  z-index: 4;
-  left: 1.3cqw;
-  top: 77cqw;
-  width: 140cqw;
-  aspect-ratio: 1;
-  transform: rotate(-50deg);
-  --art-hover: rotate(-50deg) scale(1.03);
-}
-.shotsCan img {
-  filter: drop-shadow(0 4cqw 4cqw rgba(0, 0, 0, 0.5));
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 /* Card 3 — the real photo */
@@ -357,18 +345,8 @@
   .cards {
     grid-template-columns: 1fr;
   }
-  .card {
-    min-height: clamp(420px, 110vw, 560px);
-  }
-  .canArt {
-    right: -6%;
-    bottom: -12%;
-    width: 80%;
-  }
   .shots {
     width: min(100%, 440px);
-    min-height: 0;
-    aspect-ratio: 0.66;
     margin-inline: auto;
   }
 }
@@ -380,6 +358,10 @@
   }
   .wide {
     grid-column: 1 / -1;
+  }
+  /* The photo card spans the row, so it takes a landscape shape instead of the tall one */
+  .photo {
+    aspect-ratio: 4 / 3;
   }
 }
 

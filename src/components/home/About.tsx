@@ -7,7 +7,7 @@ import styles from './About.module.css';
 
 /**
  * Tick dial: a ~260° arc of ticks that fades in at the start and out at the end,
- * with a red stretch across the top right, and "200 Shots" in the middle.
+ * with a red stretch across the top right, and the shot count in the middle.
  */
 function ShotDial() {
   const TICKS = 64;
@@ -36,8 +36,9 @@ function ShotDial() {
         })}
       </svg>
       <div className={styles.dialLabel}>
+        <small>Upto</small>
         <span>200</span>
-        <small>Shots</small>
+        <small>Shots per can</small>
       </div>
     </div>
   );
@@ -63,7 +64,7 @@ export default function About() {
               <Tm /> is not a replacement for <span>nature</span>
             </h3>
             <p className={styles.introText}>It is a companion, designed to assist the body with comfortable breaths.</p>
-            <Button href="/about" variant="dark" arrow>
+            <Button href="#about" variant="dark" arrow>
               Read our story
             </Button>
           </div>
@@ -104,11 +105,8 @@ export default function About() {
 
           <Reveal delay={100}>
             <div className={`${styles.card} ${styles.shots}`}>
-              <h3 className={styles.shotsHead}>
-                <span className={styles.shotsPre}>Upto</span>
-                <span className={styles.shotsNum}>200</span>
-                <span className={styles.shotsCap}>Shots per Can</span>
-              </h3>
+              <p className={styles.srOnly}>Up to 200 shots per can</p>
+              <div className={styles.shotsGlow} aria-hidden="true" />
               <ShotDial />
               <div className={`${styles.art} ${styles.shotsCan}`}>
                 <Image
