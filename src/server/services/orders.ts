@@ -99,6 +99,7 @@ export function toPublicOrder(o: OrderDoc) {
     publicId: o.publicId,
     status: o.status,
     firstName: o.customer.name.split(' ')[0],
+    hasEmail: Boolean(o.customer.email),
     qty: o.qty,
     amount: o.pricing.total,
     paymentId: o.status === 'paid' ? (o.razorpay.paymentId ?? null) : null,

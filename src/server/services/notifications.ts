@@ -36,7 +36,9 @@ export async function sendOrderEmailsOnce(publicId: string) {
       console.warn('[email] GMAIL_USER / GMAIL_APP_PASSWORD not set; skipping order emails');
       return;
     }
-    await claimAndSend(publicId, 'confirmationAt', orderConfirmationEmail);
+    // Customers can leave the email blank; then there is no confirmation to send.
+    const order = await (await ordersCol()).findOne({ publicId, status: 'paid' });
+    if (order?.customer.email) await claimAndSend(publicId, 'confirmationAt', orderConfirmationEmail);
 
     const recipients = getAlertRecipients();
     if (recipients.length > 0) {

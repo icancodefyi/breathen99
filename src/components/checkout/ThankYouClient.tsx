@@ -12,6 +12,7 @@ interface PublicOrder {
   publicId: string;
   status: 'created' | 'paid' | 'failed';
   firstName: string;
+  hasEmail: boolean;
   qty: number;
   amount: number;
   paymentId: string | null;
@@ -96,8 +97,8 @@ export default function ThankYouClient() {
       sub = (
         <>
           Your breathEN
-          <Tm /> {order.qty > 1 ? 'canisters are' : 'canister is'} being prepared. A confirmation email is on its way to
-          you.
+          <Tm /> {order.qty > 1 ? 'canisters are' : 'canister is'} being prepared.{' '}
+          {order.hasEmail ? 'A confirmation email is on its way to you.' : 'We’ll keep you updated by phone.'}
         </>
       );
     } else if (failed) {
@@ -192,8 +193,10 @@ export default function ThankYouClient() {
                         1
                       </span>
                       <p>
-                        <strong>Check your inbox.</strong> Your confirmation email has the order reference and delivery
-                        address. If you can’t see it, look in spam.
+                        <strong>{order.hasEmail ? 'Check your inbox.' : 'Keep your phone handy.'}</strong>{' '}
+                        {order.hasEmail
+                          ? 'Your confirmation email has the order reference and delivery address. If you can’t see it, look in spam.'
+                          : 'We’ll call or message you on the number you gave about this order.'}
                       </p>
                     </li>
                     <li>

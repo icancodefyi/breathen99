@@ -57,7 +57,12 @@ ${o.razorpay.paymentId ? row('Payment ID', h(o.razorpay.paymentId)) : ''}
   ]
     .filter((l, i, a) => l !== '' || a[i - 1] !== '')
     .join('\n');
-  return { to: o.customer.email, subject: `Your ${siteConfig.name} order ${orderRef(o)} is confirmed`, html, text };
+  return {
+    to: o.customer.email ?? '',
+    subject: `Your ${siteConfig.name} order ${orderRef(o)} is confirmed`,
+    html,
+    text,
+  };
 }
 
 export function newOrderAlertEmail(o: OrderDoc, to: string[]): EmailMessage {
@@ -72,7 +77,7 @@ ${row('Quantity', h(o.qty))}
 ${row('Coupon', h(coupon))}
 ${row('Customer', h(o.customer.name))}
 ${row('Phone', h(o.customer.phone))}
-${row('Email', h(o.customer.email))}
+${row('Email', h(o.customer.email ?? '—'))}
 ${row('Address', lines.slice(1, 3).map(h).join('<br>'))}
 ${o.razorpay.paymentId ? row('Payment ID', h(o.razorpay.paymentId)) : ''}
 </table>
@@ -80,7 +85,7 @@ ${o.razorpay.paymentId ? row('Payment ID', h(o.razorpay.paymentId)) : ''}
   );
   const text = [
     `New order ${orderRef(o)} — ${rupees(o.pricing.total)} (${o.qty} can${o.qty > 1 ? 's' : ''})`,
-    `Customer: ${o.customer.name}, ${o.customer.phone}, ${o.customer.email}`,
+    `Customer: ${o.customer.name}, ${o.customer.phone}, ${o.customer.email ?? 'no email given'}`,
     `Address: ${lines.slice(1, 3).join(', ')}`,
     `Coupon: ${coupon}`,
     `Admin: ${link}`,

@@ -7,6 +7,7 @@ let alerts: string[] = [];
 
 vi.mock('@/server/models/collections', () => ({
   ordersCol: async () => ({
+    findOne: async () => doc,
     findOneAndUpdate: async (filter: Record<string, unknown>, update: { $set: Record<string, Date> }) => {
       const [field] = Object.keys(update.$set);
       const key = field.split('.')[1];
@@ -35,11 +36,19 @@ const { sendOrderEmailsOnce } = await import('./notifications');
 beforeEach(() => {
   vi.clearAllMocks();
   alerts = ['founder@example.com'];
-  doc = { publicId: 'abc', status: 'paid' };
+  doc = { publicId: 'abc', status: 'paid', customer: { email: 'buyer@example.com' } };
   sendEmail.mockResolvedValue(undefined);
 });
 
 describe('sendOrderEmailsOnce', () => {
+  it('sends only the alert when the customer gave no email', async () => {
+    doc = { publicId: 'abc', status: 'paid', customer: {} };
+    await sendOrderEmailsOnce('abc');
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    expect(doc.emails?.confirmationAt).toBeUndefined();
+    expect(doc.emails?.alertAt).toBeDefined();
+  });
+
   it('sends the confirmation and the alert once', async () => {
     await sendOrderEmailsOnce('abc');
     expect(sendEmail).toHaveBeenCalledTimes(2);

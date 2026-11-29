@@ -42,9 +42,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ pub
               <a href={`tel:${o.customer.phone}`}>{o.customer.phone}</a>
             </dd>
             <dt>Email</dt>
-            <dd>
-              <a href={`mailto:${o.customer.email}`}>{o.customer.email}</a>
-            </dd>
+            <dd>{o.customer.email ? <a href={`mailto:${o.customer.email}`}>{o.customer.email}</a> : '—'}</dd>
             <dt>Address</dt>
             <dd>
               {o.customer.address}
@@ -94,7 +92,13 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ pub
             <dt>Paid</dt>
             <dd>{when(o.paidAt)}</dd>
             <dt>Confirmation email</dt>
-            <dd>{o.emails?.confirmationAt ? `Sent ${when(o.emails.confirmationAt)}` : 'Not sent'}</dd>
+            <dd>
+              {o.emails?.confirmationAt
+                ? `Sent ${when(o.emails.confirmationAt)}`
+                : o.customer.email
+                  ? 'Not sent'
+                  : 'No email given'}
+            </dd>
             <dt>Founder alert</dt>
             <dd>{o.emails?.alertAt ? `Sent ${when(o.emails.alertAt)}` : 'Not sent'}</dd>
           </dl>

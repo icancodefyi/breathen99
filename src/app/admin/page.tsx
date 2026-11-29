@@ -143,7 +143,8 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                     <td>
                       {o.customer.name}
                       <div className={styles.muted}>
-                        {o.customer.phone} · {o.customer.email}
+                        {o.customer.phone}
+                        {o.customer.email ? ` · ${o.customer.email}` : ''}
                       </div>
                     </td>
                     <td className={styles.muted}>

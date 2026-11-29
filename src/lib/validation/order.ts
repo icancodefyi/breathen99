@@ -12,7 +12,11 @@ export const customerSchema = z.object({
     .string()
     .transform((v) => v.replace(/[\s-]/g, ''))
     .pipe(z.string().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit number')),
-  email: z.string().trim().toLowerCase().email('Please enter a valid email address').max(200),
+  // Optional: a blank field is stored as no email at all.
+  email: z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
+    z.string().trim().toLowerCase().email('Please enter a valid email address').max(200).optional(),
+  ),
   address: trimmed(10, 300, 'Please enter your delivery address'),
   city: trimmed(2, 80, 'Please enter your city'),
   pin: z

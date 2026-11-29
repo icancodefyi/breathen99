@@ -244,7 +244,11 @@ export default function CheckoutClient() {
         name: siteConfig.name,
         description: `breathEN × ${qty} can${qty > 1 ? 's' : ''}`,
         image: siteConfig.logo,
-        prefill: { name: form.name.trim(), contact: form.phone.replace(/[\s-]/g, ''), email: form.email.trim() },
+        prefill: {
+          name: form.name.trim(),
+          contact: form.phone.replace(/[\s-]/g, ''),
+          ...(form.email.trim() ? { email: form.email.trim() } : {}),
+        },
         theme: { color: '#e4231b' },
         modal: { ondismiss: () => setPhase((p) => (p === 'confirming' ? p : 'idle')) },
         handler: async (response: RazorpayResponse) => {
@@ -406,9 +410,8 @@ export default function CheckoutClient() {
                     <Field
                       id="f-email"
                       label="Email"
-                      required
                       error={errors.email}
-                      hint="Your order confirmation goes here"
+                      hint="Optional. We’ll send your order confirmation here"
                     >
                       {(p) => (
                         <input
