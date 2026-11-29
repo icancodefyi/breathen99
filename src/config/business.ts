@@ -13,16 +13,20 @@ import { siteConfig } from './site';
 export const business = {
   legalName: legal.entityName as string,
   /** One entry per printed line. */
-  addressLines: [legal.address] as string[],
+  addressLines: [
+    '1st Floor, Plot No. C39A, Shop No.1, B Wing,',
+    'Gami Industrial Park, Thanna Sahab Kaur Chowk,',
+    'Navi Mumbai - 400705',
+  ] as string[],
   gstin: legal.gstin as string,
   email: legal.email as string,
   phone: legal.phone as string,
   website: siteConfig.url.replace(/^https?:\/\//, ''),
 
   /** The seller's registered state, e.g. 'Maharashtra'. Decides CGST + SGST versus IGST. Fill in with the GSTIN. */
-  state: '',
+  state: 'Maharashtra',
   /** GST rate already included in the selling price, in percent, e.g. 18. 0 = no split is shown. */
-  gstRatePct: 0,
+  gstRatePct: 18,
   /** HSN code printed under the product, e.g. '2804'. Left off when empty. */
-  hsn: '',
+  hsn: '28044090',
 };

@@ -32,7 +32,30 @@ export const couponCodeSchema = z
   .toUpperCase()
   .regex(/^[A-Z0-9_-]{2,30}$/, 'Invalid coupon code');
 
+/** Company details for a business order. Billing address is required; GSTIN is optional. */
+export const businessSchema = z.object({
+  companyName: trimmed(2, 120, 'Please enter the company name'),
+  gstin: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .transform((v) => (v === '' ? null : v))
+    .pipe(
+      z
+        .string()
+        .regex(/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/, 'Enter a valid 15-character GSTIN')
+        .nullable(),
+    ),
+  billing: z.object({
+    address: trimmed(10, 300, 'Please enter the billing address'),
+    city: trimmed(2, 80, 'Please enter the billing city'),
+    state: z.enum(INDIAN_STATES, { message: 'Please select the billing state' }),
+    pin: z.string().trim().regex(/^\d{6}$/, 'Enter a valid 6-digit PIN for billing'),
+  }),
+});
+
 export const createOrderSchema = z.object({
+  business: businessSchema.optional(),
   customer: customerSchema,
   qty: z
     .number()
@@ -52,3 +75,4 @@ export const verifyPaymentSchema = z.object({
 
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
 export type Customer = z.infer<typeof customerSchema>;
+export type BusinessDetails = z.infer<typeof businessSchema>;

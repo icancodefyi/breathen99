@@ -8,12 +8,13 @@ import { siteConfig } from './site';
 export const legal = {
   lastUpdated: '7 November 2026',
   brand: siteConfig.name,
-  /** CONFIRM: registered business / company name, e.g. "breathEN Pvt. Ltd." */
-  entityName: siteConfig.legalName,
-  /** CONFIRM: registered address */
-  address: 'Navi Mumbai, Maharashtra, India',
-  /** CONFIRM: GSTIN, shown on policies when set */
-  gstin: '',
+  /** Registered company name, as on the GST invoices. */
+  entityName: 'O2NERGY WELLNESS PVT LTD',
+  /** Registered address, as on the GST invoices. */
+  address:
+    '1st Floor, Plot No. C39A, Shop No.1, B Wing, Gami Industrial Park, Thanna Sahab Kaur Chowk, Navi Mumbai - 400705',
+  /** GSTIN, as on the GST invoices. */
+  gstin: '27AADCO9516D1ZG',
   email: siteConfig.contact.email,
   phone: '+91 98693 23232',
   /** CONFIRM: grievance officer (required under DPDP / consumer rules) */

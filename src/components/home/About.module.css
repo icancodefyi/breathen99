@@ -246,29 +246,14 @@
   background: radial-gradient(closest-side, var(--c-tone-08), transparent);
   pointer-events: none;
 }
-/* The can tilts out of the lower right and runs off the card edge, so it reads as
-   coming out of the dial rather than sitting under it. */
-.shotsCan {
-  z-index: 3;
-  right: -4%;
-  bottom: -6%;
-  width: 72%;
-  aspect-ratio: 0.71;
-  transform: rotate(-26deg);
-  --art-hover: rotate(-24deg) scale(1.03);
-}
-.shotsCan img {
-  filter: drop-shadow(0 4cqw 4cqw var(--c-tone-09));
-}
-
 .dial {
   position: absolute;
   z-index: 2;
   left: 50%;
-  top: 14cqw;
-  width: 74cqw;
+  top: 50%;
+  width: 80cqw;
   aspect-ratio: 1;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   pointer-events: none;
 }
 .dial svg {
@@ -276,17 +261,33 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  overflow: visible;
 }
-.tick,
-.tickLit {
-  stroke-width: 1.7;
-  stroke-linecap: round;
+.dialRing {
+  fill: none;
+  stroke: var(--c-white-a16);
+  stroke-width: 0.6;
 }
 .tick {
-  stroke: var(--c-bg);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-origin: 50px 50px;
+  animation: tickIn 0.6s var(--ease-out) forwards;
 }
-.tickLit {
-  stroke: var(--c-f03a2d);
+@keyframes tickIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tick {
+    opacity: 1;
+    animation: none;
+  }
 }
 .dialLabel {
   position: absolute;

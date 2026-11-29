@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { siteConfig } from '@/config/site';
 import { INDIAN_STATES } from '@/config/states';
 import { calcPrices, type PriceTable } from '@/lib/pricing';
-import { customerSchema } from '@/lib/validation/order';
+import { businessSchema, customerSchema } from '@/lib/validation/order';
 import Field, { CONTROL } from '@/components/ui/Field';
 import { Tm } from '@/components/ui/Tm';
 import CheckoutHeader from './CheckoutHeader';
@@ -117,6 +117,16 @@ export default function CheckoutClient({
   const [qty, setQty] = useState(1);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [errors, setErrors] = useState<FieldErrors>({});
+  // Business orders: company and billing details; "same address" reuses them for delivery.
+  const [isBusiness, setIsBusiness] = useState(false);
+  const [shipSame, setShipSame] = useState(true);
+  const [biz, setBiz] = useState({ companyName: '', gstin: '', address: '', city: '', state: '', pin: '' });
+  const skipShipping = isBusiness && shipSame;
+  const bizPayload = () => ({
+    companyName: biz.companyName.trim(),
+    gstin: biz.gstin.trim(),
+    billing: { address: biz.address.trim(), city: biz.city.trim(), state: biz.state, pin: biz.pin.trim() },
+  });
 
   // A creator link arrives with ?coupon=CODE; the server checks it and passes the result in here.
   const fromLink = Boolean(initialCouponInput);
@@ -178,6 +188,7 @@ export default function CheckoutClient({
   const validateAll = () => {
     const next: FieldErrors = {};
     for (const n of FIELD_ORDER) {
+      if (skipShipping && (n === 'address' || n === 'city' || n === 'pin' || n === 'state')) continue;
       const message = validateField(n, form[n]);
       if (message) next[n] = message;
     }
@@ -227,6 +238,13 @@ export default function CheckoutClient({
     if (busy) return;
     setPayError('');
     if (!validateAll()) return;
+    if (isBusiness) {
+      const checked = businessSchema.safeParse(bizPayload());
+      if (!checked.success) {
+        setPayError(checked.error.issues[0]?.message ?? 'Please check the company details.');
+        return;
+      }
+    }
 
     const Razorpay = window.Razorpay;
     if (!Razorpay) {
@@ -240,7 +258,15 @@ export default function CheckoutClient({
 
     setPhase('starting');
     try {
-      const payload = { customer: form, qty, couponCode: coupon?.code };
+      const customerData = skipShipping
+        ? { ...form, address: biz.address.trim(), city: biz.city.trim(), state: biz.state, pin: biz.pin.trim() }
+        : form;
+      const payload = {
+        customer: customerData,
+        qty,
+        couponCode: coupon?.code,
+        ...(isBusiness ? { business: bizPayload() } : {}),
+      };
       const key = JSON.stringify(payload);
       const cached = orderRef.current?.key === key ? orderRef.current.order : null;
       // For a new order the server prices it again and creates the Razorpay order.
@@ -472,89 +498,197 @@ export default function CheckoutClient({
                 </div>
               </section>
 
-              {/* 3 — Delivery */}
+              {/* Business option: company and billing details */}
               <section
                 className="rounded-(--radius-card) bg-surface p-[clamp(22px,3vw,36px)]"
-                aria-labelledby="s-delivery"
+                aria-labelledby="s-business"
               >
-                <div className="mb-6 flex items-center gap-3.5">
-                  <span
-                    className="grid h-8 w-8 flex-none place-items-center rounded-full bg-ink text-caption font-medium text-white"
-                    aria-hidden="true"
-                  >
-                    3
+                <label className="flex cursor-pointer items-center gap-3 text-body text-ink">
+                  <input
+                    type="checkbox"
+                    className="h-5 w-5 accent-ink"
+                    checked={isBusiness}
+                    onChange={(e) => setIsBusiness(e.target.checked)}
+                  />
+                  <span id="s-business" className="font-medium">
+                    I&apos;m buying for a business
                   </span>
-                  <h2 id="s-delivery" className="m-0 text-h3 font-medium tracking-[-0.025em] text-ink">
-                    Delivery address
-                  </h2>
-                </div>
-                <div className="flex flex-col gap-5">
-                  <Field id="f-address" label="Address" required error={errors.address}>
-                    {(p) => (
-                      <textarea
-                        {...p}
-                        name="address"
-                        autoComplete="street-address"
-                        value={form.address}
-                        onChange={(e) => setField('address', e.target.value)}
-                        onBlur={() => blurField('address')}
-                        placeholder="Flat / house no., street, area, landmark"
-                      />
-                    )}
-                  </Field>
-                  <div className="grid grid-cols-2 gap-5 max-[560px]:grid-cols-1">
-                    <Field id="f-city" label="City" required error={errors.city}>
+                </label>
+                {isBusiness && (
+                  <div className="mt-6 flex flex-col gap-5">
+                    <Field id="b-company" label="Company name" required>
                       {(p) => (
                         <input
                           {...p}
                           type="text"
-                          name="city"
-                          autoComplete="address-level2"
-                          value={form.city}
-                          onChange={(e) => setField('city', e.target.value)}
-                          onBlur={() => blurField('city')}
-                          placeholder="Mumbai"
+                          value={biz.companyName}
+                          onChange={(e) => setBiz({ ...biz, companyName: e.target.value })}
+                          placeholder="Company Pvt Ltd"
+                          maxLength={120}
                         />
                       )}
                     </Field>
-                    <Field id="f-pin" label="PIN code" required error={errors.pin}>
+                    <Field
+                      id="b-gstin"
+                      label="GSTIN (optional)"
+                      hint="15 characters, from the company's GST certificate."
+                    >
                       {(p) => (
                         <input
                           {...p}
                           type="text"
-                          name="postal-code"
-                          autoComplete="postal-code"
-                          inputMode="numeric"
-                          value={form.pin}
-                          onChange={(e) => setField('pin', e.target.value)}
-                          onBlur={() => blurField('pin')}
-                          placeholder="400001"
-                          maxLength={6}
+                          value={biz.gstin}
+                          onChange={(e) => setBiz({ ...biz, gstin: e.target.value.toUpperCase() })}
+                          placeholder="27AAAAA0000A1Z5"
+                          maxLength={15}
                         />
+                      )}
+                    </Field>
+                    <Field id="b-address" label="Billing address" required>
+                      {(p) => (
+                        <textarea
+                          {...p}
+                          rows={3}
+                          value={biz.address}
+                          onChange={(e) => setBiz({ ...biz, address: e.target.value })}
+                          placeholder="Office / building, street, area"
+                        />
+                      )}
+                    </Field>
+                    <div className="grid grid-cols-2 gap-5 max-[560px]:grid-cols-1">
+                      <Field id="b-city" label="City" required>
+                        {(p) => (
+                          <input
+                            {...p}
+                            type="text"
+                            value={biz.city}
+                            onChange={(e) => setBiz({ ...biz, city: e.target.value })}
+                          />
+                        )}
+                      </Field>
+                      <Field id="b-pin" label="PIN code" required>
+                        {(p) => (
+                          <input
+                            {...p}
+                            type="text"
+                            inputMode="numeric"
+                            value={biz.pin}
+                            onChange={(e) => setBiz({ ...biz, pin: e.target.value })}
+                            maxLength={6}
+                          />
+                        )}
+                      </Field>
+                    </div>
+                    <Field id="b-state" label="State" required>
+                      {(p) => (
+                        <select {...p} value={biz.state} onChange={(e) => setBiz({ ...biz, state: e.target.value })}>
+                          <option value="">Select a state</option>
+                          {INDIAN_STATES.map((st) => (
+                            <option key={st} value={st}>
+                              {st}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                    </Field>
+                    <label className="flex cursor-pointer items-center gap-3 text-body text-ink">
+                      <input
+                        type="checkbox"
+                        className="h-5 w-5 accent-ink"
+                        checked={shipSame}
+                        onChange={(e) => setShipSame(e.target.checked)}
+                      />
+                      Deliver to this same address
+                    </label>
+                  </div>
+                )}
+              </section>
+
+              {/* 3 — Delivery */}
+              {!skipShipping && (
+                <section
+                  className="rounded-(--radius-card) bg-surface p-[clamp(22px,3vw,36px)]"
+                  aria-labelledby="s-delivery"
+                >
+                  <div className="mb-6 flex items-center gap-3.5">
+                    <span
+                      className="grid h-8 w-8 flex-none place-items-center rounded-full bg-ink text-caption font-medium text-white"
+                      aria-hidden="true"
+                    >
+                      3
+                    </span>
+                    <h2 id="s-delivery" className="m-0 text-h3 font-medium tracking-[-0.025em] text-ink">
+                      Delivery address
+                    </h2>
+                  </div>
+                  <div className="flex flex-col gap-5">
+                    <Field id="f-address" label="Address" required error={errors.address}>
+                      {(p) => (
+                        <textarea
+                          {...p}
+                          name="address"
+                          autoComplete="street-address"
+                          value={form.address}
+                          onChange={(e) => setField('address', e.target.value)}
+                          onBlur={() => blurField('address')}
+                          placeholder="Flat / house no., street, area, landmark"
+                        />
+                      )}
+                    </Field>
+                    <div className="grid grid-cols-2 gap-5 max-[560px]:grid-cols-1">
+                      <Field id="f-city" label="City" required error={errors.city}>
+                        {(p) => (
+                          <input
+                            {...p}
+                            type="text"
+                            name="city"
+                            autoComplete="address-level2"
+                            value={form.city}
+                            onChange={(e) => setField('city', e.target.value)}
+                            onBlur={() => blurField('city')}
+                            placeholder="Mumbai"
+                          />
+                        )}
+                      </Field>
+                      <Field id="f-pin" label="PIN code" required error={errors.pin}>
+                        {(p) => (
+                          <input
+                            {...p}
+                            type="text"
+                            name="postal-code"
+                            autoComplete="postal-code"
+                            inputMode="numeric"
+                            value={form.pin}
+                            onChange={(e) => setField('pin', e.target.value)}
+                            onBlur={() => blurField('pin')}
+                            placeholder="400001"
+                            maxLength={6}
+                          />
+                        )}
+                      </Field>
+                    </div>
+                    <Field id="f-state" label="State" required error={errors.state}>
+                      {(p) => (
+                        <select
+                          {...p}
+                          name="state"
+                          autoComplete="address-level1"
+                          value={form.state}
+                          onChange={(e) => setField('state', e.target.value)}
+                          onBlur={() => blurField('state')}
+                        >
+                          <option value="">Select your state</option>
+                          {INDIAN_STATES.map((s) => (
+                            <option key={s} value={s}>
+                              {s}
+                            </option>
+                          ))}
+                        </select>
                       )}
                     </Field>
                   </div>
-                  <Field id="f-state" label="State" required error={errors.state}>
-                    {(p) => (
-                      <select
-                        {...p}
-                        name="state"
-                        autoComplete="address-level1"
-                        value={form.state}
-                        onChange={(e) => setField('state', e.target.value)}
-                        onBlur={() => blurField('state')}
-                      >
-                        <option value="">Select your state</option>
-                        {INDIAN_STATES.map((s) => (
-                          <option key={s} value={s}>
-                            {s}
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                  </Field>
-                </div>
-              </section>
+                </section>
+              )}
 
               {/* 4 — Coupon */}
               <section

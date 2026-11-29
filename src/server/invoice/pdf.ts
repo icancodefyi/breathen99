@@ -163,13 +163,31 @@ export async function buildInvoicePdf(order: OrderDoc): Promise<Uint8Array> {
   const pad = 18;
   const inner = panelW - pad * 2;
   const c = order.customer;
-  const billed: { t: string; strong?: boolean }[] = [
-    { t: c.name, strong: true },
-    ...wrap(c.address, inner, 9.5).map((t) => ({ t })),
-    { t: `${c.city}, ${c.state} – ${c.pin}` },
-    { t: `Phone: ${c.phone}` },
-    ...(c.email ? [{ t: c.email }] : []),
-  ];
+  const biz = order.business;
+  const sameShip =
+    !biz || (biz.billing.address === c.address && biz.billing.pin === c.pin && biz.billing.city === c.city);
+  const billed: { t: string; strong?: boolean }[] = biz
+    ? [
+        { t: biz.companyName, strong: true },
+        ...(biz.gstin ? [{ t: `GSTIN: ${biz.gstin}` }] : []),
+        ...wrap(biz.billing.address, inner, 9.5).map((t) => ({ t })),
+        { t: `${biz.billing.city}, ${biz.billing.state} – ${biz.billing.pin}` },
+        { t: `Contact: ${c.name} · ${c.phone}` },
+        ...(sameShip
+          ? []
+          : [
+              { t: 'Ship to:', strong: true },
+              ...wrap(c.address, inner, 9.5).map((t) => ({ t })),
+              { t: `${c.city}, ${c.state} – ${c.pin}` },
+            ]),
+      ]
+    : [
+        { t: c.name, strong: true },
+        ...wrap(c.address, inner, 9.5).map((t) => ({ t })),
+        { t: `${c.city}, ${c.state} – ${c.pin}` },
+        { t: `Phone: ${c.phone}` },
+        ...(c.email ? [{ t: c.email }] : []),
+      ];
   const sold: { t: string; strong?: boolean }[] = [
     { t: business.legalName, strong: true },
     ...business.addressLines.flatMap((l) => wrap(l, inner, 9.5).map((t) => ({ t }))),
@@ -192,7 +210,7 @@ export async function buildInvoicePdf(order: OrderDoc): Promise<Uint8Array> {
       }),
     );
   };
-  drawParty(M, 'Billed & delivered to', billed);
+  drawParty(M, biz ? 'Bill to' : 'Billed & delivered to', billed);
   drawParty(M + panelW + gap, 'Sold by', sold);
 
   // ---- Item ----

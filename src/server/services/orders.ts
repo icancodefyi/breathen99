@@ -51,6 +51,15 @@ export async function createOrder(input: CreateOrderInput, source: Attribution |
     publicId,
     status: 'created',
     customer: input.customer,
+    ...(input.business
+      ? {
+          business: {
+            companyName: input.business.companyName,
+            gstin: input.business.gstin,
+            billing: input.business.billing,
+          },
+        }
+      : {}),
     qty: input.qty,
     pricing: {
       base: price.base,

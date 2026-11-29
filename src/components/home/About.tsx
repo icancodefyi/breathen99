@@ -9,36 +9,39 @@ import styles from './About.module.css';
  * Tick dial: a ~260° arc of ticks that fades in at the start and out at the end,
  * with a red stretch across the top right, and the shot count in the middle.
  */
+/** The "200 shots" gauge: ticks sweep from the brand's brightest red to its darkest, and light up in turn. */
 function ShotDial() {
-  const TICKS = 64;
-  const START = 175; // degrees, clockwise from east
-  const SWEEP = 259;
+  const TICKS = 60;
+  const START = 135; // degrees, clockwise from east (bottom-left)
+  const SWEEP = 270;
+  const SCALE = ['--b-1', '--b-2', '--b-3', '--b-4', '--b-5'];
   return (
     <div className={styles.dial} aria-hidden="true">
       <svg viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="46" className={styles.dialRing} />
         {Array.from({ length: TICKS }, (_, i) => {
           const deg = START + (i / (TICKS - 1)) * SWEEP;
           const a = (deg * Math.PI) / 180;
-          const r1 = i % 4 === 0 ? 40 : 42;
-          const fadeIn = i < 8 ? 0.18 + (i / 8) * 0.82 : 1;
-          const fadeOut = i > TICKS - 10 ? 1 - ((i - (TICKS - 10)) / 9) * 0.82 : 1;
+          const long = i % 5 === 0;
+          const r1 = long ? 36 : 39;
+          const colour = `var(${SCALE[Math.min(SCALE.length - 1, Math.floor((i / TICKS) * SCALE.length))]})`;
           return (
             <line
               key={i}
               x1={50 + r1 * Math.cos(a)}
               y1={50 + r1 * Math.sin(a)}
-              x2={50 + 48 * Math.cos(a)}
-              y2={50 + 48 * Math.sin(a)}
-              opacity={Math.min(fadeIn, fadeOut)}
-              className={deg >= 285 && deg <= 372 ? styles.tickLit : styles.tick}
+              x2={50 + 44 * Math.cos(a)}
+              y2={50 + 44 * Math.sin(a)}
+              className={styles.tick}
+              style={{ stroke: colour, animationDelay: `${i * 18}ms` }}
             />
           );
         })}
       </svg>
       <div className={styles.dialLabel}>
-        <small>Upto</small>
+        <small>Up to</small>
         <span>200</span>
-        <small>Shots per can</small>
+        <small>shots per can</small>
       </div>
     </div>
   );
@@ -108,15 +111,6 @@ export default function About() {
               <p className={styles.srOnly}>Up to 200 shots per can</p>
               <div className={styles.shotsGlow} aria-hidden="true" />
               <ShotDial />
-              <div className={`${styles.art} ${styles.shotsCan}`}>
-                <Image
-                  src="/assets/brand/shots/can-front-cutout.png"
-                  alt=""
-                  fill
-                  sizes="(max-width: 900px) 100vw, 40vw"
-                  style={{ objectFit: 'contain' }}
-                />
-              </div>
             </div>
           </Reveal>
 

@@ -24,6 +24,12 @@ export interface OrderDoc {
     couponAmt: number;
     total: number;
   };
+  /** Set for business orders: the company that is billed. The delivery address stays in `customer`. */
+  business?: {
+    companyName: string;
+    gstin: string | null;
+    billing: { address: string; city: string; state: string; pin: string };
+  };
   /** Creator and UTM tags the order came in with. Absent on orders made before tracking existed. */
   attribution?: Attribution;
   razorpay: { orderId: string; paymentId?: string };
