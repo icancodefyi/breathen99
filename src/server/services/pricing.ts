@@ -6,28 +6,51 @@ import type { PriceTable } from '@/lib/pricing';
 /** The live price list. Falls back to the built-in defaults until an admin saves prices. */
 export async function getPriceTable(): Promise<PriceTable> {
   const doc = await (await settingsCol()).findOne({ _id: 'pricing' });
-  if (!doc) return { mrpPrice: pricingDefaults.mrpPrice, packs: [...pricingDefaults.packs] };
-  return { mrpPrice: doc.mrpPrice, packs: doc.packs.map((p) => ({ qty: p.qty, price: p.price })) };
+  if (!doc) return { packs: pricingDefaults.packs.map((p) => ({ ...p })) };
+  return {
+    packs: doc.packs.map((p) => ({
+      qty: p.qty,
+      price: p.price,
+      // Saved before each pack had its own MRP: the old per-can MRP times the cans.
+      mrp: p.mrp ?? (doc.mrpPrice ?? pricingDefaults.packs[0].mrp) * p.qty,
+    })),
+  };
 }
 
-/** What the storefront shows: prices plus each pack's label and photo. */
+/** What the storefront shows: prices plus each pack's MRP, label and photo. */
 export async function getStorefrontPricing() {
   const table = await getPriceTable();
   return {
-    mrpPrice: table.mrpPrice,
     packs: PACK_QTYS.map((qty) => {
       const pack = table.packs.find((p) => p.qty === qty)!;
-      return { qty, price: pack.price, label: packDisplay[qty].label, image: packDisplay[qty].image };
+      return { qty, price: pack.price, mrp: pack.mrp, label: packDisplay[qty].label, image: packDisplay[qty].image };
     }),
   };
 }
 
-/** Admin save. The pack sizes are fixed; only the prices and the MRP can change. */
+/**
+ * Prices for pages that must never fail to render (the landing page). If the database cannot be
+ * reached, the built-in defaults are shown instead of an error.
+ */
+export async function getPublicPricing() {
+  try {
+    return await getStorefrontPricing();
+  } catch {
+    return {
+      packs: PACK_QTYS.map((qty) => {
+        const pack = pricingDefaults.packs.find((p) => p.qty === qty)!;
+        return { qty, price: pack.price, mrp: pack.mrp, label: packDisplay[qty].label, image: packDisplay[qty].image };
+      }),
+    };
+  }
+}
+
+/** Admin save. The pack sizes are fixed; each pack's MRP and selling price can change. */
 export async function savePriceTable(table: PriceTable, updatedBy: string) {
   const col = await settingsCol();
   await col.updateOne(
     { _id: 'pricing' },
-    { $set: { mrpPrice: table.mrpPrice, packs: table.packs, updatedAt: new Date(), updatedBy } },
+    { $set: { packs: table.packs, updatedAt: new Date(), updatedBy }, $unset: { mrpPrice: '' } },
     { upsert: true },
   );
 }

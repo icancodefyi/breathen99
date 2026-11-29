@@ -45,7 +45,7 @@ describe('POST /api/orders/verify', () => {
   it('marks paid for a valid signature', async () => {
     const res = await call(good);
     expect(res.status).toBe(200);
-    expect(markOrderPaid).toHaveBeenCalledWith({ publicId: order.publicId }, 'pay_1');
+    expect(markOrderPaid).toHaveBeenCalledWith({ publicId: order.publicId }, 'pay_1', expect.any(Object));
   });
 
   it('schedules order emails once the order is paid', async () => {

@@ -6,12 +6,11 @@
 export const PACK_QTYS = [1, 2, 3, 6] as const;
 
 export const pricingDefaults = {
-  mrpPrice: 900,
   packs: [
-    { qty: 1, price: 495 },
-    { qty: 2, price: 1215 },
-    { qty: 3, price: 1640 },
-    { qty: 6, price: 2700 },
+    { qty: 1, mrp: 900, price: 495 },
+    { qty: 2, mrp: 1800, price: 1215 },
+    { qty: 3, mrp: 2700, price: 1640 },
+    { qty: 6, mrp: 5400, price: 2700 },
   ],
 } as const;
 

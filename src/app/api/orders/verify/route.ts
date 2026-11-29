@@ -6,6 +6,7 @@ import { getOrderByPublicId, markOrderPaid, toPublicOrder } from '@/server/servi
 import { fetchPayment, getRazorpayConfig } from '@/server/services/razorpay';
 import { sendOrderEmailsOnce } from '@/server/services/notifications';
 import { runAfter } from '@/lib/after';
+import { describePayment } from '@/lib/payment-details';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -37,7 +38,7 @@ export async function POST(req: Request) {
       throw new HttpError(409, 'Payment is not confirmed yet.', 'not_confirmed');
     }
 
-    const paid = await markOrderPaid({ publicId: order.publicId }, body.razorpay_payment_id);
+    const paid = await markOrderPaid({ publicId: order.publicId }, body.razorpay_payment_id, describePayment(payment));
     const final = paid ?? order;
     if (final.status === 'paid') runAfter(() => sendOrderEmailsOnce(final.publicId));
     return json({ order: toPublicOrder(final) });

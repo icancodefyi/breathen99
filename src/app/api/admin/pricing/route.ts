@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { handleError, json, parseBody } from '@/lib/http';
 import { pricingSchema } from '@/lib/validation/admin';
 import { requireAdminApi } from '@/server/services/admin-auth';
@@ -20,6 +21,9 @@ export async function PUT(req: Request) {
     await requireAdminApi(req);
     const body = await parseBody(req, pricingSchema);
     await savePriceTable(body, 'admin');
+    // The landing page is cached; refresh it (and checkout) so the new prices show immediately.
+    revalidatePath('/');
+    revalidatePath('/checkout');
     return json({ ok: true });
   } catch (err) {
     return handleError(err);

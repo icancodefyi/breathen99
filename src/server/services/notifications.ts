@@ -1,17 +1,27 @@
 import 'server-only';
 import { ordersCol } from '@/server/models/collections';
 import type { OrderDoc } from '@/server/models/types';
-import { newOrderAlertEmail, orderConfirmationEmail } from '@/server/emails/templates';
+import {
+  newOrderAlertEmail,
+  orderConfirmationEmail,
+  orderStatusEmail,
+  type StatusEmailStatus,
+} from '@/server/emails/templates';
 import { getAlertRecipients, isEmailConfigured, sendEmail, type EmailMessage } from './email';
+import { renderInvoice } from './invoices';
 
-type EmailKey = 'confirmationAt' | 'alertAt';
+type EmailKey = 'confirmationAt' | 'alertAt' | 'shippedAt' | 'deliveredAt' | 'cancelledAt';
 
 /**
  * Claims the right to send one email for a paid order (atomic, so the payment
  * payment confirmation paths racing each other can never double-send), sends
  * it, and releases the claim if sending fails so a later attempt can retry.
  */
-async function claimAndSend(publicId: string, key: EmailKey, build: (order: OrderDoc) => EmailMessage) {
+async function claimAndSend(
+  publicId: string,
+  key: EmailKey,
+  build: (order: OrderDoc) => EmailMessage | Promise<EmailMessage>,
+) {
   const col = await ordersCol();
   const field = `emails.${key}` as const;
   const order = await col.findOneAndUpdate(
@@ -22,10 +32,45 @@ async function claimAndSend(publicId: string, key: EmailKey, build: (order: Orde
   if (!order) return; // not paid yet, or already sent
 
   try {
-    await sendEmail(build(order));
+    await sendEmail(await build(order));
   } catch (err) {
     console.error(`[email] ${key} failed for order ${publicId}`, err);
     await col.updateOne({ publicId }, { $unset: { [field]: '' } });
+  }
+}
+
+/** The confirmation email with the invoice attached. If the invoice cannot be made, the email still goes out without it. */
+async function confirmationWithInvoice(order: OrderDoc): Promise<EmailMessage> {
+  try {
+    const invoice = await renderInvoice(order);
+    return {
+      ...orderConfirmationEmail(order, { invoiceAttached: true }),
+      attachments: [{ filename: invoice.filename, content: invoice.content, contentType: 'application/pdf' }],
+    };
+  } catch (err) {
+    console.error(`[email] invoice for order ${order.publicId} could not be attached`, err);
+    return orderConfirmationEmail(order, { invoiceAttached: false });
+  }
+}
+
+const STATUS_KEY: Record<StatusEmailStatus, EmailKey> = {
+  shipped: 'shippedAt',
+  delivered: 'deliveredAt',
+  cancelled: 'cancelledAt',
+};
+
+/**
+ * Tells the customer their order has shipped, been delivered, or been cancelled. Each status is emailed
+ * at most once per order, even if the status is changed back and forth. No email if the customer gave none.
+ */
+export async function sendFulfilmentEmailOnce(publicId: string, status: StatusEmailStatus, courierNote?: string) {
+  try {
+    if (!isEmailConfigured()) return;
+    const order = await (await ordersCol()).findOne({ publicId, status: 'paid' });
+    if (!order?.customer.email) return;
+    await claimAndSend(publicId, STATUS_KEY[status], (o) => orderStatusEmail(o, status, { courierNote }));
+  } catch (err) {
+    console.error('[email] status email failed', err);
   }
 }
 
@@ -38,7 +83,7 @@ export async function sendOrderEmailsOnce(publicId: string) {
     }
     // Customers can leave the email blank; then there is no confirmation to send.
     const order = await (await ordersCol()).findOne({ publicId, status: 'paid' });
-    if (order?.customer.email) await claimAndSend(publicId, 'confirmationAt', orderConfirmationEmail);
+    if (order?.customer.email) await claimAndSend(publicId, 'confirmationAt', confirmationWithInvoice);
 
     const recipients = getAlertRecipients();
     if (recipients.length > 0) {

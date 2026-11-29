@@ -6,7 +6,7 @@ import Script from 'next/script';
 import { useRouter } from 'next/navigation';
 import { siteConfig } from '@/config/site';
 import { INDIAN_STATES } from '@/config/states';
-import { calcPrices, perCan, type PriceTable } from '@/lib/pricing';
+import { calcPrices, type PriceTable } from '@/lib/pricing';
 import { customerSchema } from '@/lib/validation/order';
 import Field from '@/components/ui/Field';
 import { Tm } from '@/components/ui/Tm';
@@ -20,22 +20,21 @@ const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 interface StorefrontPack {
   qty: number;
   price: number;
+  mrp: number;
   label: string;
   image: string;
 }
 interface Storefront {
-  mrpPrice: number;
   packs: StorefrontPack[];
 }
 
 /** Until the live prices arrive, show the built-in defaults; the server re-prices every order anyway. */
 const FALLBACK: Storefront = {
-  mrpPrice: 900,
   packs: [
-    { qty: 1, price: 495, label: '1 can', image: '/assets/brand/packs/pack-1.jpg' },
-    { qty: 2, price: 1215, label: 'Pack of 2', image: '/assets/brand/packs/pack-2.jpg' },
-    { qty: 3, price: 1640, label: 'Pack of 3', image: '/assets/brand/packs/pack-3.jpg' },
-    { qty: 6, price: 2700, label: 'Pack of 6', image: '/assets/brand/packs/pack-6.jpg' },
+    { qty: 1, mrp: 900, price: 495, label: '1 can', image: '/assets/brand/packs/pack-1.jpg' },
+    { qty: 2, mrp: 1800, price: 1215, label: 'Pack of 2', image: '/assets/brand/packs/pack-2.jpg' },
+    { qty: 3, mrp: 2700, price: 1640, label: 'Pack of 3', image: '/assets/brand/packs/pack-3.jpg' },
+    { qty: 6, mrp: 5400, price: 2700, label: 'Pack of 6', image: '/assets/brand/packs/pack-6.jpg' },
   ],
 };
 
@@ -106,16 +105,26 @@ function Chevron() {
   );
 }
 
-export default function CheckoutClient() {
+export type LinkCoupon = { code: string; pct: number };
+
+export default function CheckoutClient({
+  initialCoupon = null,
+  initialCouponInput = '',
+}: {
+  initialCoupon?: LinkCoupon | null;
+  initialCouponInput?: string;
+}) {
   const router = useRouter();
   const [qty, setQty] = useState(1);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [errors, setErrors] = useState<FieldErrors>({});
 
-  const [couponOpen, setCouponOpen] = useState(false);
-  const [couponInput, setCouponInput] = useState('');
-  const [coupon, setCoupon] = useState<{ code: string; pct: number } | null>(null);
-  const [couponMsg, setCouponMsg] = useState('');
+  // A creator link arrives with ?coupon=CODE; the server checks it and passes the result in here.
+  const fromLink = Boolean(initialCouponInput);
+  const [couponOpen, setCouponOpen] = useState(fromLink);
+  const [couponInput, setCouponInput] = useState(initialCouponInput ?? '');
+  const [coupon, setCoupon] = useState<{ code: string; pct: number } | null>(initialCoupon ?? null);
+  const [couponMsg, setCouponMsg] = useState(fromLink && !initialCoupon ? 'This code is invalid or has expired.' : '');
   const [couponChecking, setCouponChecking] = useState(false);
 
   const [phase, setPhase] = useState<Phase>('idle');
@@ -142,8 +151,7 @@ export default function CheckoutClient() {
   }, []);
 
   const table: PriceTable = {
-    mrpPrice: store.mrpPrice,
-    packs: store.packs.map((p) => ({ qty: p.qty, price: p.price })),
+    packs: store.packs.map((p) => ({ qty: p.qty, price: p.price, mrp: p.mrp })),
   };
   const currentPack = store.packs.find((p) => p.qty === qty) ?? store.packs[0];
 
@@ -152,8 +160,9 @@ export default function CheckoutClient() {
   const orderRef = useRef<{ key: string; order: CreatedOrder } | null>(null);
 
   const price = calcPrices(table, qty, coupon?.pct ?? 0);
-  const mrpTotal = store.mrpPrice * qty;
-  const youSave = mrpTotal - price.total;
+  // MRP is the reference price, set per pack in the admin. The discount is the gap to the offer price.
+  const mrpTotal = price.mrpTotal;
+  const discountAmt = Math.max(0, mrpTotal - price.packPrice);
   const busy = phase !== 'idle';
 
   const setField = (name: FieldName, value: string) => {
@@ -183,8 +192,8 @@ export default function CheckoutClient() {
     return !first;
   };
 
-  const applyCoupon = async () => {
-    const code = couponInput.trim().toUpperCase();
+  const applyCode = async (raw: string) => {
+    const code = raw.trim().toUpperCase();
     if (!code) {
       setCouponMsg('Enter a code to apply.');
       return;
@@ -206,6 +215,8 @@ export default function CheckoutClient() {
       setCouponChecking(false);
     }
   };
+
+  const applyCoupon = () => applyCode(couponInput);
 
   const removeCoupon = () => {
     setCoupon(null);
@@ -349,8 +360,15 @@ export default function CheckoutClient() {
                           <Image src={p.image} alt="" width={400} height={400} sizes="(max-width: 560px) 45vw, 180px" />
                         </span>
                         <span className={styles.packName}>{p.label}</span>
-                        <span className={styles.packPrice}>{inr(p.price)}</span>
-                        <span className={styles.packPer}>{inr(perCan(p))} per can</span>
+                        <span className={styles.packPrices}>
+                          <s className={styles.packMrp}>{inr(p.mrp)}</s>
+                          <span className={styles.packPrice}>{inr(p.price)}</span>
+                          {p.mrp - p.price > 0 && (
+                            <span className={styles.packOff}>
+                              Save {inr(p.mrp - p.price)} · {Math.round(((p.mrp - p.price) / p.mrp) * 100)}%
+                            </span>
+                          )}
+                        </span>
                       </label>
                     );
                   })}
@@ -612,10 +630,14 @@ export default function CheckoutClient() {
                     <span>{price.label}</span>
                     <b>{inr(price.packPrice)}</b>
                   </li>
-                  {price.bulkAmt > 0 && (
+                  <li className={styles.line}>
+                    <span>MRP ({price.label})</span>
+                    <b className={styles.mrpStrike}>{inr(mrpTotal)}</b>
+                  </li>
+                  {discountAmt > 0 && (
                     <li className={`${styles.line} ${styles.save}`}>
-                      <span>Saving vs single cans</span>
-                      <b>−{inr(price.bulkAmt)}</b>
+                      <span>Discount</span>
+                      <b>−{inr(discountAmt)}</b>
                     </li>
                   )}
                   {coupon && price.couponAmt > 0 && (
@@ -635,7 +657,6 @@ export default function CheckoutClient() {
                   <span className={styles.totalValue}>{inr(price.total)}</span>
                 </div>
                 <p className={styles.totalNote}>Inclusive of all taxes</p>
-                {youSave > 0 && <p className={styles.youSave}>You save {inr(youSave)} compared to MRP</p>}
 
                 <div className={styles.payDesktop}>
                   {alert && (

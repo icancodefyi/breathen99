@@ -228,7 +228,12 @@ export default function ThankYouClient() {
                 Try again
               </Button>
             )}
-            <Button href="/" variant={failed || state === 'missing' ? 'ghost' : 'dark'}>
+            {paid && order && (
+              <Button href={`/api/orders/${encodeURIComponent(order.publicId)}/invoice`} variant="dark" download>
+                Download invoice (PDF)
+              </Button>
+            )}
+            <Button href="/" variant={failed || state === 'missing' || paid ? 'ghost' : 'dark'}>
               Back to breathEN
               <Tm />
             </Button>

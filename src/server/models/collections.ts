@@ -1,7 +1,7 @@
 import 'server-only';
 import type { Collection } from 'mongodb';
 import { getDb } from '@/lib/db/mongo';
-import type { CouponDoc, OrderDoc, PricingDoc, RateLimitDoc } from './types';
+import type { CounterDoc, CouponDoc, CreatorDoc, OrderDoc, PricingDoc, RateLimitDoc, VisitDoc } from './types';
 
 let indexesReady: Promise<void> | null = null;
 
@@ -15,8 +15,14 @@ async function ensureIndexes() {
         { key: { 'razorpay.orderId': 1 }, unique: true },
         { key: { createdAt: -1 } },
         { key: { status: 1, createdAt: -1 } },
+        { key: { 'attribution.creatorSlug': 1 } },
       ]),
-    db.collection('coupons').createIndex({ code: 1 }, { unique: true }),
+    db.collection('coupons').createIndexes([{ key: { code: 1 }, unique: true }, { key: { creatorSlug: 1 } }]),
+    db.collection('creators').createIndexes([
+      { key: { slug: 1 }, unique: true },
+      { key: { couponCode: 1 }, unique: true },
+    ]),
+    db.collection('visits').createIndexes([{ key: { creatorSlug: 1, createdAt: -1 } }, { key: { createdAt: -1 } }]),
     db.collection('rate_limits').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
   ]);
 }
@@ -39,9 +45,24 @@ export async function couponsCol(): Promise<Collection<CouponDoc>> {
   return (await getDb()).collection<CouponDoc>('coupons');
 }
 
+export async function creatorsCol(): Promise<Collection<CreatorDoc>> {
+  await ready();
+  return (await getDb()).collection<CreatorDoc>('creators');
+}
+
+export async function visitsCol(): Promise<Collection<VisitDoc>> {
+  await ready();
+  return (await getDb()).collection<VisitDoc>('visits');
+}
+
 export async function settingsCol(): Promise<Collection<PricingDoc>> {
   await ready();
   return (await getDb()).collection<PricingDoc>('settings');
+}
+
+export async function countersCol(): Promise<Collection<CounterDoc>> {
+  await ready();
+  return (await getDb()).collection<CounterDoc>('counters');
 }
 
 export async function rateLimitsCol(): Promise<Collection<RateLimitDoc>> {

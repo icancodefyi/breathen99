@@ -9,17 +9,25 @@ export const EXPORT_LIMIT = 5000;
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-function buildFilter(f: Pick<OrderFilters, 'q' | 'status' | 'fulfilment'>): Filter<OrderDoc> {
+type ListFilters = Pick<OrderFilters, 'q' | 'status' | 'fulfilment' | 'source'>;
+
+function buildFilter(f: ListFilters): Filter<OrderDoc> {
   const filter: Filter<OrderDoc> = {};
+  const and: Filter<OrderDoc>[] = [];
   if (f.status !== 'all') filter.status = f.status as OrderDoc['status'];
   if (f.fulfilment !== 'all') {
     // Orders created before fulfilment tracking count as "new".
-    filter.$and = [
+    and.push(
       f.fulfilment === 'new'
         ? { $or: [{ 'fulfilment.status': 'new' }, { fulfilment: { $exists: false } }] }
         : { 'fulfilment.status': f.fulfilment },
-    ];
+    );
   }
+  if (f.source) {
+    // A source is either a creator's link name or a UTM source (e.g. "instagram").
+    and.push({ $or: [{ 'attribution.creatorSlug': f.source }, { 'attribution.utmSource': f.source }] });
+  }
+  if (and.length) filter.$and = and;
   if (f.q) {
     const rx = new RegExp(escapeRegex(f.q), 'i');
     filter.$or = [
@@ -64,7 +72,7 @@ export async function orderStats() {
   return { paidOrders: row?.count ?? 0, revenue: row?.revenue ?? 0, cans: row?.cans ?? 0, toShip };
 }
 
-export async function exportOrders(f: Pick<OrderFilters, 'q' | 'status' | 'fulfilment'>) {
+export async function exportOrders(f: ListFilters) {
   const col = await ordersCol();
   return col.find(buildFilter(f)).sort({ createdAt: -1 }).limit(EXPORT_LIMIT).toArray();
 }
@@ -80,4 +88,15 @@ export async function updateFulfilment(publicId: string, status: FulfilmentStatu
     { $set: { fulfilment: { status, ...(note ? { note } : {}), updatedAt: new Date() }, updatedAt: new Date() } },
     { returnDocument: 'after' },
   );
+}
+
+/** Paid orders grouped by where they came from (creator link name or UTM source). */
+export async function orderSources() {
+  const col = await ordersCol();
+  return col
+    .aggregate<{ _id: string | null; orders: number; revenue: number }>([
+      { $match: { status: 'paid' } },
+      { $group: { _id: '$attribution.utmSource', orders: { $sum: 1 }, revenue: { $sum: '$pricing.total' } } },
+    ])
+    .toArray();
 }

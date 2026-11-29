@@ -3,6 +3,7 @@ import { ordersCol } from '@/server/models/collections';
 import { fetchOrderPayments } from './razorpay';
 import { markOrderPaid } from './orders';
 import { sendOrderEmailsOnce } from './notifications';
+import { describePayment } from '@/lib/payment-details';
 
 const LOOKBACK_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_ORDERS_PER_RUN = 200;
@@ -28,7 +29,7 @@ export async function syncPendingPayments() {
     );
     if (!captured) continue;
 
-    const paid = await markOrderPaid({ publicId: order.publicId }, captured.id);
+    const paid = await markOrderPaid({ publicId: order.publicId }, captured.id, describePayment(captured));
     if (paid?.status === 'paid' && paid.razorpay.paymentId === captured.id) {
       confirmed += 1;
       await sendOrderEmailsOnce(paid.publicId);

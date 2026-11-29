@@ -4,3 +4,7 @@ package-lock.json
 src/app/globals.css
 docs
 *.md
+
+# Generated, bundled binary data
+src/server/invoice/font-data.ts
+src/server/invoice/logo-data.ts

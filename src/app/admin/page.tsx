@@ -1,46 +1,32 @@
 import Link from 'next/link';
 import styles from '@/components/admin/admin.module.css';
-import { orderFiltersSchema } from '@/lib/validation/admin';
-import { requireAdminPage } from '@/server/services/admin-auth';
-import { listOrders, orderStats } from '@/server/services/admin-orders';
-import { getSetupStatus } from '@/server/services/setup-status';
-import { orderRef } from '@/server/emails/templates';
+import PageHead from '@/components/admin/PageHead';
+import { inr, pct, sourceLabel } from '@/components/admin/format';
 import SyncPaymentsButton from '@/components/admin/SyncPaymentsButton';
+import { requireAdminPage } from '@/server/services/admin-auth';
+import { overview } from '@/server/services/admin-overview';
+import { listCreators } from '@/server/services/creators';
+import { getSetupStatus } from '@/server/services/setup-status';
 
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+export const dynamic = 'force-dynamic';
 
-const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
-const when = (d?: Date) =>
-  d ? d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) : '—';
-
-export default async function AdminOrdersPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function AdminOverviewPage() {
   await requireAdminPage();
-
-  const raw = await searchParams;
-  const flat = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));
-  const parsed = orderFiltersSchema.safeParse(flat);
-  const filters = parsed.success ? parsed.data : orderFiltersSchema.parse({});
-
-  const [{ orders, total, pages }, stats] = await Promise.all([listOrders(filters), orderStats()]);
+  const [o, creators] = await Promise.all([overview(), listCreators()]);
   const todo = getSetupStatus().filter((x) => !x.ok);
-
-  const qs = (over: Record<string, string | number>) => {
-    const p = new URLSearchParams();
-    if (filters.q) p.set('q', filters.q);
-    if (filters.status !== 'paid') p.set('status', filters.status);
-    if (filters.fulfilment !== 'all') p.set('fulfilment', filters.fulfilment);
-    for (const [k, v] of Object.entries(over)) p.set(k, String(v));
-    const s = p.toString();
-    return s ? `?${s}` : '';
-  };
-  const exportQs = qs({}).replace(/([?&])page=\d+&?/, '$1');
+  const topCreators = [...creators].sort((a, b) => b.revenue - a.revenue || b.visits - a.visits).slice(0, 5);
 
   return (
     <main className={styles.main}>
-      <h1 className={styles.h1}>Orders</h1>
-      <p style={{ marginBottom: 16 }}>
+      <PageHead eyebrow="Dashboard" title="Overview" lede="Sales, creator links and where paid orders come from.">
+        <Link className={styles.btn} href="/admin/creators">
+          New creator
+        </Link>
+        <Link className={styles.btnGhost} href="/admin/coupons">
+          Coupons
+        </Link>
         <SyncPaymentsButton />
-      </p>
+      </PageHead>
 
       {todo.length > 0 && (
         <section className={styles.setup} aria-label="Setup needed">
@@ -59,131 +45,96 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
       )}
 
       <div className={styles.tiles}>
-        <div className={styles.tile}>
-          <div className={styles.tileLabel}>Paid orders</div>
-          <div className={styles.tileValue}>{stats.paidOrders}</div>
-        </div>
-        <div className={styles.tile}>
-          <div className={styles.tileLabel}>Revenue</div>
-          <div className={styles.tileValue}>{inr(stats.revenue)}</div>
-        </div>
-        <div className={styles.tile}>
-          <div className={styles.tileLabel}>Cans sold</div>
-          <div className={styles.tileValue}>{stats.cans}</div>
-        </div>
-        <div className={styles.tile}>
-          <div className={styles.tileLabel}>To ship</div>
-          <div className={styles.tileValue}>{stats.toShip}</div>
-        </div>
+        <Tile label="Revenue" value={inr(o.revenue)} dark />
+        <Tile label="Paid orders" value={String(o.paidOrders)} />
+        <Tile label="Average order" value={inr(o.averageOrder)} />
+        <Tile label="Cans sold" value={String(o.cans)} />
+        <Tile label="To ship" value={String(o.toShip)} accent={o.toShip > 0} />
+        <Tile label="Orders, last 7 days" value={String(o.last7Orders)} />
+        <Tile label="Creator link visits" value={String(o.visits)} />
       </div>
 
-      <form method="get" action="/admin" className={styles.filters}>
-        <label className={styles.field}>
-          Search
-          <input
-            className={styles.input}
-            name="q"
-            defaultValue={filters.q ?? ''}
-            placeholder="Name, phone, email, order ID"
-          />
-        </label>
-        <label className={styles.field}>
-          Payment
-          <select className={styles.select} name="status" defaultValue={filters.status}>
-            <option value="paid">Paid</option>
-            <option value="created">Awaiting payment</option>
-            <option value="failed">Failed</option>
-            <option value="all">All</option>
-          </select>
-        </label>
-        <label className={styles.field}>
-          Fulfilment
-          <select className={styles.select} name="fulfilment" defaultValue={filters.fulfilment}>
-            <option value="all">All</option>
-            <option value="new">New (to ship)</option>
-            <option value="shipped">Shipped</option>
-            <option value="delivered">Delivered</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
-        </label>
-        <button type="submit" className={styles.btn}>
-          Filter
-        </button>
-        <a className={`${styles.btn} ${styles.btnGhost}`} href={`/api/admin/orders/export${exportQs}`}>
-          Export CSV
-        </a>
-      </form>
-
+      <h2 className={styles.sectionLabel}>Where orders come from</h2>
       <div className={styles.tableWrap}>
-        {orders.length === 0 ? (
-          <div className={styles.empty}>No orders match these filters.</div>
+        {o.sources.length === 0 ? (
+          <div className={styles.empty}>No creator-link visits or orders yet.</div>
         ) : (
           <table className={styles.table}>
             <thead>
               <tr>
-                <th>Order</th>
-                <th>Date</th>
-                <th>Customer</th>
-                <th>Location</th>
-                <th>Qty</th>
-                <th>Total</th>
-                <th>Payment</th>
-                <th>Fulfilment</th>
+                <th>Source (utm_source)</th>
+                <th className={styles.num}>Visits</th>
+                <th className={styles.num}>Paid orders</th>
+                <th className={styles.num}>Conversion</th>
+                <th className={styles.num}>Revenue</th>
               </tr>
             </thead>
             <tbody>
-              {orders.map((o) => {
-                const f = o.fulfilment?.status ?? 'new';
-                return (
-                  <tr key={o.publicId}>
-                    <td>
-                      <Link href={`/admin/orders/${o.publicId}`}>{orderRef(o)}</Link>
-                    </td>
-                    <td className={styles.muted}>{when(o.paidAt ?? o.createdAt)}</td>
-                    <td>
-                      {o.customer.name}
-                      <div className={styles.muted}>
-                        {o.customer.phone}
-                        {o.customer.email ? ` · ${o.customer.email}` : ''}
-                      </div>
-                    </td>
-                    <td className={styles.muted}>
-                      {o.customer.city}, {o.customer.state}
-                    </td>
-                    <td>{o.qty}</td>
-                    <td>
-                      {inr(o.pricing.total)}
-                      {o.pricing.couponCode && <div className={styles.muted}>{o.pricing.couponCode}</div>}
-                    </td>
-                    <td>
-                      <span className={`${styles.badge} ${styles[o.status]}`}>{o.status}</span>
-                    </td>
-                    <td>
-                      <span className={`${styles.badge} ${styles[f]}`}>{f}</span>
-                    </td>
-                  </tr>
-                );
-              })}
+              {o.sources.map((s) => (
+                <tr key={sourceLabel(s.source)}>
+                  <td>
+                    {s.source ? (
+                      <Link href={`/admin/orders?source=${encodeURIComponent(s.source)}`}>{s.source}</Link>
+                    ) : (
+                      <span className={styles.muted}>(none)</span>
+                    )}
+                  </td>
+                  <td className={styles.num}>{s.visits}</td>
+                  <td className={styles.num}>{s.orders}</td>
+                  <td className={styles.num}>{s.visits > 0 ? pct(s.orders / s.visits) : '—'}</td>
+                  <td className={styles.num}>{inr(s.revenue)}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         )}
       </div>
 
-      <div className={styles.pager}>
-        {filters.page > 1 && (
-          <Link className={`${styles.btn} ${styles.btnGhost}`} href={`/admin${qs({ page: filters.page - 1 })}`}>
-            ← Newer
-          </Link>
-        )}
-        <span className={styles.muted}>
-          Page {filters.page} of {pages} · {total} order{total === 1 ? '' : 's'}
-        </span>
-        {filters.page < pages && (
-          <Link className={`${styles.btn} ${styles.btnGhost}`} href={`/admin${qs({ page: filters.page + 1 })}`}>
-            Older →
-          </Link>
+      <h2 className={styles.sectionLabel}>Top creators</h2>
+      <div className={styles.tableWrap}>
+        {topCreators.length === 0 ? (
+          <div className={styles.empty}>
+            No creators yet. <Link href="/admin/creators">Add one</Link>.
+          </div>
+        ) : (
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Creator</th>
+                <th className={styles.num}>Visits</th>
+                <th className={styles.num}>Paid orders</th>
+                <th className={styles.num}>Conversion</th>
+                <th className={styles.num}>Revenue</th>
+              </tr>
+            </thead>
+            <tbody>
+              {topCreators.map((c) => (
+                <tr key={c.slug}>
+                  <td>
+                    <Link href={`/admin/creators/${c.slug}`}>{c.name}</Link>
+                    <div className={styles.muted}>/c/{c.slug}</div>
+                  </td>
+                  <td className={styles.num}>{c.visits}</td>
+                  <td className={styles.num}>{c.orders}</td>
+                  <td className={styles.num}>{c.visits > 0 ? pct(c.orders / c.visits) : '—'}</td>
+                  <td className={styles.num}>{inr(c.revenue)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
       </div>
     </main>
+  );
+}
+
+function Tile({ label, value, accent, dark }: { label: string; value: string; accent?: boolean; dark?: boolean }) {
+  return (
+    <div className={`${styles.tile} ${dark ? styles.tileDark : ''}`}>
+      <div className={styles.tileLabel}>{label}</div>
+      <div className={styles.tileValue} style={accent ? { color: 'var(--c-red)' } : undefined}>
+        {value}
+      </div>
+    </div>
   );
 }

@@ -2,12 +2,12 @@
 import { useRouter } from 'next/navigation';
 import styles from './admin.module.css';
 
-export default function LogoutButton() {
+export default function LogoutButton({ className }: { className?: string }) {
   const router = useRouter();
   return (
     <button
       type="button"
-      className={`${styles.btn} ${styles.btnGhost}`}
+      className={className ?? `${styles.btn} ${styles.btnGhost}`}
       onClick={async () => {
         await fetch('/api/admin/logout', { method: 'POST' });
         router.replace('/admin/login');

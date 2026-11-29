@@ -8,18 +8,20 @@ import Faq from '@/components/home/Faq';
 import FinalCta from '@/components/home/FinalCta';
 import SiteFooter from '@/components/home/SiteFooter';
 import StickyBuyBar from '@/components/home/StickyBuyBar';
+import { getPublicPricing } from '@/server/services/pricing';
 
-const LAYOUTS = ['overlap', 'stagger'] as const;
+// Re-built in the background at most every 5 minutes; saving prices in the admin refreshes it at once.
+export const revalidate = 300;
 
-// ?hero=stagger switches the headline layout. Default is 'overlap'. Remove once one is chosen.
-export default async function Home({ searchParams }: { searchParams: Promise<{ hero?: string }> }) {
-  const { hero } = await searchParams;
-  const layout = LAYOUTS.find((l) => l === hero) ?? 'overlap';
+export default async function Home() {
+  const pricing = await getPublicPricing();
+  const single = pricing.packs.find((p) => p.qty === 1) ?? pricing.packs[0];
+
   return (
     <>
       <Nav />
       <main>
-        <Hero layout={layout} />
+        <Hero />
         <About />
         <WhoItHelps />
         <Product />
@@ -28,7 +30,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
         <FinalCta />
       </main>
       <SiteFooter />
-      <StickyBuyBar />
+      <StickyBuyBar mrp={single.mrp} price={single.price} />
     </>
   );
 }

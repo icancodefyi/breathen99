@@ -4,6 +4,7 @@ type Doc = Record<string, unknown> & { emails?: Record<string, Date> };
 let doc: Doc;
 const sendEmail = vi.fn();
 let alerts: string[] = [];
+const renderInvoice = vi.fn();
 
 vi.mock('@/server/models/collections', () => ({
   ordersCol: async () => ({
@@ -26,18 +27,25 @@ vi.mock('./email', () => ({
   getAlertRecipients: () => alerts,
   sendEmail: (...a: unknown[]) => sendEmail(...a),
 }));
+vi.mock('./invoices', () => ({ renderInvoice: (...a: unknown[]) => renderInvoice(...a) }));
 vi.mock('@/server/emails/templates', () => ({
   orderConfirmationEmail: () => ({ kind: 'confirmation' }),
   newOrderAlertEmail: () => ({ kind: 'alert' }),
+  orderStatusEmail: (_o: unknown, status: string) => ({ kind: `status:${status}`, to: 'buyer@example.com' }),
 }));
 
-const { sendOrderEmailsOnce } = await import('./notifications');
+const { sendFulfilmentEmailOnce, sendOrderEmailsOnce } = await import('./notifications');
 
 beforeEach(() => {
   vi.clearAllMocks();
   alerts = ['founder@example.com'];
   doc = { publicId: 'abc', status: 'paid', customer: { email: 'buyer@example.com' } };
   sendEmail.mockResolvedValue(undefined);
+  renderInvoice.mockResolvedValue({
+    filename: 'invoice.pdf',
+    content: Buffer.from('%PDF-1.7'),
+    number: 'BRE/2025-26/0001',
+  });
 });
 
 describe('sendOrderEmailsOnce', () => {
@@ -83,5 +91,53 @@ describe('sendOrderEmailsOnce', () => {
     expect(doc.emails?.confirmationAt).toBeUndefined();
     await sendOrderEmailsOnce('abc');
     expect(doc.emails?.confirmationAt).toBeInstanceOf(Date);
+  });
+
+  it('attaches the invoice PDF to the customer confirmation, but not to the founder alert', async () => {
+    await sendOrderEmailsOnce('abc');
+    const sent = sendEmail.mock.calls.map(
+      (c) => c[0] as { kind: string; attachments?: { filename: string; contentType: string }[] },
+    );
+    const confirmation = sent.find((m) => m.kind === 'confirmation');
+    const alert = sent.find((m) => m.kind === 'alert');
+    expect(confirmation?.attachments?.[0]).toMatchObject({ filename: 'invoice.pdf', contentType: 'application/pdf' });
+    expect(alert?.attachments).toBeUndefined();
+  });
+
+  it('still sends the confirmation when the invoice cannot be made', async () => {
+    renderInvoice.mockRejectedValue(new Error('pdf failed'));
+    await sendOrderEmailsOnce('abc');
+    const confirmation = sendEmail.mock.calls
+      .map((c) => c[0] as { kind: string; attachments?: unknown })
+      .find((m) => m.kind === 'confirmation');
+    expect(confirmation).toBeDefined();
+    expect(confirmation?.attachments).toBeUndefined();
+    expect(doc.emails?.confirmationAt).toBeInstanceOf(Date);
+  });
+
+  it('emails a status once, and never twice for the same status', async () => {
+    await sendFulfilmentEmailOnce('abc', 'shipped', 'AWB 1');
+    await sendFulfilmentEmailOnce('abc', 'shipped', 'AWB 1');
+    const kinds = sendEmail.mock.calls.map((c) => (c[0] as { kind: string }).kind);
+    expect(kinds.filter((k) => k === 'status:shipped')).toHaveLength(1);
+  });
+
+  it('emails each different status (shipped, then delivered)', async () => {
+    await sendFulfilmentEmailOnce('abc', 'shipped');
+    await sendFulfilmentEmailOnce('abc', 'delivered');
+    const kinds = sendEmail.mock.calls.map((c) => (c[0] as { kind: string }).kind);
+    expect(kinds).toEqual(['status:shipped', 'status:delivered']);
+  });
+
+  it('sends no status email when the customer gave no address', async () => {
+    doc = { publicId: 'abc', status: 'paid', customer: {} };
+    await sendFulfilmentEmailOnce('abc', 'shipped');
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing for an order that is not paid', async () => {
+    doc.status = 'created';
+    await sendFulfilmentEmailOnce('abc', 'cancelled');
+    expect(sendEmail).not.toHaveBeenCalled();
   });
 });

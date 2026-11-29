@@ -1,0 +1,85 @@
+.form {
+  display: grid;
+  gap: 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 620px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.note {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--c-ink-3);
+}
+
+.note a {
+  color: var(--c-ink);
+}
+
+.error {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--c-red-deep);
+}
+
+.submit {
+  justify-self: start;
+  padding: 1.05rem 1.9rem;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #fff;
+  background: var(--c-ink);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background-color 0.3s var(--ease-out),
+    transform 0.3s var(--ease-out);
+}
+
+.submit:hover {
+  background: #2a2a2e;
+  transform: translateY(-1px);
+}
+
+.submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.thanks {
+  padding: clamp(24px, 3vw, 36px);
+  background: var(--c-surface);
+  border-radius: var(--radius-card);
+}
+
+.thanksTitle {
+  margin: 0 0 10px;
+  font-size: 1.3rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.thanks p {
+  margin: 0;
+  color: var(--c-ink-2);
+}

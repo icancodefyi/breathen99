@@ -8,6 +8,8 @@ interface ButtonProps {
   size?: 'md' | 'sm';
   /** Opens in a new tab (use for off-site links). */
   external?: boolean;
+  /** A file download (e.g. a PDF): a plain link that saves the file instead of navigating. */
+  download?: boolean;
   arrow?: boolean;
   className?: string;
   children: ReactNode;
@@ -32,6 +34,7 @@ export default function Button({
   variant = 'dark',
   size = 'md',
   external,
+  download,
   arrow,
   className,
   children,
@@ -43,6 +46,13 @@ export default function Button({
       {arrow && <Arrow />}
     </>
   );
+  if (download) {
+    return (
+      <a href={href} className={cls} download>
+        {inner}
+      </a>
+    );
+  }
   if (external) {
     return (
       <a href={href} className={cls} target="_blank" rel="noopener noreferrer">

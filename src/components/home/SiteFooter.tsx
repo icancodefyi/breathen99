@@ -98,7 +98,7 @@ export default function SiteFooter() {
           </span>
           <div className={styles.bottomLinks}>
             <a href="#faq">FAQ</a>
-            <a href={`mailto:${siteConfig.contact.email}`}>Contact</a>
+            <Link href="/contact">Contact</Link>
             <a href={siteConfig.social.instagram} {...ext}>
               Instagram
             </a>

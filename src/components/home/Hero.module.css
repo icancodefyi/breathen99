@@ -312,40 +312,6 @@
   }
 }
 
-/* ---------- Desktop headline layout: stagger (opt-in via ?hero=stagger) ---------- */
-@media (min-width: 901px) {
-  /* The headline is centred on the can instead of flowing under the eyebrow. */
-  .hero[data-layout='stagger'] .title {
-    position: absolute;
-    left: 50%;
-    top: 49%;
-    transform: translate(-50%, -50%);
-    width: min(100%, var(--container));
-    margin: 0;
-    padding-inline: var(--gutter);
-    text-wrap: nowrap;
-    white-space: nowrap;
-  }
-
-  /* Staggered: first word top-left, second word bottom-right, the can in the middle. */
-  .hero[data-layout='stagger'] .title {
-    display: grid;
-    grid-template-columns: 1fr calc(var(--can-w) * 0.54) 1fr;
-    row-gap: calc(var(--can-w) * 0.34);
-    font-size: clamp(2.6rem, min(6.9vw, 12svh), 9rem);
-  }
-  .hero[data-layout='stagger'] .word1 {
-    grid-column: 1;
-    grid-row: 1;
-    text-align: left;
-  }
-  .hero[data-layout='stagger'] .word2 {
-    grid-column: 3;
-    grid-row: 2;
-    text-align: right;
-  }
-}
-
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   .hero {

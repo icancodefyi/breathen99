@@ -10,12 +10,10 @@ const step = (i: number) => ({ '--i': i }) as CSSProperties;
 
 const FORCES = ['Pollution.', 'Fatigue.', 'Recovery.', 'Altitude.', 'Stress.'];
 
-export type HeroLayout = 'overlap' | 'stagger';
-
-export default function Hero({ layout = 'overlap' }: { layout?: HeroLayout }) {
+export default function Hero() {
   return (
     <>
-      <section id="hero" className={styles.hero} data-layout={layout} aria-labelledby="hero-title">
+      <section id="hero" className={styles.hero} aria-labelledby="hero-title">
         <div className={styles.sky} aria-hidden="true" />
         <span className={`${styles.cloud} ${styles.cloud1}`} aria-hidden="true" />
         <span className={`${styles.cloud} ${styles.cloud2}`} aria-hidden="true" />

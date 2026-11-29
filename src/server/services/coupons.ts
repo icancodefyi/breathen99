@@ -6,6 +6,7 @@ import { HttpError } from '@/lib/http';
 export interface ValidCoupon {
   code: string;
   discountPct: number;
+  creatorSlug: string | null;
 }
 
 /** Returns the coupon if it can be used right now, otherwise null. */
@@ -15,7 +16,7 @@ export async function findValidCoupon(code: string): Promise<ValidCoupon | null>
   if (!c || !c.active) return null;
   if (c.expiresAt && c.expiresAt.getTime() < Date.now()) return null;
   if (c.usageLimit != null && c.usedCount >= c.usageLimit) return null;
-  return { code: c.code, discountPct: c.discountPct };
+  return { code: c.code, discountPct: c.discountPct, creatorSlug: c.creatorSlug ?? null };
 }
 
 /** Counted once per paid order (see markOrderPaid). */
@@ -24,9 +25,8 @@ export async function recordCouponUse(code: string) {
   await col.updateOne({ code }, { $inc: { usedCount: 1 } });
 }
 
-export async function listCoupons(): Promise<CouponDoc[]> {
-  const col = await couponsCol();
-  return col.find({}).sort({ createdAt: -1 }).limit(500).toArray();
+export async function getCoupon(code: string): Promise<CouponDoc | null> {
+  return (await couponsCol()).findOne({ code });
 }
 
 /** Expiry is the end of the chosen day in India (IST, UTC+5:30). */
@@ -34,24 +34,32 @@ export function expiryFromDate(yyyyMmDd: string | null): Date | null {
   return yyyyMmDd ? new Date(`${yyyyMmDd}T23:59:59+05:30`) : null;
 }
 
-export async function createCoupon(input: {
+export interface CouponInput {
   code: string;
+  name?: string | null;
   discountPct: number;
   usageLimit: number | null;
   expiresOn: string | null;
-}) {
+  creatorSlug?: string | null;
+}
+
+export async function createCoupon(input: CouponInput) {
   const col = await couponsCol();
   const expiresAt = expiryFromDate(input.expiresOn);
   if (expiresAt && Number.isNaN(expiresAt.getTime())) throw new HttpError(400, 'Pick a valid date.');
+  const now = new Date();
   try {
     await col.insertOne({
       code: input.code,
+      name: input.name?.trim() || input.code,
       discountPct: input.discountPct,
       active: true,
       usageLimit: input.usageLimit,
       expiresAt,
       usedCount: 0,
-      createdAt: new Date(),
+      creatorSlug: input.creatorSlug ?? null,
+      createdAt: now,
+      updatedAt: now,
     });
   } catch (err) {
     if ((err as { code?: number }).code === 11000) throw new HttpError(409, 'A coupon with this code already exists.');
@@ -59,21 +67,50 @@ export async function createCoupon(input: {
   }
 }
 
-export async function setCouponActive(code: string, active: boolean) {
+export interface CouponPatch {
+  active?: boolean;
+  name?: string;
+  discountPct?: number;
+  usageLimit?: number | null;
+  /** null = never expires. Leave undefined to keep the current expiry. */
+  expiresOn?: string | null;
+}
+
+/** Edits a coupon. The code itself never changes, because orders keep a record of it. */
+export async function updateCoupon(code: string, patch: CouponPatch) {
   const col = await couponsCol();
-  const res = await col.updateOne({ code }, { $set: { active } });
+  const set: Partial<CouponDoc> = { updatedAt: new Date() };
+  if (patch.active !== undefined) set.active = patch.active;
+  if (patch.name !== undefined) set.name = patch.name;
+  if (patch.discountPct !== undefined) set.discountPct = patch.discountPct;
+  if (patch.usageLimit !== undefined) set.usageLimit = patch.usageLimit;
+  if (patch.expiresOn !== undefined) {
+    const expiresAt = expiryFromDate(patch.expiresOn);
+    if (expiresAt && Number.isNaN(expiresAt.getTime())) throw new HttpError(400, 'Pick a valid date.');
+    set.expiresAt = expiresAt;
+  }
+  const res = await col.updateOne({ code }, { $set: set });
   if (!res.matchedCount) throw new HttpError(404, 'Coupon not found.');
 }
 
 export type CouponStatus = 'Off' | 'Expired' | 'Used up' | 'Active';
 
+export function couponStatus(c: Pick<CouponDoc, 'active' | 'expiresAt' | 'usageLimit' | 'usedCount'>, now: number) {
+  const expired = Boolean(c.expiresAt && c.expiresAt.getTime() < now);
+  const used = c.usageLimit != null && c.usedCount >= c.usageLimit;
+  const status: CouponStatus = !c.active ? 'Off' : expired ? 'Expired' : used ? 'Used up' : 'Active';
+  return status;
+}
+
 /** The admin list, with each coupon's status worked out once here (the clock is read outside the page render). */
 export async function listCouponsWithStatus() {
   const now = Date.now();
-  return (await listCoupons()).map((c) => {
-    const expired = Boolean(c.expiresAt && c.expiresAt.getTime() < now);
-    const used = c.usageLimit != null && c.usedCount >= c.usageLimit;
-    const status: CouponStatus = !c.active ? 'Off' : expired ? 'Expired' : used ? 'Used up' : 'Active';
-    return { ...c, status };
-  });
+  const rows = await (await couponsCol()).find({}).sort({ createdAt: -1 }).limit(500).toArray();
+  return rows.map((c) => ({ ...c, status: couponStatus(c, now) }));
+}
+
+/** One coupon with its status, for the admin detail page. */
+export async function getCouponWithStatus(code: string) {
+  const c = await getCoupon(code);
+  return c ? { ...c, status: couponStatus(c, Date.now()) } : null;
 }

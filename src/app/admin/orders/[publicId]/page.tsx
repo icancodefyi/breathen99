@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import styles from '@/components/admin/admin.module.css';
+import PageHead from '@/components/admin/PageHead';
 import FulfilmentForm from '@/components/admin/FulfilmentForm';
 import { orderPublicIdSchema } from '@/lib/validation/admin';
 import { requireAdminPage } from '@/server/services/admin-auth';
@@ -23,13 +24,19 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ pub
 
   return (
     <main className={styles.main}>
-      <Link href="/admin" className={styles.back}>
+      <Link href="/admin/orders" className={styles.back}>
         ← All orders
       </Link>
-      <h1 className={styles.h1}>
-        Order {orderRef(o)} <span className={`${styles.badge} ${styles[o.status]}`}>{o.status}</span>{' '}
-        <span className={`${styles.badge} ${styles[f]}`}>{f}</span>
-      </h1>
+      <PageHead
+        eyebrow="Order"
+        title={orderRef(o)}
+        lede={
+          <>
+            <span className={`${styles.badge} ${styles[o.status]}`}>{o.status}</span>{' '}
+            <span className={`${styles.badge} ${styles[f]}`}>{f}</span>
+          </>
+        }
+      />
 
       <div className={styles.grid}>
         <section className={styles.card}>
@@ -69,10 +76,41 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ pub
             <dd>
               <strong>{inr(p.total)}</strong>
             </dd>
+            <dt>Method</dt>
+            <dd>{o.payment?.label ?? '—'}</dd>
             <dt>Razorpay order</dt>
             <dd>{o.razorpay.orderId}</dd>
             <dt>Payment ID</dt>
             <dd>{o.razorpay.paymentId ?? '—'}</dd>
+            <dt>Invoice</dt>
+            <dd>{o.invoice?.number ?? (o.status === 'paid' ? 'Issued on first download' : '—')}</dd>
+          </dl>
+          {o.status === 'paid' && (
+            <p style={{ marginTop: 20 }}>
+              <a className={styles.btnGhost} href={`/api/orders/${o.publicId}/invoice`} download>
+                Download invoice (PDF)
+              </a>
+            </p>
+          )}
+        </section>
+
+        <section className={styles.card}>
+          <h2 className={styles.cardTitle}>Source</h2>
+          <dl className={styles.dl}>
+            <dt>Creator</dt>
+            <dd>
+              {o.attribution?.creatorSlug ? (
+                <Link href={`/admin/creators/${o.attribution.creatorSlug}`}>{o.attribution.creatorSlug}</Link>
+              ) : (
+                '—'
+              )}
+            </dd>
+            <dt>utm_source</dt>
+            <dd>{o.attribution?.utmSource ?? '—'}</dd>
+            <dt>utm_medium</dt>
+            <dd>{o.attribution?.utmMedium ?? '—'}</dd>
+            <dt>utm_campaign</dt>
+            <dd>{o.attribution?.utmCampaign ?? '—'}</dd>
           </dl>
         </section>
 

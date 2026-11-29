@@ -2,18 +2,22 @@ import { packDisplay } from '@/config/pricing';
 
 export interface PackPrice {
   qty: number;
+  /** What this pack sells for. */
   price: number;
+  /** The MRP of this pack, shown crossed out. Set on its own for each pack. */
+  mrp: number;
 }
 
-/** The live price list: the MRP per can and the price of each pack. */
+/** The live price list: one entry per pack size. */
 export interface PriceTable {
-  mrpPrice: number;
   packs: PackPrice[];
 }
 
 export interface PriceBreakdown {
   /** Value of the cans at the single-can price (qty × the 1-can pack price). */
   base: number;
+  /** The MRP of this pack, as set in the admin. */
+  mrpTotal: number;
   /** The pack price charged for these cans. */
   packPrice: number;
   /** base − packPrice. Positive means the pack saves money versus singles; negative means it costs more. */
@@ -46,6 +50,7 @@ export function calcPrices(table: PriceTable, qty: number, couponPct = 0): Price
   const couponAmt = couponPct > 0 ? Math.round((pack.price * couponPct) / 100) : 0;
   return {
     base,
+    mrpTotal: pack.mrp,
     packPrice: pack.price,
     bulkAmt,
     bulkPct,
@@ -60,4 +65,11 @@ export function calcPrices(table: PriceTable, qty: number, couponPct = 0): Price
 /** Price of one can inside a pack, rounded to whole rupees. */
 export function perCan(pack: PackPrice): number {
   return Math.round(pack.price / pack.qty);
+}
+
+/** How much a pack saves against its MRP. Never negative. */
+export function packDiscount(pack: PackPrice): { amount: number; pct: number } {
+  const amount = Math.max(0, pack.mrp - pack.price);
+  const pct = pack.mrp > 0 ? Math.round((amount / pack.mrp) * 100) : 0;
+  return { amount, pct };
 }

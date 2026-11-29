@@ -8,6 +8,9 @@ export interface EmailMessage {
   subject: string;
   html: string;
   text: string;
+  attachments?: { filename: string; content: Buffer; contentType: string }[];
+  /** Where a reply should go, e.g. the customer who used the contact form. */
+  replyTo?: string;
 }
 
 declare global {
@@ -56,5 +59,7 @@ export async function sendEmail(msg: EmailMessage): Promise<void> {
     subject: msg.subject,
     html: msg.html,
     text: msg.text,
+    attachments: msg.attachments,
+    replyTo: msg.replyTo,
   });
 }

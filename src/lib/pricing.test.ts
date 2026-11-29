@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { pricingDefaults } from '@/config/pricing';
-import { calcPrices, getPack, perCan, type PriceTable } from './pricing';
+import { calcPrices, getPack, packDiscount, perCan, type PriceTable } from './pricing';
 
-const table: PriceTable = { mrpPrice: pricingDefaults.mrpPrice, packs: [...pricingDefaults.packs] };
+const table: PriceTable = { packs: pricingDefaults.packs.map((p) => ({ ...p })) };
 
 describe('pack prices', () => {
   it('charges the listed pack price', () => {
@@ -19,12 +19,11 @@ describe('pack prices', () => {
 
   it('uses the edited prices, not the defaults', () => {
     const edited: PriceTable = {
-      mrpPrice: 900,
       packs: [
-        { qty: 1, price: 500 },
-        { qty: 2, price: 950 },
-        { qty: 3, price: 1400 },
-        { qty: 6, price: 2600 },
+        { qty: 1, mrp: 900, price: 500 },
+        { qty: 2, mrp: 1800, price: 950 },
+        { qty: 3, mrp: 2700, price: 1400 },
+        { qty: 6, mrp: 5400, price: 2600 },
       ],
     };
     expect(calcPrices(edited, 1).total).toBe(500);
@@ -46,5 +45,25 @@ describe('pack prices', () => {
   it('never returns a fractional rupee total', () => {
     for (const q of [1, 2, 3, 6])
       for (const c of [0, 5, 10, 33, 90]) expect(Number.isInteger(calcPrices(table, q, c).total)).toBe(true);
+  });
+});
+
+describe('MRP per pack', () => {
+  it('shows each pack its own MRP, separate from the others', () => {
+    const t: PriceTable = {
+      packs: [
+        { qty: 1, mrp: 900, price: 495 },
+        { qty: 2, mrp: 1900, price: 1215 },
+        { qty: 3, mrp: 2700, price: 1640 },
+        { qty: 6, mrp: 5400, price: 2700 },
+      ],
+    };
+    expect(calcPrices(t, 2).mrpTotal).toBe(1900);
+    expect(calcPrices(t, 1).mrpTotal).toBe(900);
+  });
+
+  it('calculates the discount from the pack MRP, never negative', () => {
+    expect(packDiscount({ qty: 2, mrp: 1800, price: 1215 })).toEqual({ amount: 585, pct: 33 });
+    expect(packDiscount({ qty: 2, mrp: 1000, price: 1215 })).toEqual({ amount: 0, pct: 0 });
   });
 });

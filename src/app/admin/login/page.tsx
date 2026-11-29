@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import styles from '@/components/admin/admin.module.css';
+import PageHead from '@/components/admin/PageHead';
 import LoginForm from '@/components/admin/LoginForm';
 import { getAdminConfig, isAdminAuthenticated } from '@/server/services/admin-auth';
 
@@ -8,7 +9,7 @@ export default async function AdminLoginPage() {
   const configured = Boolean(getAdminConfig());
   return (
     <main className={styles.loginWrap}>
-      <h1 className={styles.h1}>Sign in</h1>
+      <PageHead eyebrow="Admin" title="Sign in" />
       {configured ? (
         <LoginForm />
       ) : (

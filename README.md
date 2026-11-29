@@ -45,7 +45,6 @@ sign in at `/admin`, a **Setup needed** panel lists whatever is still blank.
 | `npm run lint` / `format` / `format:check` | ESLint, Prettier |
 | `npm run typecheck` | TypeScript |
 | `npm test` | Vitest |
-| `npm run coupon:create -- CODE PCT [limit] [expiryISO]` | Create or update a coupon in MongoDB |
 
 CI (`.github/workflows/ci.yml`) runs lint, format check, typecheck, tests, audit and build on every push and PR.
 

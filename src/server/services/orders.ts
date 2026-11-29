@@ -6,21 +6,36 @@ import { calcPrices } from '@/lib/pricing';
 import { getPriceTable } from './pricing';
 import { HttpError } from '@/lib/http';
 import type { CreateOrderInput } from '@/lib/validation/order';
+import type { Attribution } from '@/lib/attribution';
 import { findValidCoupon, recordCouponUse } from './coupons';
+import { ensureInvoice } from './invoices';
 import { createRazorpayOrder, getRazorpayConfig } from './razorpay';
 
-export async function createOrder(input: CreateOrderInput) {
+/**
+ * `source` is the creator link / UTM cookie the buyer came in with. A creator's own coupon also
+ * counts as that creator, even when the cookie is missing.
+ */
+export async function createOrder(input: CreateOrderInput, source: Attribution | null = null) {
   let couponCode: string | null = null;
   let couponPct = 0;
+  let couponCreator: string | null = null;
   if (input.couponCode) {
     const coupon = await findValidCoupon(input.couponCode);
     if (!coupon) throw new HttpError(400, 'This coupon is invalid or expired.', 'invalid_coupon');
     couponCode = coupon.code;
     couponPct = coupon.discountPct;
+    couponCreator = coupon.creatorSlug;
   }
+  const attribution: Attribution = {
+    creatorSlug: couponCreator ?? source?.creatorSlug ?? null,
+    utmSource: source?.utmSource ?? null,
+    utmMedium: source?.utmMedium ?? null,
+    utmCampaign: source?.utmCampaign ?? null,
+  };
 
   // Prices come from the database (set in the admin panel), never from the browser.
-  const price = calcPrices(await getPriceTable(), input.qty, couponPct);
+  const table = await getPriceTable();
+  const price = calcPrices(table, input.qty, couponPct);
   if (price.total < 1) throw new HttpError(400, 'Invalid order total.');
 
   const publicId = randomBytes(16).toString('hex');
@@ -39,6 +54,7 @@ export async function createOrder(input: CreateOrderInput) {
     pricing: {
       base: price.base,
       packPrice: price.packPrice,
+      mrpTotal: price.mrpTotal,
       bulkPct: price.bulkPct,
       bulkAmt: price.bulkAmt,
       couponCode,
@@ -46,6 +62,7 @@ export async function createOrder(input: CreateOrderInput) {
       couponAmt: price.couponAmt,
       total: price.total,
     },
+    attribution,
     razorpay: { orderId: rzpOrder.id },
     fulfilment: { status: 'new' },
     createdAt: now,
@@ -61,36 +78,45 @@ export async function createOrder(input: CreateOrderInput) {
   };
 }
 
-/** Idempotent: only the first transition to "paid" counts the coupon use. */
-export async function markOrderPaid(filter: { publicId: string } | { 'razorpay.orderId': string }, paymentId: string) {
+/**
+ * Idempotent: only the first transition to "paid" counts the coupon use and issues the invoice number.
+ * `payment` is how the customer paid (from Razorpay), kept for the invoice.
+ */
+export async function markOrderPaid(
+  filter: { publicId: string } | { 'razorpay.orderId': string },
+  paymentId: string,
+  payment?: { method: string; label: string },
+) {
   const col = await ordersCol();
   const now = new Date();
   const updated = await col.findOneAndUpdate(
     { ...filter, status: { $ne: 'paid' } },
-    { $set: { status: 'paid', 'razorpay.paymentId': paymentId, paidAt: now, updatedAt: now } },
+    {
+      $set: {
+        status: 'paid',
+        'razorpay.paymentId': paymentId,
+        paidAt: now,
+        updatedAt: now,
+        ...(payment ? { payment } : {}),
+      },
+    },
     { returnDocument: 'after' },
   );
   if (updated) {
     if (updated.pricing.couponCode) await recordCouponUse(updated.pricing.couponCode);
-    return updated;
+    try {
+      return await ensureInvoice(updated);
+    } catch (err) {
+      // The payment is confirmed either way; the invoice number is assigned on first download instead.
+      console.error('[invoice] could not assign an invoice number', err);
+      return updated;
+    }
   }
   return col.findOne(filter);
 }
 
-export async function markOrderFailed(razorpayOrderId: string) {
-  const col = await ordersCol();
-  await col.updateOne(
-    { 'razorpay.orderId': razorpayOrderId, status: 'created' },
-    { $set: { status: 'failed', updatedAt: new Date() } },
-  );
-}
-
 export async function getOrderByPublicId(publicId: string) {
   return (await ordersCol()).findOne({ publicId });
-}
-
-export async function getOrderByRazorpayId(razorpayOrderId: string) {
-  return (await ordersCol()).findOne({ 'razorpay.orderId': razorpayOrderId });
 }
 
 /** Minimal, non-sensitive view for the thank-you page. */

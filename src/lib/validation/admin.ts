@@ -15,6 +15,7 @@ export const orderFiltersSchema = z.object({
   q: z.string().trim().max(100).optional(),
   status: z.enum(['all', 'paid', 'created', 'failed']).default('paid'),
   fulfilment: z.enum(['all', ...FULFILMENT_STATUSES] as [string, ...string[]]).default('all'),
+  source: z.string().trim().max(60).optional(),
   page: z.coerce.number().int().min(1).max(10_000).default(1),
 });
 
@@ -26,28 +27,85 @@ const couponCode = z
   .toUpperCase()
   .regex(/^[A-Z0-9_-]{2,30}$/, 'Use 2–30 letters, numbers, - or _');
 
+const couponName = z.string().trim().max(80).optional();
+const discount = z.number().int().min(1).max(90);
+const usageLimit = z.number().int().min(1).max(1_000_000).nullable();
+const expiresOn = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick a valid date')
+  .nullable();
+
 /** A coupon created in the admin panel. Expiry is a calendar date in India, end of that day. */
 export const couponCreateSchema = z.object({
   code: couponCode,
-  discountPct: z.number().int().min(1).max(90),
-  usageLimit: z.number().int().min(1).max(1_000_000).nullable(),
-  expiresOn: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick a valid date')
-    .nullable(),
+  name: couponName,
+  discountPct: discount,
+  usageLimit,
+  expiresOn,
 });
 
-export const couponActiveSchema = z.object({ active: z.boolean() });
+/** Any subset of a coupon's editable fields. The code never changes. */
+export const couponUpdateSchema = z
+  .object({
+    active: z.boolean().optional(),
+    name: z.string().trim().min(1).max(80).optional(),
+    discountPct: discount.optional(),
+    usageLimit,
+    expiresOn,
+  })
+  .partial()
+  .refine((v) => Object.keys(v).length > 0, 'Nothing to change.');
 
 export const couponCodeParamSchema = z.string().regex(/^[A-Z0-9_-]{2,30}$/);
 
-const price = z.number().int().min(1).max(1_000_000);
+const slug = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$/, 'Use 2–40 letters, numbers or dashes for the link name');
 
-/** Admin price edit: one price per fixed pack size, plus the MRP per can. */
+/** A creator: the link name (in /c/<slug>), who they are, and their coupon. */
+export const creatorCreateSchema = z.object({
+  slug,
+  name: z.string().trim().min(2, 'Enter the creator name').max(80),
+  handle: z
+    .string()
+    .trim()
+    .max(60)
+    .transform((v) => v.replace(/^@/, ''))
+    .transform((v) => (v === '' ? null : v))
+    .nullable()
+    .optional()
+    .transform((v) => v ?? null),
+  couponCode: couponCode.optional(),
+  discountPct: discount,
+  usageLimit,
+  expiresOn,
+});
+
+export const creatorUpdateSchema = z
+  .object({
+    name: z.string().trim().min(2).max(80),
+    handle: z
+      .string()
+      .trim()
+      .max(60)
+      .transform((v) => v.replace(/^@/, ''))
+      .transform((v) => (v === '' ? null : v))
+      .nullable(),
+    active: z.boolean(),
+  })
+  .partial()
+  .refine((v) => Object.keys(v).length > 0, 'Nothing to change.');
+
+export const creatorSlugParamSchema = z.string().regex(/^[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$/);
+
+const money = z.number().int().min(1).max(1_000_000);
+
+/** Admin price edit: each pack size has its own MRP and selling price. */
 export const pricingSchema = z.object({
-  mrpPrice: price,
   packs: z
-    .array(z.object({ qty: z.number().int(), price }))
+    .array(z.object({ qty: z.number().int(), mrp: money, price: money }))
     .length(4)
     .refine(
       (packs) => [1, 2, 3, 6].every((q) => packs.some((p) => p.qty === q)),
