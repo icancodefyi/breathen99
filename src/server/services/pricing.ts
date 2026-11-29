@@ -33,16 +33,23 @@ export async function getStorefrontPricing() {
  * reached, the built-in defaults are shown instead of an error.
  */
 export async function getPublicPricing() {
+  // During `next build` there are no visitors and the database may be unreachable, so use the defaults.
+  // Live prices are read on each visit once the site is running.
+  if (process.env.NEXT_PHASE === 'phase-production-build') return defaultPublicPricing();
   try {
     return await getStorefrontPricing();
   } catch {
-    return {
-      packs: PACK_QTYS.map((qty) => {
-        const pack = pricingDefaults.packs.find((p) => p.qty === qty)!;
-        return { qty, price: pack.price, mrp: pack.mrp, label: packDisplay[qty].label, image: packDisplay[qty].image };
-      }),
-    };
+    return defaultPublicPricing();
   }
+}
+
+function defaultPublicPricing() {
+  return {
+    packs: PACK_QTYS.map((qty) => {
+      const pack = pricingDefaults.packs.find((p) => p.qty === qty)!;
+      return { qty, price: pack.price, mrp: pack.mrp, label: packDisplay[qty].label, image: packDisplay[qty].image };
+    }),
+  };
 }
 
 /** Admin save. The pack sizes are fixed; each pack's MRP and selling price can change. */
