@@ -127,23 +127,29 @@ const slug = z
   .regex(/^[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$/, 'Use 2–40 letters, numbers or dashes for the link name');
 
 /** A creator: the link name (in /c/<slug>), who they are, and their coupon. */
-export const creatorCreateSchema = z.object({
-  slug,
-  name: z.string().trim().min(2, 'Enter the creator name').max(80),
-  handle: z
-    .string()
-    .trim()
-    .max(60)
-    .transform((v) => v.replace(/^@/, ''))
-    .transform((v) => (v === '' ? null : v))
-    .nullable()
-    .optional()
-    .transform((v) => v ?? null),
-  couponCode: couponCode.optional(),
-  discountPct: discount,
-  usageLimit,
-  expiresOn,
-});
+export const creatorCreateSchema = z
+  .object({
+    slug,
+    name: z.string().trim().min(2, 'Enter the creator name').max(80),
+    handle: z
+      .string()
+      .trim()
+      .max(60)
+      .transform((v) => v.replace(/^@/, ''))
+      .transform((v) => (v === '' ? null : v))
+      .nullable()
+      .optional()
+      .transform((v) => v ?? null),
+    couponCode: couponCode.optional(),
+    discountType: z.enum(['percent', 'flat']).default('percent'),
+    discountPct: discount.optional(),
+    discountRupees: discountRupees.optional(),
+    usageLimit,
+    expiresOn,
+  })
+  .refine((v) => (v.discountType === 'flat' ? v.discountRupees != null : v.discountPct != null), {
+    message: 'Enter the discount amount',
+  });
 
 export const creatorUpdateSchema = z
   .object({

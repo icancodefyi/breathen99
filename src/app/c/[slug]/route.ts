@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { ATTRIBUTION_COOKIE, ATTRIBUTION_MAX_AGE, encodeAttribution, utmFromParams } from '@/lib/attribution';
 import { findValidCoupon } from '@/server/services/coupons';
 import { findActiveCreator, recordVisit } from '@/server/services/creators';
+import { publicOrigin } from '@/lib/public-origin';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -22,7 +23,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string }>
   const { slug: rawSlug } = await ctx.params;
   const url = new URL(req.url);
   const slug = rawSlug.toLowerCase();
-  const dest = new URL('/checkout', url.origin);
+  const dest = new URL('/checkout', publicOrigin(req));
 
   const creator = SLUG.test(slug) ? await findActiveCreator(slug) : null;
   if (!creator) return noStore(NextResponse.redirect(dest, { status: 302 }));

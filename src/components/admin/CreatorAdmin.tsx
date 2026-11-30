@@ -22,6 +22,7 @@ export function CreatorForm() {
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
   const [code, setCode] = useState('');
+  const [kind, setKind] = useState<'percent' | 'flat'>('percent');
   const [pct, setPct] = useState('10');
   const [limit, setLimit] = useState('');
   const [expires, setExpires] = useState('');
@@ -38,7 +39,9 @@ export function CreatorForm() {
         slug: finalSlug,
         name: name.trim(),
         couponCode: code.trim() ? code.trim().toUpperCase() : undefined,
-        discountPct: Number(pct),
+        discountType: kind,
+        discountPct: kind === 'percent' ? Number(pct) : undefined,
+        discountRupees: kind === 'flat' ? Number(pct) : undefined,
         usageLimit: limit ? Number(limit) : null,
         expiresOn: expires || null,
       });
@@ -91,9 +94,18 @@ export function CreatorForm() {
           maxLength={30}
         />
       </label>
+      <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
+        Discount type
+        <select className={CONTROL} value={kind} onChange={(e) => setKind(e.target.value as 'percent' | 'flat')}>
+          <option value="percent">Percentage (%)</option>
+          <option value="flat">Flat amount off (₹)</option>
+        </select>
+      </label>
       <CouponFieldInputs
         pct={pct}
         setPct={setPct}
+        valueLabel={kind === 'flat' ? 'Amount off (₹)' : 'Discount %'}
+        valueMax={kind === 'flat' ? 100000 : 90}
         limit={limit}
         setLimit={setLimit}
         expires={expires}

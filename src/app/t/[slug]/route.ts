@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { ATTRIBUTION_COOKIE, ATTRIBUTION_MAX_AGE, encodeAttribution } from '@/lib/attribution';
 import { trackingSlugParamSchema } from '@/lib/validation/admin';
 import { findActiveTrackingLink, recordTrackingVisit } from '@/server/services/tracking';
+import { publicOrigin } from '@/lib/public-origin';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -12,7 +13,7 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(req: Request, ctx: { params: Promise<{ slug: string }> }) {
   const { slug: raw } = await ctx.params;
-  const origin = new URL(req.url).origin;
+  const origin = publicOrigin(req);
   const slug = raw.toLowerCase();
   const link = trackingSlugParamSchema.safeParse(slug).success ? await findActiveTrackingLink(slug) : null;
 

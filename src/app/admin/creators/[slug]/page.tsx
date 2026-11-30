@@ -9,6 +9,7 @@ import { Stat } from '@/components/ui/Surface';
 import { requireAdminPage } from '@/server/services/admin-auth';
 import { getCreatorDetail } from '@/server/services/creators';
 import { orderRef } from '@/server/emails/templates';
+import { couponDiscountLabel } from '@/lib/pricing';
 import { BADGE, badgeTone } from '@/components/ui/Badge';
 
 export const dynamic = 'force-dynamic';
@@ -93,7 +94,11 @@ export default async function AdminCreatorPage({ params }: { params: Promise<{ s
             <strong>{c.couponCode}</strong>
           </dd>
           <dt>Discount</dt>
-          <dd>{coupon ? `${coupon.discountPct}% off the pack price` : '—'}</dd>
+          <dd>
+            {coupon
+              ? `${couponDiscountLabel(coupon.discountPct, coupon.discountType === 'flat' ? (coupon.discountRupees ?? 0) : 0)} the pack price`
+              : '—'}
+          </dd>
           <dt>Used</dt>
           <dd>
             {coupon?.usedCount ?? 0}

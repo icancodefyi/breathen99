@@ -4,6 +4,7 @@ import type { CreatorDoc } from '@/server/models/types';
 import { HttpError } from '@/lib/http';
 import type { Attribution } from '@/lib/attribution';
 import { createCoupon, couponStatus, getCoupon, type CouponStatus } from './coupons';
+import { couponDiscountLabel } from '@/lib/pricing';
 
 export interface CreatorStats {
   visits: number;
@@ -14,7 +15,8 @@ export interface CreatorStats {
 
 export interface CreatorRow extends CreatorDoc, CreatorStats {
   couponStatus: CouponStatus;
-  discountPct: number;
+  /** How the creator's discount reads, e.g. "10% off" or "₹100 off". */
+  discountLabel: string;
   usedCount: number;
 }
 
@@ -63,7 +65,9 @@ export async function listCreators(): Promise<CreatorRow[]> {
       ...c,
       ...(stats.get(c.slug) ?? emptyStats()),
       couponStatus: coupon ? couponStatus(coupon, now) : 'Off',
-      discountPct: coupon?.discountPct ?? 0,
+      discountLabel: coupon
+        ? couponDiscountLabel(coupon.discountPct, coupon.discountType === 'flat' ? (coupon.discountRupees ?? 0) : 0)
+        : '—',
       usedCount: coupon?.usedCount ?? 0,
     };
   });
@@ -78,7 +82,9 @@ export async function createCreator(input: {
   name: string;
   handle: string | null;
   couponCode: string;
-  discountPct: number;
+  discountType?: 'percent' | 'flat';
+  discountPct?: number;
+  discountRupees?: number | null;
   usageLimit: number | null;
   expiresOn: string | null;
 }) {
@@ -88,7 +94,9 @@ export async function createCreator(input: {
   await createCoupon({
     code: input.couponCode,
     name: `${input.name} (creator)`,
-    discountPct: input.discountPct,
+    discountType: input.discountType ?? 'percent',
+    discountPct: input.discountPct ?? 0,
+    discountRupees: input.discountRupees ?? null,
     usageLimit: input.usageLimit,
     expiresOn: input.expiresOn,
     creatorSlug: input.slug,

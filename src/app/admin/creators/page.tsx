@@ -56,7 +56,7 @@ export default async function AdminCreatorsPage() {
                   <td>
                     <strong>{c.couponCode}</strong>
                     <div className="text-caption text-ink-3">
-                      {c.discountPct}% · {c.usedCount} used
+                      {c.discountLabel} · {c.usedCount} used
                     </div>
                   </td>
                   <td className="text-right">{c.visits}</td>
