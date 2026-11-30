@@ -6,7 +6,7 @@ import Script from 'next/script';
 import { useRouter } from 'next/navigation';
 import { siteConfig } from '@/config/site';
 import { INDIAN_STATES } from '@/config/states';
-import { calcPrices, type PriceTable } from '@/lib/pricing';
+import { calcPrices, couponDiscountLabel, type PriceTable } from '@/lib/pricing';
 import { couponAppliesToPack, couponPackLabel } from '@/lib/coupon-pack';
 import { businessSchema, customerSchema } from '@/lib/validation/order';
 import Field, { CONTROL } from '@/components/ui/Field';
@@ -105,9 +105,10 @@ function Chevron() {
   );
 }
 
-export type LinkCoupon = { code: string; pct: number; packQty?: number | null };
+export type LinkCoupon = { code: string; pct: number; flat?: number; packQty?: number | null };
 
-type AppliedCoupon = { code: string; pct: number; packQty: number | null };
+/** A percentage coupon has pct set; a flat coupon has flat set (rupees off). */
+type AppliedCoupon = { code: string; pct: number; flat: number; packQty: number | null };
 
 export default function CheckoutClient({
   initialCoupon = null,
@@ -136,7 +137,14 @@ export default function CheckoutClient({
   const [couponOpen, setCouponOpen] = useState(fromLink);
   const [couponInput, setCouponInput] = useState(initialCouponInput ?? '');
   const [coupon, setCoupon] = useState<AppliedCoupon | null>(
-    initialCoupon ? { code: initialCoupon.code, pct: initialCoupon.pct, packQty: initialCoupon.packQty ?? null } : null,
+    initialCoupon
+      ? {
+          code: initialCoupon.code,
+          pct: initialCoupon.pct,
+          flat: initialCoupon.flat ?? 0,
+          packQty: initialCoupon.packQty ?? null,
+        }
+      : null,
   );
   const [couponMsg, setCouponMsg] = useState(fromLink && !initialCoupon ? 'This code is invalid or has expired.' : '');
   const [couponChecking, setCouponChecking] = useState(false);
@@ -175,7 +183,12 @@ export default function CheckoutClient({
 
   // A code limited to one pack only discounts that pack. Switching packs keeps the code but pauses it.
   const couponUsable = Boolean(coupon && couponAppliesToPack(coupon.packQty, qty));
-  const price = calcPrices(table, qty, couponUsable && coupon ? coupon.pct : 0);
+  const price = calcPrices(
+    table,
+    qty,
+    couponUsable && coupon ? coupon.pct : 0,
+    couponUsable && coupon ? coupon.flat : 0,
+  );
   // MRP is the reference price, set per pack in the admin. The discount is the gap to the offer price.
   const mrpTotal = price.mrpTotal;
   const discountAmt = Math.max(0, mrpTotal - price.packPrice);
@@ -218,12 +231,22 @@ export default function CheckoutClient({
     setCouponChecking(true);
     setCouponMsg('');
     try {
-      const data = await api<{ valid: boolean; discountPct?: number; packQty?: number | null; message?: string }>(
-        '/api/coupons/validate',
-        { code },
-      );
-      if (data.valid && data.discountPct) {
-        setCoupon({ code, pct: data.discountPct, packQty: data.packQty ?? null });
+      const data = await api<{
+        valid: boolean;
+        discountType?: 'percent' | 'flat';
+        discountPct?: number;
+        discountRupees?: number;
+        packQty?: number | null;
+        message?: string;
+      }>('/api/coupons/validate', { code });
+      const isFlat = data.discountType === 'flat';
+      if (data.valid && (isFlat ? data.discountRupees : data.discountPct)) {
+        setCoupon({
+          code,
+          pct: isFlat ? 0 : (data.discountPct ?? 0),
+          flat: isFlat ? (data.discountRupees ?? 0) : 0,
+          packQty: data.packQty ?? null,
+        });
       } else {
         setCouponMsg(data.message || 'This code is invalid or has expired.');
       }
@@ -723,7 +746,7 @@ export default function CheckoutClient({
                       <span>
                         <strong>{coupon.code}</strong>{' '}
                         {couponUsable
-                          ? `· ${coupon.pct}% off applied`
+                          ? `· ${couponDiscountLabel(coupon.pct, coupon.flat)} applied`
                           : `· only for ${couponPackLabel(coupon.packQty)}`}
                       </span>
                       <button

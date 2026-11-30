@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { financialYear, formatInvoiceNumber } from './invoice-number';
+import {
+  financialYear,
+  financialYearCode,
+  formatInvoiceNumber,
+  invoiceCounterId,
+  invoiceMonth,
+} from './invoice-number';
 import { describePayment, maskVpa } from './payment-details';
 import { splitInclusiveTax } from './tax';
 
@@ -15,9 +21,21 @@ describe('invoice numbers', () => {
     expect(financialYear(new Date('2026-03-31T19:00:00Z'))).toBe('2026-27'); // 00:30 IST on 1 April
   });
 
-  it('pads the sequence', () => {
-    expect(formatInvoiceNumber('2025-26', 7)).toBe('BRE/2025-26/0007');
-    expect(formatInvoiceNumber('2025-26', 12345)).toBe('BRE/2025-26/12345');
+  it('writes the financial year as four digits, e.g. 2627', () => {
+    expect(financialYearCode(new Date('2026-11-30T10:00:00Z'))).toBe('2627');
+    expect(financialYearCode(new Date('2027-05-01T10:00:00Z'))).toBe('2728');
+  });
+
+  it('uses the month in India time, so the counter is per month', () => {
+    expect(invoiceMonth(new Date('2026-11-30T10:00:00Z'))).toBe('11');
+    expect(invoiceMonth(new Date('2026-03-31T19:00:00Z'))).toBe('04'); // 00:30 IST on 1 April
+    expect(invoiceCounterId(new Date('2026-12-02T10:00:00Z'))).toBe('invoice-2627-12');
+  });
+
+  it('formats BRE-<FY>-<MM><bill no>, with the bill number padded to four digits', () => {
+    expect(formatInvoiceNumber('2627', '12', 1)).toBe('BRE-2627-120001');
+    expect(formatInvoiceNumber('2627', '12', 25)).toBe('BRE-2627-120025');
+    expect(formatInvoiceNumber('2627', '04', 12345)).toBe('BRE-2627-0412345');
   });
 });
 

@@ -1,4 +1,5 @@
 import { PDFDocument, rgb, type PDFFont } from 'pdf-lib';
+import { couponDiscountLabel } from '@/lib/pricing';
 import fontkit from '@pdf-lib/fontkit';
 import { business } from '@/config/business';
 import { packDisplay } from '@/config/pricing';
@@ -277,7 +278,12 @@ export async function buildInvoicePdf(order: OrderDoc): Promise<Uint8Array> {
   } else {
     row('Pack price', money(p.packPrice));
   }
-  if (p.couponAmt > 0) row(`Coupon ${p.couponCode ?? ''} (${p.couponPct}%)`.trim(), `−${money(p.couponAmt)}`, C.green);
+  if (p.couponAmt > 0)
+    row(
+      `Coupon ${p.couponCode ?? ''} (${couponDiscountLabel(p.couponPct, p.couponFlat ?? 0)})`.trim(),
+      `−${money(p.couponAmt)}`,
+      C.green,
+    );
   row('Delivery', 'Free');
 
   if (hasGst && business.gstRatePct > 0) {

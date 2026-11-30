@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   try {
     await requireAdminApi(req);
     const body = await parseBody(req, couponCreateSchema);
-    await createCoupon(body);
+    await createCoupon({ ...body, discountPct: body.discountPct ?? 0 });
     return json({ ok: true }, { status: 201 });
   } catch (err) {
     return handleError(err);

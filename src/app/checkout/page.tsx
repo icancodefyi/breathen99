@@ -10,7 +10,16 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Sea
   const valid = /^[A-Z0-9_-]{2,30}$/.test(code) ? await findValidCoupon(code) : null;
   return (
     <CheckoutClient
-      initialCoupon={valid ? { code: valid.code, pct: valid.discountPct, packQty: valid.packQty } : null}
+      initialCoupon={
+        valid
+          ? {
+              code: valid.code,
+              pct: valid.discountType === 'flat' ? 0 : valid.discountPct,
+              flat: valid.discountType === 'flat' ? valid.discountRupees : 0,
+              packQty: valid.packQty,
+            }
+          : null
+      }
       initialCouponInput={code}
     />
   );

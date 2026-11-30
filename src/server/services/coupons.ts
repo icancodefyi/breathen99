@@ -6,7 +6,10 @@ import { type CouponPackQty } from '@/lib/coupon-pack';
 
 export interface ValidCoupon {
   code: string;
+  discountType: 'percent' | 'flat';
   discountPct: number;
+  /** The flat rupee amount off (0 for a percentage coupon). */
+  discountRupees: number;
   creatorSlug: string | null;
   /** The pack the coupon is limited to, or null for every pack. */
   packQty: CouponPackQty;
@@ -21,7 +24,9 @@ export async function findValidCoupon(code: string): Promise<ValidCoupon | null>
   if (c.usageLimit != null && c.usedCount >= c.usageLimit) return null;
   return {
     code: c.code,
+    discountType: c.discountType ?? 'percent',
     discountPct: c.discountPct,
+    discountRupees: c.discountRupees ?? 0,
     creatorSlug: c.creatorSlug ?? null,
     packQty: c.packQty ?? null,
   };
@@ -45,7 +50,11 @@ export function expiryFromDate(yyyyMmDd: string | null): Date | null {
 export interface CouponInput {
   code: string;
   name?: string | null;
+  discountType?: 'percent' | 'flat';
+  /** Used for a percentage coupon. */
   discountPct: number;
+  /** Used for a flat coupon: the rupee amount off. */
+  discountRupees?: number | null;
   usageLimit: number | null;
   expiresOn: string | null;
   creatorSlug?: string | null;
@@ -62,7 +71,9 @@ export async function createCoupon(input: CouponInput) {
     await col.insertOne({
       code: input.code,
       name: input.name?.trim() || input.code,
-      discountPct: input.discountPct,
+      discountType: input.discountType ?? 'percent',
+      discountPct: input.discountType === 'flat' ? 0 : input.discountPct,
+      discountRupees: input.discountType === 'flat' ? (input.discountRupees ?? null) : null,
       packQty: input.packQty ?? null,
       active: true,
       usageLimit: input.usageLimit,
@@ -82,6 +93,7 @@ export interface CouponPatch {
   active?: boolean;
   name?: string;
   discountPct?: number;
+  discountRupees?: number;
   packQty?: CouponPackQty;
   usageLimit?: number | null;
   /** null = never expires. Leave undefined to keep the current expiry. */
@@ -95,6 +107,7 @@ export async function updateCoupon(code: string, patch: CouponPatch) {
   if (patch.active !== undefined) set.active = patch.active;
   if (patch.name !== undefined) set.name = patch.name;
   if (patch.discountPct !== undefined) set.discountPct = patch.discountPct;
+  if (patch.discountRupees !== undefined) set.discountRupees = patch.discountRupees;
   if (patch.packQty !== undefined) set.packQty = patch.packQty;
   if (patch.usageLimit !== undefined) set.usageLimit = patch.usageLimit;
   if (patch.expiresOn !== undefined) {

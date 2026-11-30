@@ -13,7 +13,7 @@ export const siteConfig = {
   },
   social: {
     instagram: 'https://www.instagram.com/breathen_99',
-    youtube: 'https://www.youtube.com/@breathENOXYGEN',
+    youtube: 'https://www.youtube.com/@breathEN99',
     twitter: 'https://twitter.com/Breathen_99',
   },
 } as const;

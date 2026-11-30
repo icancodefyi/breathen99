@@ -21,6 +21,8 @@ export interface OrderDoc {
     bulkAmt: number;
     couponCode: string | null;
     couponPct: number;
+    /** The flat rupee amount off, for a flat coupon. Absent on older orders and on percentage coupons. */
+    couponFlat?: number;
     couponAmt: number;
     total: number;
   };
@@ -55,7 +57,11 @@ export interface CouponDoc {
   code: string;
   /** A name for the admin list, e.g. "Summer sale" or "Riya – Instagram". */
   name?: string | null;
+  /** "percent" (the default, also for older coupons) or "flat" (a fixed rupee amount). */
+  discountType?: 'percent' | 'flat';
   discountPct: number;
+  /** The flat rupee amount off, for a flat coupon. */
+  discountRupees?: number | null;
   /** Which pack the coupon works on: a pack size (1, 2, 3 or 6), or null for every pack. Missing on older coupons (= every pack). */
   packQty?: number | null;
   active: boolean;

@@ -1,4 +1,5 @@
 import { escapeHtml as h, oneLine } from '@/lib/html';
+import { couponDiscountLabel } from '@/lib/pricing';
 import { legal } from '@/config/legal';
 import { siteConfig } from '@/config/site';
 import type { OrderDoc } from '@/server/models/types';
@@ -152,7 +153,9 @@ ${refundLine}
 export function newOrderAlertEmail(o: OrderDoc, to: string[]): EmailMessage {
   const lines = addressLines(o);
   const link = `${siteConfig.url}/admin/orders/${o.publicId}`;
-  const coupon = o.pricing.couponCode ? `${o.pricing.couponCode} (${o.pricing.couponPct}% off)` : 'None';
+  const coupon = o.pricing.couponCode
+    ? `${o.pricing.couponCode} (${couponDiscountLabel(o.pricing.couponPct, o.pricing.couponFlat ?? 0)})`
+    : 'None';
   const html = layout(
     `New order ${orderRef(o)}`,
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px">

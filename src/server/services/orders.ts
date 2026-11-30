@@ -19,6 +19,7 @@ import { createRazorpayOrder, getRazorpayConfig } from './razorpay';
 export async function createOrder(input: CreateOrderInput, source: Attribution | null = null) {
   let couponCode: string | null = null;
   let couponPct = 0;
+  let couponFlat = 0;
   let couponCreator: string | null = null;
   if (input.couponCode) {
     const coupon = await findValidCoupon(input.couponCode);
@@ -31,7 +32,8 @@ export async function createOrder(input: CreateOrderInput, source: Attribution |
       );
     }
     couponCode = coupon.code;
-    couponPct = coupon.discountPct;
+    if (coupon.discountType === 'flat') couponFlat = coupon.discountRupees;
+    else couponPct = coupon.discountPct;
     couponCreator = coupon.creatorSlug;
   }
   const attribution: Attribution = {
@@ -44,7 +46,7 @@ export async function createOrder(input: CreateOrderInput, source: Attribution |
 
   // Prices come from the database (set in the admin panel), never from the browser.
   const table = await getPriceTable();
-  const price = calcPrices(table, input.qty, couponPct);
+  const price = calcPrices(table, input.qty, couponPct, couponFlat);
   if (price.total < 1) throw new HttpError(400, 'Invalid order total.');
 
   const publicId = randomBytes(16).toString('hex');
@@ -76,7 +78,8 @@ export async function createOrder(input: CreateOrderInput, source: Attribution |
       bulkPct: price.bulkPct,
       bulkAmt: price.bulkAmt,
       couponCode,
-      couponPct,
+      couponPct: price.couponPct,
+      ...(price.couponFlat > 0 ? { couponFlat: price.couponFlat } : {}),
       couponAmt: price.couponAmt,
       total: price.total,
     },

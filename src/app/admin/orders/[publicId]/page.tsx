@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { couponDiscountLabel } from '@/lib/pricing';
 import { notFound } from 'next/navigation';
 import PageHead from '@/components/admin/PageHead';
 import FulfilmentForm from '@/components/admin/FulfilmentForm';
@@ -74,7 +75,11 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ pub
             <dt>Pack saving vs single cans</dt>
             <dd>{p.bulkAmt ? `${p.bulkAmt < 0 ? '+' : '−'}${inr(Math.abs(p.bulkAmt))}` : '—'}</dd>
             <dt>Coupon</dt>
-            <dd>{p.couponCode ? `${p.couponCode}: −${inr(p.couponAmt)} (${p.couponPct}%)` : '—'}</dd>
+            <dd>
+              {p.couponCode
+                ? `${p.couponCode}: −${inr(p.couponAmt)} (${couponDiscountLabel(p.couponPct, p.couponFlat ?? 0)})`
+                : '—'}
+            </dd>
             <dt>Total</dt>
             <dd>
               <strong>{inr(p.total)}</strong>

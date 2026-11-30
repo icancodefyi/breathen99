@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { couponDiscountLabel } from '@/lib/pricing';
 import PageHead from '@/components/admin/PageHead';
 import { CouponForm, CouponToggle } from '@/components/admin/CouponAdmin';
 import { day } from '@/components/admin/format';
@@ -64,7 +65,7 @@ export default async function AdminCouponsPage() {
                     )}
                   </td>
                   <td>
-                    {c.discountPct}%
+                    {couponDiscountLabel(c.discountPct, c.discountType === 'flat' ? (c.discountRupees ?? 0) : 0)}
                     {!c.creatorSlug && <div className="text-caption text-ink-3">{couponPackLabel(c.packQty)}</div>}
                   </td>
                   <td className="text-right">

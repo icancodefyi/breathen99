@@ -5,13 +5,14 @@ import SyncPaymentsButton from '@/components/admin/SyncPaymentsButton';
 import { Stat } from '@/components/ui/Surface';
 import { requireAdminPage } from '@/server/services/admin-auth';
 import { overview } from '@/server/services/admin-overview';
+import { nextInvoicePreview } from '@/server/services/invoices';
 import { listCreators } from '@/server/services/creators';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminOverviewPage() {
   await requireAdminPage();
-  const [o, creators] = await Promise.all([overview(), listCreators()]);
+  const [o, creators, invoice] = await Promise.all([overview(), listCreators(), nextInvoicePreview()]);
   const topCreators = [...creators].sort((a, b) => b.revenue - a.revenue || b.visits - a.visits).slice(0, 5);
 
   return (
@@ -40,6 +41,8 @@ export default async function AdminOverviewPage() {
         <Stat label="To ship" value={String(o.toShip)} accent={o.toShip > 0} />
         <Stat label="Orders, last 7 days" value={String(o.last7Orders)} />
         <Stat label="Creator link visits" value={String(o.visits)} />
+        <Stat label="Next invoice no." value={invoice.next} small />
+        <Stat label="Last invoice no." value={invoice.last ?? 'None yet'} small />
       </div>
 
       <h2 className="mb-4 mt-[clamp(36px,5vw,56px)] text-eyebrow font-medium uppercase text-ink-3">

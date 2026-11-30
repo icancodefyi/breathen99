@@ -29,11 +29,14 @@ export function Stat({
   value,
   tone = 'surface',
   accent = false,
+  small = false,
 }: {
   label: string;
   value: string;
   tone?: 'surface' | 'dark';
   accent?: boolean;
+  /** For text values (such as an invoice number): smaller and kept on one line. */
+  small?: boolean;
 }) {
   const dark = tone === 'dark';
   return (
@@ -42,7 +45,7 @@ export function Stat({
         {label}
       </div>
       <div
-        className={`mt-3 text-[clamp(1.8rem,2.6vw,2.4rem)] font-medium leading-none tracking-[-0.04em] tabular-nums ${accent && !dark ? 'text-red' : ''}`}
+        className={`mt-3 font-medium leading-none tabular-nums ${small ? 'whitespace-nowrap text-[clamp(1.05rem,1.5vw,1.3rem)] tracking-[-0.01em]' : 'text-[clamp(1.8rem,2.6vw,2.4rem)] tracking-[-0.04em]'} ${accent && !dark ? 'text-red' : ''}`}
       >
         {value}
       </div>

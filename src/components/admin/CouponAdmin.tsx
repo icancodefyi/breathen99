@@ -12,10 +12,33 @@ export interface CouponFields {
   discountPct: number;
   /** Pack the coupon works on, or null for every pack. */
   packQty?: number | null;
+  /** "percent" (default) or "flat" (a fixed rupee amount). Fixed when the coupon is created. */
+  discountType?: 'percent' | 'flat';
+  /** The rupee amount off, for a flat coupon. */
+  discountRupees?: number | null;
   usageLimit: number | null;
   /** YYYY-MM-DD in India, or null for never. */
   expiresOn: string | null;
   active: boolean;
+}
+
+/** Choose a percentage coupon or a flat rupee coupon. */
+export function CouponKindSelect({
+  value,
+  onChange,
+}: {
+  value: 'percent' | 'flat';
+  onChange: (v: 'percent' | 'flat') => void;
+}) {
+  return (
+    <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
+      Discount type
+      <select className={CONTROL} value={value} onChange={(e) => onChange(e.target.value as 'percent' | 'flat')}>
+        <option value="percent">Percentage (%)</option>
+        <option value="flat">Flat amount (₹ off)</option>
+      </select>
+    </label>
+  );
 }
 
 /** Dropdown for which pack a general coupon works on. The value is '' for every pack, or the pack size. */
@@ -44,6 +67,9 @@ function packFromSelect(value: string): number | null {
 export function CouponFieldInputs(props: {
   pct: string;
   setPct: (v: string) => void;
+  /** Label for the discount amount: "Discount %" or "Amount off (₹)". */
+  valueLabel?: string;
+  valueMax?: number;
   limit: string;
   setLimit: (v: string) => void;
   expires: string;
@@ -52,12 +78,12 @@ export function CouponFieldInputs(props: {
   return (
     <>
       <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
-        Discount %
+        {props.valueLabel ?? 'Discount %'}
         <input
           className={CONTROL}
           type="number"
           min={1}
-          max={90}
+          max={props.valueMax ?? 90}
           value={props.pct}
           onChange={(e) => props.setPct(e.target.value)}
           required
@@ -93,6 +119,7 @@ export function CouponForm() {
   const toast = useToast();
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
+  const [kind, setKind] = useState<'percent' | 'flat'>('percent');
   const [pct, setPct] = useState('10');
   const [pack, setPack] = useState('');
   const [limit, setLimit] = useState('');
@@ -108,7 +135,9 @@ export function CouponForm() {
       await send('/api/admin/coupons', 'POST', {
         code,
         name: name.trim() || undefined,
-        discountPct: Number(pct),
+        discountType: kind,
+        discountPct: kind === 'percent' ? Number(pct) : undefined,
+        discountRupees: kind === 'flat' ? Number(pct) : undefined,
         packQty: packFromSelect(pack),
         usageLimit: limit ? Number(limit) : null,
         expiresOn: expires || null,
@@ -148,10 +177,13 @@ export function CouponForm() {
           required
         />
       </label>
+      <CouponKindSelect value={kind} onChange={setKind} />
       <CouponPackSelect value={pack} onChange={setPack} />
       <CouponFieldInputs
         pct={pct}
         setPct={setPct}
+        valueLabel={kind === 'flat' ? 'Amount off (₹)' : 'Discount %'}
+        valueMax={kind === 'flat' ? 100000 : 90}
         limit={limit}
         setLimit={setLimit}
         expires={expires}
@@ -182,7 +214,8 @@ export function CouponEditForm({ coupon }: { coupon: CouponFields }) {
   const router = useRouter();
   const toast = useToast();
   const [name, setName] = useState(coupon.name);
-  const [pct, setPct] = useState(String(coupon.discountPct));
+  const isFlat = coupon.discountType === 'flat';
+  const [pct, setPct] = useState(String(isFlat ? (coupon.discountRupees ?? 0) : coupon.discountPct));
   const [pack, setPack] = useState(coupon.packQty == null ? '' : String(coupon.packQty));
   const [limit, setLimit] = useState(coupon.usageLimit == null ? '' : String(coupon.usageLimit));
   const [expires, setExpires] = useState(coupon.expiresOn ?? '');
@@ -196,7 +229,7 @@ export function CouponEditForm({ coupon }: { coupon: CouponFields }) {
     try {
       await send(`/api/admin/coupons/${encodeURIComponent(coupon.code)}`, 'PATCH', {
         name: name.trim() || coupon.code,
-        discountPct: Number(pct),
+        ...(isFlat ? { discountRupees: Number(pct) } : { discountPct: Number(pct) }),
         packQty: packFromSelect(pack),
         usageLimit: limit ? Number(limit) : null,
         expiresOn: expires || null,
@@ -221,11 +254,17 @@ export function CouponEditForm({ coupon }: { coupon: CouponFields }) {
       <CouponFieldInputs
         pct={pct}
         setPct={setPct}
+        valueLabel={isFlat ? 'Amount off (₹)' : 'Discount %'}
+        valueMax={isFlat ? 100000 : 90}
         limit={limit}
         setLimit={setLimit}
         expires={expires}
         setExpires={setExpires}
       />
+      <p className="mb-0 w-full text-caption text-ink-3">
+        Discount type: {isFlat ? 'flat amount off' : 'percentage'}. It can&apos;t be changed after the coupon is
+        created.
+      </p>
       <button
         type="submit"
         className="inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-(--radius-pill) border px-6 py-[0.85rem] font-sans text-[0.92rem] font-medium leading-none no-underline transition-[background-color,transform,border-color] duration-300 ease-[var(--ease-out)] hover:-translate-y-px disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 border-ink bg-ink text-white hover:bg-ink-hover"

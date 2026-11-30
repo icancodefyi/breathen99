@@ -12,7 +12,14 @@ export async function POST(req: Request) {
     const { code } = await parseBody(req, validateCouponSchema);
     const coupon = await findValidCoupon(code);
     if (!coupon) return json({ valid: false, message: 'Invalid or expired coupon code.' });
-    return json({ valid: true, code: coupon.code, discountPct: coupon.discountPct, packQty: coupon.packQty });
+    return json({
+      valid: true,
+      code: coupon.code,
+      discountType: coupon.discountType,
+      discountPct: coupon.discountPct,
+      discountRupees: coupon.discountRupees,
+      packQty: coupon.packQty,
+    });
   } catch (err) {
     return handleError(err);
   }

@@ -43,15 +43,27 @@ const couponPackQty = z
   .refine((q) => (PACK_QTYS as readonly number[]).includes(q), 'Pick a pack')
   .nullable();
 
-/** A coupon created in the admin panel. Expiry is a calendar date in India, end of that day. */
-export const couponCreateSchema = z.object({
-  code: couponCode,
-  name: couponName,
-  discountPct: discount,
-  packQty: couponPackQty.optional().default(null),
-  usageLimit,
-  expiresOn,
-});
+/** A flat rupee discount: between ₹1 and ₹100,000 off. */
+const discountRupees = z.number().int().min(1).max(100_000);
+
+/**
+ * A coupon created in the admin panel. It is either a percentage or a flat rupee amount.
+ * Expiry is a calendar date in India, end of that day.
+ */
+export const couponCreateSchema = z
+  .object({
+    code: couponCode,
+    name: couponName,
+    discountType: z.enum(['percent', 'flat']).default('percent'),
+    discountPct: discount.optional(),
+    discountRupees: discountRupees.optional(),
+    packQty: couponPackQty.optional().default(null),
+    usageLimit,
+    expiresOn,
+  })
+  .refine((v) => (v.discountType === 'flat' ? v.discountRupees != null : v.discountPct != null), {
+    message: 'Enter the discount amount',
+  });
 
 /** Any subset of a coupon's editable fields. The code never changes. */
 export const couponUpdateSchema = z
@@ -59,6 +71,7 @@ export const couponUpdateSchema = z
     active: z.boolean().optional(),
     name: z.string().trim().min(1).max(80).optional(),
     discountPct: discount.optional(),
+    discountRupees: discountRupees.optional(),
     packQty: couponPackQty.optional(),
     usageLimit,
     expiresOn,
