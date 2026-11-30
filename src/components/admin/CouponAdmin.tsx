@@ -189,7 +189,7 @@ export function CouponFieldInputs(props: {
 }
 
 /** Max uses and expiry, shared by every kind of coupon. */
-function LimitAndExpiry(props: {
+export function LimitAndExpiry(props: {
   limit: string;
   setLimit: (v: string) => void;
   expires: string;

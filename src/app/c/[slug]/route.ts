@@ -23,16 +23,17 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string }>
   const { slug: rawSlug } = await ctx.params;
   const url = new URL(req.url);
   const slug = rawSlug.toLowerCase();
-  const dest = new URL('/checkout', publicOrigin(req));
-
   const creator = SLUG.test(slug) ? await findActiveCreator(slug) : null;
+  // Where the link leads: the checkout (default) or the homepage. Unknown links just open checkout.
+  const dest = new URL(creator?.destination === 'home' ? '/' : '/checkout', publicOrigin(req));
   if (!creator) return noStore(NextResponse.redirect(dest, { status: 302 }));
 
   const utm = utmFromParams(url.searchParams);
   await recordVisit(creator.slug, utm);
 
+  // The coupon is applied at checkout, so it only rides along on checkout links.
   const coupon = await findValidCoupon(creator.couponCode);
-  if (coupon) dest.searchParams.set('coupon', coupon.code);
+  if (coupon && creator.destination !== 'home') dest.searchParams.set('coupon', coupon.code);
 
   const res = noStore(NextResponse.redirect(dest, { status: 302 }));
   res.cookies.set(ATTRIBUTION_COOKIE, encodeAttribution({ creatorSlug: creator.slug, ...utm }), {

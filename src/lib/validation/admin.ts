@@ -141,15 +141,24 @@ export const creatorCreateSchema = z
       .optional()
       .transform((v) => v ?? null),
     couponCode: couponCode.optional(),
-    discountType: z.enum(['percent', 'flat']).default('percent'),
+    discountType: z.enum(['percent', 'flat', 'fixed']).default('percent'),
     discountPct: discount.optional(),
     discountRupees: discountRupees.optional(),
+    packOffers: packOffers.optional(),
+    fixedPrices: fixedPrices.optional(),
+    destination: z.enum(['home', 'checkout']).default('checkout'),
     usageLimit,
     expiresOn,
   })
-  .refine((v) => (v.discountType === 'flat' ? v.discountRupees != null : v.discountPct != null), {
-    message: 'Enter the discount amount',
-  });
+  .refine(
+    (v) =>
+      v.discountType === 'flat'
+        ? v.discountRupees != null
+        : v.discountType === 'fixed'
+          ? v.fixedPrices != null
+          : v.discountPct != null || v.packOffers != null,
+    { message: 'Enter the discount for this creator' },
+  );
 
 export const creatorUpdateSchema = z
   .object({

@@ -5,6 +5,7 @@ import { HttpError } from '@/lib/http';
 import type { Attribution } from '@/lib/attribution';
 import { createCoupon, couponStatus, getCoupon, type CouponStatus } from './coupons';
 import { couponDiscountLabel } from '@/lib/pricing';
+import type { FixedPrice, PackOffer } from '@/lib/coupon-offer';
 
 export interface CreatorStats {
   visits: number;
@@ -82,9 +83,12 @@ export async function createCreator(input: {
   name: string;
   handle: string | null;
   couponCode: string;
-  discountType?: 'percent' | 'flat';
+  discountType?: 'percent' | 'flat' | 'fixed';
   discountPct?: number;
   discountRupees?: number | null;
+  packOffers?: PackOffer[] | null;
+  fixedPrices?: FixedPrice[] | null;
+  destination?: 'home' | 'checkout';
   usageLimit: number | null;
   expiresOn: string | null;
 }) {
@@ -97,6 +101,8 @@ export async function createCreator(input: {
     discountType: input.discountType ?? 'percent',
     discountPct: input.discountPct ?? 0,
     discountRupees: input.discountRupees ?? null,
+    packOffers: input.packOffers ?? null,
+    fixedPrices: input.fixedPrices ?? null,
     usageLimit: input.usageLimit,
     expiresOn: input.expiresOn,
     creatorSlug: input.slug,
@@ -111,6 +117,7 @@ export async function createCreator(input: {
       name: input.name,
       handle: input.handle,
       couponCode: input.couponCode,
+      destination: input.destination ?? 'checkout',
       active: true,
       createdAt: now,
       updatedAt: now,

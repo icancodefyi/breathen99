@@ -83,6 +83,8 @@ export interface CreatorDoc {
   name: string;
   handle: string | null;
   couponCode: string;
+  /** Where the creator's link leads: the checkout (default) or the homepage. */
+  destination?: 'home' | 'checkout';
   active: boolean;
   createdAt: Date;
   updatedAt: Date;

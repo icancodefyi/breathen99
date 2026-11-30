@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation';
 import { send } from './api';
 import { copyText } from '@/lib/clipboard';
 import { useToast } from '@/components/ui/Toast';
-import { CouponFieldInputs } from './CouponAdmin';
+import { CouponKindSelect, FixedPriceInputs, LimitAndExpiry, PackOfferInputs, type OfferDraft } from './CouponAdmin';
+import { PACK_QTYS } from '@/config/pricing';
 import { CONTROL } from '@/components/ui/controls';
 
 const slugFrom = (name: string) =>
@@ -14,7 +15,9 @@ const slugFrom = (name: string) =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 40);
 
-/** Create a creator. Their link name and coupon are created together. */
+type Kind = 'percent' | 'flat' | 'fixed';
+
+/** Create a creator. Their link name and coupon are made together, with the same coupon options as the Coupons page. */
 export function CreatorForm() {
   const router = useRouter();
   const toast = useToast();
@@ -22,10 +25,13 @@ export function CreatorForm() {
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
   const [code, setCode] = useState('');
-  const [kind, setKind] = useState<'percent' | 'flat'>('percent');
+  const [kind, setKind] = useState<Kind>('percent');
   const [pct, setPct] = useState('10');
+  const [offers, setOffers] = useState<Record<number, OfferDraft>>({});
+  const [fixed, setFixed] = useState<Record<number, string>>({});
   const [limit, setLimit] = useState('');
   const [expires, setExpires] = useState('');
+  const [destination, setDestination] = useState<'home' | 'checkout'>('checkout');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -39,9 +45,19 @@ export function CreatorForm() {
         slug: finalSlug,
         name: name.trim(),
         couponCode: code.trim() ? code.trim().toUpperCase() : undefined,
+        destination,
         discountType: kind,
-        discountPct: kind === 'percent' ? Number(pct) : undefined,
+        discountPct: undefined,
         discountRupees: kind === 'flat' ? Number(pct) : undefined,
+        packOffers:
+          kind === 'percent'
+            ? PACK_QTYS.map((q) => ({
+                qty: q,
+                type: offers[q]?.type ?? 'percent',
+                value: Number(offers[q]?.value),
+              }))
+            : undefined,
+        fixedPrices: kind === 'fixed' ? PACK_QTYS.map((q) => ({ qty: q, price: Number(fixed[q]) })) : undefined,
         usageLimit: limit ? Number(limit) : null,
         expiresOn: expires || null,
       });
@@ -95,22 +111,36 @@ export function CreatorForm() {
         />
       </label>
       <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
-        Discount type
-        <select className={CONTROL} value={kind} onChange={(e) => setKind(e.target.value as 'percent' | 'flat')}>
-          <option value="percent">Percentage (%)</option>
-          <option value="flat">Flat amount off (₹)</option>
+        Link leads to
+        <select
+          className={CONTROL}
+          value={destination}
+          onChange={(e) => setDestination(e.target.value as 'home' | 'checkout')}
+        >
+          <option value="checkout">Checkout (coupon applied)</option>
+          <option value="home">Homepage</option>
         </select>
       </label>
-      <CouponFieldInputs
-        pct={pct}
-        setPct={setPct}
-        valueLabel={kind === 'flat' ? 'Amount off (₹)' : 'Discount %'}
-        valueMax={kind === 'flat' ? 100000 : 90}
-        limit={limit}
-        setLimit={setLimit}
-        expires={expires}
-        setExpires={setExpires}
-      />
+      <CouponKindSelect value={kind} onChange={setKind} />
+      {kind === 'percent' && (
+        <PackOfferInputs values={offers} onChange={(q, v) => setOffers((f) => ({ ...f, [q]: v }))} />
+      )}
+      {kind === 'fixed' && <FixedPriceInputs values={fixed} onChange={(q, v) => setFixed((f) => ({ ...f, [q]: v }))} />}
+      {kind === 'flat' && (
+        <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
+          Amount off the MRP (₹)
+          <input
+            className={CONTROL}
+            type="number"
+            min={1}
+            max={100000}
+            value={pct}
+            onChange={(e) => setPct(e.target.value)}
+            required
+          />
+        </label>
+      )}
+      <LimitAndExpiry limit={limit} setLimit={setLimit} expires={expires} setExpires={setExpires} />
       <button
         type="submit"
         className="inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-(--radius-pill) border px-6 py-[0.85rem] font-sans text-[0.92rem] font-medium leading-none no-underline transition-[background-color,transform,border-color] duration-300 ease-[var(--ease-out)] hover:-translate-y-px disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 border-ink bg-ink text-white hover:bg-ink-hover"
