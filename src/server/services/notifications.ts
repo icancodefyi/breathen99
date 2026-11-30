@@ -75,6 +75,29 @@ export async function sendFulfilmentEmailOnce(publicId: string, status: StatusEm
   }
 }
 
+/**
+ * The founder alert, sent as one email per address. A bad or unreachable address then cannot stop the
+ * others from getting it, and each failure is logged. The alert is only released for a retry if every send failed.
+ */
+async function alertEachRecipient(publicId: string, recipients: string[]) {
+  const col = await ordersCol();
+  const order = await col.findOneAndUpdate(
+    { publicId, status: 'paid', 'emails.alertAt': { $exists: false } },
+    { $set: { 'emails.alertAt': new Date() } },
+    { returnDocument: 'after' },
+  );
+  if (!order) return; // not paid yet, or already sent
+
+  const results = await Promise.allSettled(recipients.map((to) => sendEmail(newOrderAlertEmail(order, [to]))));
+  results.forEach((r, i) => {
+    if (r.status === 'rejected')
+      console.error(`[email] order alert to ${recipients[i]} failed for order ${publicId}`, r.reason);
+  });
+  if (results.every((r) => r.status === 'rejected')) {
+    await col.updateOne({ publicId }, { $unset: { 'emails.alertAt': '' } });
+  }
+}
+
 /** Send the customer confirmation and the founder alert, each at most once. Never throws. */
 export async function sendOrderEmailsOnce(publicId: string) {
   try {
@@ -87,9 +110,7 @@ export async function sendOrderEmailsOnce(publicId: string) {
     if (order?.customer.email) await claimAndSend(publicId, 'confirmationAt', confirmationWithInvoice);
 
     const recipients = await getNotificationRecipients();
-    if (recipients.length > 0) {
-      await claimAndSend(publicId, 'alertAt', (o) => newOrderAlertEmail(o, recipients));
-    }
+    if (recipients.length > 0) await alertEachRecipient(publicId, recipients);
   } catch (err) {
     console.error('[email] unexpected failure', err);
   }

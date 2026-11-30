@@ -31,7 +31,7 @@ vi.mock('./email', () => ({
 vi.mock('./invoices', () => ({ renderInvoice: (...a: unknown[]) => renderInvoice(...a) }));
 vi.mock('@/server/emails/templates', () => ({
   orderConfirmationEmail: () => ({ kind: 'confirmation' }),
-  newOrderAlertEmail: () => ({ kind: 'alert' }),
+  newOrderAlertEmail: (_o: unknown, to: string[]) => ({ kind: 'alert', to }),
   orderStatusEmail: (_o: unknown, status: string) => ({ kind: `status:${status}`, to: 'buyer@example.com' }),
 }));
 
@@ -140,5 +140,20 @@ describe('sendOrderEmailsOnce', () => {
     doc.status = 'created';
     await sendFulfilmentEmailOnce('abc', 'cancelled');
     expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it('still sends the admin alert to every other address when one address fails', async () => {
+    alerts = ['bad@example.com', 'good@example.com'];
+    sendEmail.mockImplementation(async (msg: { to?: string[] }) => {
+      if (msg && msg.to?.[0] === 'bad@example.com') throw new Error('550 no such user');
+    });
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await sendOrderEmailsOnce('abc');
+    const alertTo = sendEmail.mock.calls
+      .map((c) => (c[0] as { to?: string[] }).to?.[0])
+      .filter((t) => t?.includes('example.com'));
+    expect(alertTo).toEqual(expect.arrayContaining(['bad@example.com', 'good@example.com']));
+    expect(doc.emails?.alertAt).toBeDefined();
+    errorSpy.mockRestore();
   });
 });
