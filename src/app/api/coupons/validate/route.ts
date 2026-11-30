@@ -18,6 +18,8 @@ export async function POST(req: Request) {
       discountType: coupon.discountType,
       discountPct: coupon.discountPct,
       discountRupees: coupon.discountRupees,
+      fixedPrices: coupon.fixedPrices,
+      packOffers: coupon.packOffers,
       packQty: coupon.packQty,
     });
   } catch (err) {

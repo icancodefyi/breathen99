@@ -1,6 +1,6 @@
 import PageHead from '@/components/admin/PageHead';
 import PricingForm from '@/components/admin/PricingForm';
-import { packDisplay } from '@/config/pricing';
+import { packDisplay, PACK_QTYS } from '@/config/pricing';
 import { requireAdminPage } from '@/server/services/admin-auth';
 import { getPriceTable } from '@/server/services/pricing';
 
@@ -9,14 +9,15 @@ export const dynamic = 'force-dynamic';
 export default async function AdminPricingPage() {
   await requireAdminPage();
   const table = await getPriceTable();
-  const rows = [1, 2, 3, 6].map((qty) => {
+  const rows = PACK_QTYS.map((qty) => {
     const pack = table.packs.find((p) => p.qty === qty);
     return {
       qty,
       label: packDisplay[qty].label,
       image: packDisplay[qty].image,
       mrp: String(pack?.mrp ?? ''),
-      price: String(pack?.price ?? ''),
+      discountPct: String(pack?.discountPct ?? ''),
+      inStock: pack?.inStock !== false,
     };
   });
 
@@ -26,7 +27,7 @@ export default async function AdminPricingPage() {
         eyebrow="Catalogue"
         title="Prices,"
         muted="set once."
-        lede="Set each pack's MRP and selling price. Everything on the store follows it."
+        lede="Set each pack's MRP and standard discount. Every price on the store is worked out from the MRP."
       />
 
       <div>

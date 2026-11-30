@@ -1,43 +1,43 @@
 import { describe, expect, it } from 'vitest';
 import { pricingSchema } from './admin';
 
-const packs = (a: number, b: number, c: number, d: number) => [
-  { qty: 1, mrp: 900, price: a },
-  { qty: 2, mrp: 1800, price: b },
-  { qty: 3, mrp: 2700, price: c },
-  { qty: 6, mrp: 5400, price: d },
+const packs = (a: number, b: number, c: number) => [
+  { qty: 1, mrp: 900, discountPct: a },
+  { qty: 2, mrp: 1800, discountPct: b },
+  { qty: 6, mrp: 5400, discountPct: c },
 ];
 
 describe('pricingSchema', () => {
-  it('accepts a full set of MRPs and prices', () => {
-    expect(pricingSchema.safeParse({ packs: packs(495, 1215, 1640, 2700) }).success).toBe(true);
-  });
-
-  it('accepts a different MRP for each pack', () => {
-    const p = packs(495, 1215, 1640, 2700);
-    p[1].mrp = 1900;
-    expect(pricingSchema.safeParse({ packs: p }).success).toBe(true);
+  it('accepts a full set of MRPs and discounts for 1, 2 and 6 cans', () => {
+    expect(pricingSchema.safeParse({ packs: packs(25, 30, 40) }).success).toBe(true);
   });
 
   it('rejects a missing pack size', () => {
     const bad = [
-      { qty: 1, mrp: 900, price: 495 },
-      { qty: 2, mrp: 1800, price: 1215 },
-      { qty: 4, mrp: 3600, price: 1968 },
-      { qty: 6, mrp: 5400, price: 2700 },
+      { qty: 1, mrp: 900, discountPct: 25 },
+      { qty: 2, mrp: 1800, discountPct: 30 },
+      { qty: 3, mrp: 2700, discountPct: 30 },
     ];
     expect(pricingSchema.safeParse({ packs: bad }).success).toBe(false);
   });
 
-  it('rejects zero, negative and fractional prices and MRPs', () => {
-    expect(pricingSchema.safeParse({ packs: packs(0, 1215, 1640, 2700) }).success).toBe(false);
-    expect(pricingSchema.safeParse({ packs: packs(-5, 1215, 1640, 2700) }).success).toBe(false);
-    const fractionalMrp = packs(495, 1215, 1640, 2700);
-    fractionalMrp[0].mrp = 900.5;
-    expect(pricingSchema.safeParse({ packs: fractionalMrp }).success).toBe(false);
+  it('rejects a discount above 90% or below 0', () => {
+    expect(pricingSchema.safeParse({ packs: packs(95, 30, 40) }).success).toBe(false);
+    expect(pricingSchema.safeParse({ packs: packs(-1, 30, 40) }).success).toBe(false);
   });
 
-  it('rejects an absurd price', () => {
-    expect(pricingSchema.safeParse({ packs: packs(495, 1215, 1640, 2000000) }).success).toBe(false);
+  it('rejects a zero or fractional MRP', () => {
+    const zero = packs(25, 30, 40);
+    zero[0].mrp = 0;
+    expect(pricingSchema.safeParse({ packs: zero }).success).toBe(false);
+    const fractional = packs(25, 30, 40);
+    fractional[0].mrp = 900.5;
+    expect(pricingSchema.safeParse({ packs: fractional }).success).toBe(false);
+  });
+
+  it('rejects an absurd MRP', () => {
+    const big = packs(25, 30, 40);
+    big[2].mrp = 2000000;
+    expect(pricingSchema.safeParse({ packs: big }).success).toBe(false);
   });
 });

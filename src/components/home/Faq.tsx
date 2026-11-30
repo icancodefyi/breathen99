@@ -21,9 +21,12 @@ export default function Faq() {
             Everything You Need to <span>Know</span>
           </h2>
           <p className={styles.help}>Still have questions? We&apos;d love to help.</p>
-          <Button href="/checkout" variant="primary">
-            Buy Now
-          </Button>
+          {/* Lifted above the decorative rings in the art below, which would otherwise catch the tap. */}
+          <div className={styles.cta}>
+            <Button href="/checkout" variant="primary">
+              Buy Now
+            </Button>
+          </div>
           <div className={styles.art} aria-hidden="true">
             <Image src="/assets/brand/shots/can-hero.png" alt="" fill sizes="(max-width: 900px) 80vw, 30vw" />
           </div>

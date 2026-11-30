@@ -68,12 +68,10 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ pub
           <dl className="m-0 grid grid-cols-[150px_1fr] gap-x-4 gap-y-3 text-body [&_dt]:font-normal [&_dt]:text-ink-3 [&_dd]:m-0 [&_dd]:break-words">
             <dt>Quantity</dt>
             <dd>{o.qty}</dd>
-            <dt>Subtotal</dt>
-            <dd>{inr(p.base)}</dd>
-            <dt>Pack price</dt>
-            <dd>{inr(p.packPrice ?? p.base)}</dd>
-            <dt>Pack saving vs single cans</dt>
-            <dd>{p.bulkAmt ? `${p.bulkAmt < 0 ? '+' : '−'}${inr(Math.abs(p.bulkAmt))}` : '—'}</dd>
+            <dt>MRP</dt>
+            <dd>{p.mrpTotal ? inr(p.mrpTotal) : '—'}</dd>
+            <dt>Standard price</dt>
+            <dd>{inr(p.packPrice)}</dd>
             <dt>Coupon</dt>
             <dd>
               {p.couponCode

@@ -6,8 +6,9 @@ import Script from 'next/script';
 import { useRouter } from 'next/navigation';
 import { siteConfig } from '@/config/site';
 import { INDIAN_STATES } from '@/config/states';
-import { calcPrices, couponDiscountLabel, type PriceTable } from '@/lib/pricing';
-import { couponAppliesToPack, couponPackLabel } from '@/lib/coupon-pack';
+import { calcPrices, type PriceTable } from '@/lib/pricing';
+import { couponPackLabel } from '@/lib/coupon-pack';
+import { couponUsableOn, fixedPriceFor, offerFor, type FixedPrice, type PackOffer } from '@/lib/coupon-offer';
 import { businessSchema, customerSchema } from '@/lib/validation/order';
 import Field, { CONTROL } from '@/components/ui/Field';
 import { Tm } from '@/components/ui/Tm';
@@ -19,8 +20,14 @@ const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
 interface StorefrontPack {
   qty: number;
-  price: number;
+  /** False when the admin has marked this pack out of stock. */
+  inStock?: boolean;
+  /** The MRP: the reference price every discount is worked out from. */
   mrp: number;
+  /** The standard discount off the MRP, in percent. */
+  discountPct: number;
+  /** The standard price: the MRP less the standard discount. */
+  price: number;
   label: string;
   image: string;
 }
@@ -31,10 +38,9 @@ interface Storefront {
 /** Until the live prices arrive, show the built-in defaults; the server re-prices every order anyway. */
 const FALLBACK: Storefront = {
   packs: [
-    { qty: 1, mrp: 900, price: 495, label: '1 can', image: '/assets/brand/packs/pack-1.jpg' },
-    { qty: 2, mrp: 1800, price: 1215, label: 'Pack of 2', image: '/assets/brand/packs/pack-2.jpg' },
-    { qty: 3, mrp: 2700, price: 1640, label: 'Pack of 3', image: '/assets/brand/packs/pack-3.jpg' },
-    { qty: 6, mrp: 5400, price: 2700, label: 'Pack of 6', image: '/assets/brand/packs/pack-6.jpg' },
+    { qty: 1, mrp: 900, discountPct: 25, price: 675, label: '1 can', image: '/assets/brand/packs/pack-1.jpg' },
+    { qty: 2, mrp: 1800, discountPct: 30, price: 1260, label: 'Pack of 2', image: '/assets/brand/packs/pack-2.jpg' },
+    { qty: 6, mrp: 5400, discountPct: 40, price: 3240, label: 'Pack of 6', image: '/assets/brand/packs/pack-6.jpg' },
   ],
 };
 
@@ -105,10 +111,26 @@ function Chevron() {
   );
 }
 
-export type LinkCoupon = { code: string; pct: number; flat?: number; packQty?: number | null };
+export type LinkCoupon = {
+  code: string;
+  kind?: 'percent' | 'flat' | 'fixed';
+  pct: number;
+  flat?: number;
+  fixed?: FixedPrice[];
+  packOffers?: PackOffer[];
+  packQty?: number | null;
+};
 
 /** A percentage coupon has pct set; a flat coupon has flat set (rupees off). */
-type AppliedCoupon = { code: string; pct: number; flat: number; packQty: number | null };
+type AppliedCoupon = {
+  code: string;
+  kind: 'percent' | 'flat' | 'fixed';
+  pct: number;
+  flat: number;
+  fixed: FixedPrice[];
+  packOffers: PackOffer[];
+  packQty: number | null;
+};
 
 export default function CheckoutClient({
   initialCoupon = null,
@@ -134,14 +156,16 @@ export default function CheckoutClient({
 
   // A creator link arrives with ?coupon=CODE; the server checks it and passes the result in here.
   const fromLink = Boolean(initialCouponInput);
-  const [couponOpen, setCouponOpen] = useState(fromLink);
   const [couponInput, setCouponInput] = useState(initialCouponInput ?? '');
   const [coupon, setCoupon] = useState<AppliedCoupon | null>(
     initialCoupon
       ? {
           code: initialCoupon.code,
+          kind: initialCoupon.kind ?? 'percent',
           pct: initialCoupon.pct,
           flat: initialCoupon.flat ?? 0,
+          fixed: initialCoupon.fixed ?? [],
+          packOffers: initialCoupon.packOffers ?? [],
           packQty: initialCoupon.packQty ?? null,
         }
       : null,
@@ -162,6 +186,9 @@ export default function CheckoutClient({
       .then((data: Storefront | null) => {
         if (!cancelled && data?.packs?.length) {
           setStore(data);
+          // If the buyer's pack is sold out, move them to the first pack that is in stock.
+          const first = data.packs.find((p) => p.inStock !== false);
+          setQty((q) => (data.packs.find((p) => p.qty === q)?.inStock === false && first ? first.qty : q));
         }
       })
       .catch(() => {
@@ -173,7 +200,7 @@ export default function CheckoutClient({
   }, []);
 
   const table: PriceTable = {
-    packs: store.packs.map((p) => ({ qty: p.qty, price: p.price, mrp: p.mrp })),
+    packs: store.packs.map((p) => ({ qty: p.qty, mrp: p.mrp, discountPct: p.discountPct })),
   };
   const currentPack = store.packs.find((p) => p.qty === qty) ?? store.packs[0];
 
@@ -182,16 +209,40 @@ export default function CheckoutClient({
   const orderRef = useRef<{ key: string; order: CreatedOrder } | null>(null);
 
   // A code limited to one pack only discounts that pack. Switching packs keeps the code but pauses it.
-  const couponUsable = Boolean(coupon && couponAppliesToPack(coupon.packQty, qty));
-  const price = calcPrices(
-    table,
-    qty,
-    couponUsable && coupon ? coupon.pct : 0,
-    couponUsable && coupon ? coupon.flat : 0,
-  );
-  // MRP is the reference price, set per pack in the admin. The discount is the gap to the offer price.
-  const mrpTotal = price.mrpTotal;
-  const discountAmt = Math.max(0, mrpTotal - price.packPrice);
+  // A per-can coupon gives each pack its own offer: a percentage, or a rupee amount off the MRP.
+  const pctOf = (c: AppliedCoupon, packQty: number) => {
+    const o = offerFor(c.packOffers, packQty);
+    return o ? (o.type === 'percent' ? o.value : 0) : c.pct;
+  };
+  const flatOf = (c: AppliedCoupon, packQty: number) => {
+    const o = offerFor(c.packOffers, packQty);
+    return o ? (o.type === 'flat' ? o.value : 0) : c.flat;
+  };
+  const couponFor = (c: AppliedCoupon | null, packQty: number) => {
+    const usable = Boolean(
+      c &&
+      couponUsableOn(
+        { discountType: c.kind, fixedPrices: c.fixed, packOffers: c.packOffers, packQty: c.packQty },
+        packQty,
+      ),
+    );
+    return {
+      usable,
+      // A per-can coupon has its own percentage for each pack; otherwise the one percentage applies.
+      pct: usable && c ? pctOf(c, packQty) : 0,
+      flat: usable && c ? flatOf(c, packQty) : 0,
+      fixed: usable && c ? fixedPriceFor(c.fixed, packQty) : null,
+    };
+  };
+  // A code limited to one pack only discounts that pack. Switching packs keeps the code but pauses it.
+  const couponUsable = couponFor(coupon, qty).usable;
+  const offerNow = couponFor(coupon, qty);
+  const price = calcPrices(table, qty, offerNow.pct, offerNow.flat, offerNow.fixed);
+  // What a pack costs with the offer code, for the pack cards. Null when the code does not apply to that pack.
+  const offerTotal = (packQty: number) => {
+    const o = couponFor(coupon, packQty);
+    return o.usable ? calcPrices(table, packQty, o.pct, o.flat, o.fixed).total : null;
+  };
   const busy = phase !== 'idle';
 
   const setField = (name: FieldName, value: string) => {
@@ -233,19 +284,30 @@ export default function CheckoutClient({
     try {
       const data = await api<{
         valid: boolean;
-        discountType?: 'percent' | 'flat';
+        discountType?: 'percent' | 'flat' | 'fixed';
         discountPct?: number;
         discountRupees?: number;
+        fixedPrices?: FixedPrice[];
+        packOffers?: PackOffer[];
         packQty?: number | null;
         message?: string;
       }>('/api/coupons/validate', { code });
-      const isFlat = data.discountType === 'flat';
-      if (data.valid && (isFlat ? data.discountRupees : data.discountPct)) {
+      const kind = data.discountType ?? 'percent';
+      const ok =
+        kind === 'fixed'
+          ? Boolean(data.fixedPrices?.length)
+          : kind === 'flat'
+            ? Boolean(data.discountRupees)
+            : Boolean(data.discountPct || data.packOffers?.length);
+      if (data.valid && ok) {
         setCoupon({
           code,
-          pct: isFlat ? 0 : (data.discountPct ?? 0),
-          flat: isFlat ? (data.discountRupees ?? 0) : 0,
-          packQty: data.packQty ?? null,
+          kind,
+          pct: kind === 'percent' ? (data.discountPct ?? 0) : 0,
+          flat: kind === 'flat' ? (data.discountRupees ?? 0) : 0,
+          fixed: kind === 'fixed' ? (data.fixedPrices ?? []) : [],
+          packOffers: kind === 'percent' ? (data.packOffers ?? []) : [],
+          packQty: kind === 'fixed' ? null : (data.packQty ?? null),
         });
       } else {
         setCouponMsg(data.message || 'This code is invalid or has expired.');
@@ -350,7 +412,7 @@ export default function CheckoutClient({
       type="submit"
       form="checkout-form"
       className="flex min-h-[58px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-(--radius-pill) border-0 bg-red px-6 font-sans text-[1.02rem] font-medium text-white transition-[background-color,transform] duration-300 ease-[var(--ease-out)] enabled:hover:-translate-y-px enabled:hover:bg-red-deep disabled:cursor-wait disabled:opacity-75 [&_svg]:h-4 [&_svg]:w-4"
-      disabled={busy}
+      disabled={busy || currentPack.inStock === false}
       aria-busy={busy}
     >
       {payLabel ? (
@@ -364,7 +426,7 @@ export default function CheckoutClient({
       ) : (
         <>
           <Lock />
-          Pay {inr(price.total)}
+          Pay now
         </>
       )}
     </button>
@@ -413,14 +475,16 @@ export default function CheckoutClient({
                     Your order
                   </h2>
                 </div>
-                <fieldset className="m-0 grid min-w-0 grid-cols-4 items-stretch gap-3 border-0 p-0 max-[560px]:grid-cols-2 [&>legend]:col-span-full">
+                <fieldset className="m-0 grid min-w-0 grid-cols-3 items-stretch gap-3 border-0 p-0 max-[560px]:grid-cols-1 max-[560px]:gap-2.5 [&>legend]:col-span-full">
                   <legend className="mb-3.5 p-0 text-caption font-medium text-ink">Choose your pack</legend>
                   {store.packs.map((p) => {
                     const selected = qty === p.qty;
+                    const offer = offerTotal(p.qty);
+                    const soldOut = p.inStock === false;
                     return (
                       <label
                         key={p.qty}
-                        className={`relative flex cursor-pointer flex-col items-center gap-1 rounded-[20px] border border-line-strong bg-white px-3 pb-[18px] pt-3.5 text-center transition-[border-color,box-shadow] duration-200 ease-[var(--ease-out)] hover:border-[rgba(11,11,12,0.4)] focus-within:outline-2 focus-within:outline-offset-[3px] focus-within:outline-ink ${selected ? 'border-ink shadow-[0_0_0_1px_var(--c-ink)]' : ''}`}
+                        className={`relative flex flex-col items-center gap-1 rounded-[20px] border border-line-strong bg-white px-3 pb-[18px] pt-3.5 text-center max-[560px]:flex-row max-[560px]:gap-3 max-[560px]:px-3.5 max-[560px]:py-3 max-[560px]:text-left transition-[border-color,box-shadow] duration-200 ease-[var(--ease-out)] focus-within:outline-2 focus-within:outline-offset-[3px] focus-within:outline-ink ${soldOut ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-[rgba(11,11,12,0.4)]'} ${selected && !soldOut ? 'border-ink shadow-[0_0_0_1px_var(--c-ink)]' : ''}`}
                       >
                         <input
                           type="radio"
@@ -428,26 +492,103 @@ export default function CheckoutClient({
                           value={p.qty}
                           checked={selected}
                           onChange={() => setQty(p.qty)}
+                          disabled={soldOut}
                           className="pointer-events-none absolute h-px w-px opacity-0"
                         />
-                        <span className="mb-1.5 block aspect-square w-full overflow-hidden rounded-[14px] bg-surface [&_img]:h-full [&_img]:w-full [&_img]:object-cover">
+                        <span className="mb-1.5 block aspect-square w-full flex-none overflow-hidden rounded-[14px] bg-surface max-[560px]:mb-0 max-[560px]:w-[72px] max-[360px]:w-14 [&_img]:h-full [&_img]:w-full [&_img]:object-cover">
                           <Image src={p.image} alt="" width={400} height={400} sizes="(max-width: 560px) 45vw, 180px" />
                         </span>
-                        <span className="text-[0.95rem] font-medium tracking-[-0.01em]">{p.label}</span>
-                        <span className="mt-1.5 flex w-full flex-col items-center gap-1">
-                          <s className="block min-h-[1.2em] text-caption text-ink-3">{inr(p.mrp)}</s>
-                          <span className="text-[1.15rem] font-medium tracking-[-0.02em]">{inr(p.price)}</span>
-                          {p.mrp - p.price > 0 && (
-                            <span className="mt-2 inline-block whitespace-nowrap rounded-(--radius-pill) bg-success-bg px-2.5 py-[5px] text-[0.74rem] font-medium leading-[1.2] text-success">
-                              Save {inr(p.mrp - p.price)} · {Math.round(((p.mrp - p.price) / p.mrp) * 100)}%
-                            </span>
-                          )}
+                        <span className="text-[0.95rem] font-medium tracking-[-0.01em] max-[560px]:min-w-0 max-[560px]:flex-1 max-[560px]:whitespace-nowrap max-[560px]:pr-1 max-[560px]:text-[1.02rem] max-[360px]:text-[0.95rem]">
+                          {p.label}
                         </span>
+                        {soldOut ? (
+                          <span className="mt-3 inline-block whitespace-nowrap rounded-(--radius-pill) bg-surface px-3 py-[6px] text-[0.78rem] font-medium leading-[1.2] text-ink-3">
+                            Out of stock
+                          </span>
+                        ) : (
+                          <span className="mt-1.5 flex w-full flex-col items-center gap-0.5 max-[560px]:mt-0 max-[560px]:w-auto max-[560px]:shrink-0 max-[560px]:items-end max-[560px]:text-right">
+                            <span className="block whitespace-nowrap text-caption text-ink-3">MRP {inr(p.mrp)}</span>
+                            {/* With the offer code, the price shows the code's effect right here */}
+                            <span className="text-[1.15rem] font-medium tracking-[-0.02em]">
+                              {inr(offer ?? p.price)}
+                            </span>
+                            <span className="mt-1.5 inline-block whitespace-nowrap rounded-(--radius-pill) bg-success-bg px-2.5 py-[5px] text-[0.74rem] font-medium leading-[1.2] text-success">
+                              Save {inr(p.mrp - (offer ?? p.price))}
+                            </span>
+                          </span>
+                        )}
                       </label>
                     );
                   })}
                 </fieldset>
                 <p className="mb-0 mt-3.5 text-caption text-ink-3">Delivery is free on every pack.</p>
+
+                {/* Offer code: sits with the pack choice so the price shown right below it reflects the code */}
+                <div className="mt-7 border-t border-line pt-7" aria-labelledby="s-coupon">
+                  <p id="s-coupon" className="mb-3.5 mt-0 text-caption font-medium text-ink">
+                    Have an offer code?
+                  </p>
+                  {coupon ? (
+                    <>
+                      <div
+                        className={`inline-flex max-w-full items-center gap-2.5 rounded-(--radius-pill) border py-2.5 pl-4 pr-2.5 text-small ${couponUsable ? 'border-success-line bg-success-bg text-success' : 'border-line-strong bg-white text-ink-2'}`}
+                      >
+                        <span>
+                          <strong>{coupon.code}</strong>{' '}
+                          {couponUsable
+                            ? `· Save ${inr(price.mrpTotal - price.total)} applied`
+                            : `· only for ${couponPackLabel(coupon.packQty)}`}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={removeCoupon}
+                          className={`cursor-pointer rounded-(--radius-pill) border bg-white px-3 py-1.5 font-sans text-caption ${couponUsable ? 'border-success-line text-success' : 'border-line-strong text-ink'}`}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                      {!couponUsable && (
+                        <p className="mb-0 mt-3 text-caption text-ink-3">
+                          This code works only on the {couponPackLabel(coupon.packQty)}. Choose it above to use the
+                          discount.
+                        </p>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex gap-2.5 max-[560px]:flex-col">
+                        <input
+                          type="text"
+                          className={`${CONTROL} min-w-0 flex-1 uppercase`}
+                          aria-label="Offer code"
+                          value={couponInput}
+                          onChange={(e) => setCouponInput(e.target.value)}
+                          placeholder="Enter your code"
+                          maxLength={30}
+                          autoComplete="off"
+                          autoCapitalize="characters"
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault(); // do not submit the order form
+                              void applyCoupon();
+                            }
+                          }}
+                        />
+                        <button
+                          type="button"
+                          className="flex-none cursor-pointer rounded-(--radius-pill) border-0 bg-ink px-6 font-sans font-medium text-white transition-colors duration-200 hover:bg-ink-hover disabled:cursor-wait disabled:opacity-60 max-[560px]:min-h-[52px]"
+                          onClick={applyCoupon}
+                          disabled={couponChecking}
+                        >
+                          {couponChecking ? 'Checking…' : 'Apply'}
+                        </button>
+                      </div>
+                      <p className="mb-0 mt-2.5 text-caption text-red-deep" role="status" aria-live="polite">
+                        {couponMsg}
+                      </p>
+                    </>
+                  )}
+                </div>
               </section>
 
               {/* 2 — Contact */}
@@ -721,94 +862,6 @@ export default function CheckoutClient({
                 </section>
               )}
 
-              {/* 4 — Coupon */}
-              <section
-                className="rounded-(--radius-card) bg-surface p-[clamp(22px,3vw,36px)]"
-                aria-labelledby="s-coupon"
-              >
-                <div className="mb-6 flex items-center gap-3.5">
-                  <span
-                    className="grid h-8 w-8 flex-none place-items-center rounded-full bg-ink text-caption font-medium text-white"
-                    aria-hidden="true"
-                  >
-                    4
-                  </span>
-                  <h2 id="s-coupon" className="m-0 text-h3 font-medium tracking-[-0.025em] text-ink">
-                    Offer code
-                  </h2>
-                  <span className="ml-auto text-caption text-ink-3">Optional</span>
-                </div>
-                {coupon ? (
-                  <>
-                    <div
-                      className={`inline-flex items-center gap-2.5 rounded-(--radius-pill) border py-2.5 pl-4 pr-2.5 text-small ${couponUsable ? 'border-success-line bg-success-bg text-success' : 'border-line-strong bg-white text-ink-2'}`}
-                    >
-                      <span>
-                        <strong>{coupon.code}</strong>{' '}
-                        {couponUsable
-                          ? `· ${couponDiscountLabel(coupon.pct, coupon.flat)} applied`
-                          : `· only for ${couponPackLabel(coupon.packQty)}`}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={removeCoupon}
-                        className={`cursor-pointer rounded-(--radius-pill) border bg-white px-3 py-1.5 font-sans text-caption ${couponUsable ? 'border-success-line text-success' : 'border-line-strong text-ink'}`}
-                      >
-                        Remove
-                      </button>
-                    </div>
-                    {!couponUsable && (
-                      <p className="mb-0 mt-3 text-caption text-ink-3">
-                        This code works only on the {couponPackLabel(coupon.packQty)}. Choose it above to use the
-                        discount.
-                      </p>
-                    )}
-                  </>
-                ) : couponOpen ? (
-                  <>
-                    <div className="flex gap-2.5 max-[560px]:flex-col">
-                      <input
-                        type="text"
-                        className={`${CONTROL} min-w-0 flex-1 uppercase`}
-                        aria-label="Offer code"
-                        value={couponInput}
-                        onChange={(e) => setCouponInput(e.target.value)}
-                        placeholder="Enter your code"
-                        maxLength={30}
-                        autoComplete="off"
-                        autoCapitalize="characters"
-                        autoFocus
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault(); // do not submit the order form
-                            void applyCoupon();
-                          }
-                        }}
-                      />
-                      <button
-                        type="button"
-                        className="flex-none cursor-pointer rounded-(--radius-pill) border-0 bg-ink px-6 font-sans font-medium text-white transition-colors duration-200 hover:bg-ink-hover disabled:cursor-wait disabled:opacity-60 max-[560px]:min-h-[52px]"
-                        onClick={applyCoupon}
-                        disabled={couponChecking}
-                      >
-                        {couponChecking ? 'Checking…' : 'Apply'}
-                      </button>
-                    </div>
-                    <p className="mb-0 mt-2.5 text-caption text-red-deep" role="status" aria-live="polite">
-                      {couponMsg}
-                    </p>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    className="cursor-pointer border-0 border-b border-current bg-transparent p-0 font-sans text-small text-ink"
-                    onClick={() => setCouponOpen(true)}
-                  >
-                    I have a code
-                  </button>
-                )}
-              </section>
-
               <p className="mx-1 mb-0 mt-2 text-caption leading-[1.6] text-ink-3 [&_a]:text-ink-2 [&_a]:underline-offset-[3px]">
                 By placing your order you agree to our <Link href="/terms">Terms</Link>,{' '}
                 <Link href="/privacy-policy">Privacy Policy</Link>, <Link href="/refund-policy">Refund Policy</Link> and{' '}
@@ -853,27 +906,13 @@ export default function CheckoutClient({
 
                 <ul className="m-0 flex list-none flex-col gap-3 p-0">
                   <li className="flex justify-between gap-4 text-body text-white/70 [&_b]:font-normal [&_b]:text-white">
-                    <span>{price.label}</span>
-                    <b>{inr(price.packPrice)}</b>
-                  </li>
-                  <li className="flex justify-between gap-4 text-body text-white/70 [&_b]:font-normal [&_b]:text-white">
                     <span>MRP ({price.label})</span>
-                    <b className="line-through text-white/50">{inr(mrpTotal)}</b>
+                    <b>{inr(price.mrpTotal)}</b>
                   </li>
-                  {discountAmt > 0 && (
-                    <li
-                      className={`flex justify-between gap-4 text-body text-white/70 [&_b]:font-normal [&_b]:text-white [&_b]:text-success-soft`}
-                    >
-                      <span>Discount</span>
-                      <b>−{inr(discountAmt)}</b>
-                    </li>
-                  )}
-                  {couponUsable && coupon && price.couponAmt > 0 && (
-                    <li
-                      className={`flex justify-between gap-4 text-body text-white/70 [&_b]:font-normal [&_b]:text-white [&_b]:text-success-soft`}
-                    >
-                      <span>Code {coupon.code}</span>
-                      <b>−{inr(price.couponAmt)}</b>
+                  {price.mrpTotal - price.total > 0 && (
+                    <li className="flex justify-between gap-4 text-body text-white/70 [&_b]:font-normal [&_b]:text-white [&_b]:text-success-soft">
+                      <span>{couponUsable && coupon ? `Discount (${coupon.code})` : 'Discount'}</span>
+                      <b>−{inr(price.mrpTotal - price.total)}</b>
                     </li>
                   )}
                   <li className="flex justify-between gap-4 text-body text-white/70 [&_b]:font-normal [&_b]:text-white">

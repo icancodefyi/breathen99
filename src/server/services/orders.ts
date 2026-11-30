@@ -2,13 +2,14 @@ import 'server-only';
 import { randomBytes } from 'node:crypto';
 import { ordersCol } from '@/server/models/collections';
 import type { OrderDoc } from '@/server/models/types';
-import { calcPrices } from '@/lib/pricing';
+import { calcPrices, getPack } from '@/lib/pricing';
 import { getPriceTable } from './pricing';
 import { HttpError } from '@/lib/http';
 import type { CreateOrderInput } from '@/lib/validation/order';
 import type { Attribution } from '@/lib/attribution';
 import { findValidCoupon, recordCouponUse } from './coupons';
-import { couponAppliesToPack, couponPackLabel } from '@/lib/coupon-pack';
+import { couponPackLabel } from '@/lib/coupon-pack';
+import { couponUsableOn, fixedPriceFor, offerFor } from '@/lib/coupon-offer';
 import { ensureInvoice } from './invoices';
 import { createRazorpayOrder, getRazorpayConfig } from './razorpay';
 
@@ -20,11 +21,14 @@ export async function createOrder(input: CreateOrderInput, source: Attribution |
   let couponCode: string | null = null;
   let couponPct = 0;
   let couponFlat = 0;
+  let couponFixed: number | null = null;
   let couponCreator: string | null = null;
   if (input.couponCode) {
     const coupon = await findValidCoupon(input.couponCode);
     if (!coupon) throw new HttpError(400, 'This coupon is invalid or expired.', 'invalid_coupon');
-    if (!couponAppliesToPack(coupon.packQty, input.qty)) {
+    if (!couponUsableOn(coupon, input.qty)) {
+      if (coupon.discountType === 'fixed')
+        throw new HttpError(400, 'This code does not apply to that pack.', 'coupon_wrong_pack');
       throw new HttpError(
         400,
         `This code works only on the ${couponPackLabel(coupon.packQty)}. Choose that pack to use it.`,
@@ -32,8 +36,15 @@ export async function createOrder(input: CreateOrderInput, source: Attribution |
       );
     }
     couponCode = coupon.code;
-    if (coupon.discountType === 'flat') couponFlat = coupon.discountRupees;
-    else couponPct = coupon.discountPct;
+    if (coupon.discountType === 'fixed') couponFixed = fixedPriceFor(coupon.fixedPrices, input.qty);
+    else if (coupon.discountType === 'flat') couponFlat = coupon.discountRupees;
+    else {
+      // A per-can coupon gives each pack its own offer: a percentage, or a rupee amount off the MRP.
+      const offer = offerFor(coupon.packOffers, input.qty);
+      if (offer?.type === 'flat') couponFlat = offer.value;
+      else if (offer) couponPct = offer.value;
+      else couponPct = coupon.discountPct;
+    }
     couponCreator = coupon.creatorSlug;
   }
   const attribution: Attribution = {
@@ -46,7 +57,10 @@ export async function createOrder(input: CreateOrderInput, source: Attribution |
 
   // Prices come from the database (set in the admin panel), never from the browser.
   const table = await getPriceTable();
-  const price = calcPrices(table, input.qty, couponPct, couponFlat);
+  if (getPack(table, input.qty)?.inStock === false) {
+    throw new HttpError(400, 'This pack is out of stock right now. Please choose another pack.', 'out_of_stock');
+  }
+  const price = calcPrices(table, input.qty, couponPct, couponFlat, couponFixed);
   if (price.total < 1) throw new HttpError(400, 'Invalid order total.');
 
   const publicId = randomBytes(16).toString('hex');
@@ -72,11 +86,8 @@ export async function createOrder(input: CreateOrderInput, source: Attribution |
       : {}),
     qty: input.qty,
     pricing: {
-      base: price.base,
-      packPrice: price.packPrice,
       mrpTotal: price.mrpTotal,
-      bulkPct: price.bulkPct,
-      bulkAmt: price.bulkAmt,
+      packPrice: price.packPrice,
       couponCode,
       couponPct: price.couponPct,
       ...(price.couponFlat > 0 ? { couponFlat: price.couponFlat } : {}),

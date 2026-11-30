@@ -11,14 +11,14 @@ export interface OrderDoc {
   customer: Customer;
   qty: number;
   pricing: {
-    /** qty × single-can price, before the pack discount. */
-    base: number;
     /** The pack price charged before any coupon. */
     packPrice: number;
-    /** MRP × cans at the moment of purchase, for the invoice. Absent on orders made before it was stored. */
+    /** The MRP of the pack. Absent on orders made before MRP was stored. */
     mrpTotal?: number;
-    bulkPct: number;
-    bulkAmt: number;
+    /** Older orders only: the bulk-saving figures used to be stored. */
+    base?: number;
+    bulkPct?: number;
+    bulkAmt?: number;
     couponCode: string | null;
     couponPct: number;
     /** The flat rupee amount off, for a flat coupon. Absent on older orders and on percentage coupons. */
@@ -57,11 +57,15 @@ export interface CouponDoc {
   code: string;
   /** A name for the admin list, e.g. "Summer sale" or "Riya – Instagram". */
   name?: string | null;
-  /** "percent" (the default, also for older coupons) or "flat" (a fixed rupee amount). */
-  discountType?: 'percent' | 'flat';
+  /** "percent" (the default, also for older coupons), "flat" (a rupee amount off the MRP) or "fixed" (a set price per pack). */
+  discountType?: 'percent' | 'flat' | 'fixed';
   discountPct: number;
   /** The flat rupee amount off, for a flat coupon. */
   discountRupees?: number | null;
+  /** The price of each pack under a fixed-price coupon, e.g. [{ qty: 1, price: 625 }]. */
+  fixedPrices?: { qty: number; price: number }[] | null;
+  /** A percentage off the MRP for each pack, e.g. [{ qty: 1, pct: 30 }]. Set for per-can percentage coupons. */
+  packOffers?: { qty: number; type: 'percent' | 'flat'; value: number }[] | null;
   /** Which pack the coupon works on: a pack size (1, 2, 3 or 6), or null for every pack. Missing on older coupons (= every pack). */
   packQty?: number | null;
   active: boolean;
@@ -117,9 +121,9 @@ export interface VisitDoc {
 /** The one settings document that holds the live price list (_id 'pricing'). */
 export interface PricingDoc {
   _id: 'pricing';
-  /** Older documents have a single per-can mrpPrice instead of a mrp on each pack. */
+  /** Older documents have a single per-can mrpPrice and a selling price on each pack. Both are ignored now. */
   mrpPrice?: number;
-  packs: { qty: number; price: number; mrp?: number }[];
+  packs: { qty: number; mrp?: number; discountPct?: number; price?: number; inStock?: boolean }[];
   updatedAt: Date;
   updatedBy: string;
 }

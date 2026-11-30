@@ -271,14 +271,16 @@ export async function buildInvoicePdf(order: OrderDoc): Promise<Uint8Array> {
     text(v, W - M, ty, { size: 9.5, color, align: 'right' });
     ty += 19;
   };
+  // One discount line: the MRP less what the buyer pays, with the code named when one was used.
   if (p.mrpTotal) {
     row('MRP', money(p.mrpTotal));
-    const off = p.mrpTotal - p.packPrice;
-    if (off > 0) row('Discount', `−${money(off)}`, C.green);
+    const off = p.mrpTotal - p.total;
+    if (off > 0)
+      row(p.couponAmt > 0 && p.couponCode ? `Discount (${p.couponCode})` : 'Discount', `−${money(off)}`, C.green);
   } else {
     row('Pack price', money(p.packPrice));
   }
-  if (p.couponAmt > 0)
+  if (!p.mrpTotal && p.couponAmt > 0)
     row(
       `Coupon ${p.couponCode ?? ''} (${couponDiscountLabel(p.couponPct, p.couponFlat ?? 0)})`.trim(),
       `−${money(p.couponAmt)}`,
@@ -292,11 +294,11 @@ export async function buildInvoicePdf(order: OrderDoc): Promise<Uint8Array> {
     ty += 18;
     const sameState = business.state.trim().toLowerCase() === c.state.trim().toLowerCase();
     const t = splitInclusiveTax(p.total, business.gstRatePct, sameState);
+    // All three lines always print: CGST and SGST for Maharashtra, IGST for every other state (the unused ones show 0).
     row('Taxable value', paise(t.taxablePaise));
-    if (sameState) {
-      row(`CGST @ ${business.gstRatePct / 2}%`, paise(t.cgstPaise));
-      row(`SGST @ ${business.gstRatePct / 2}%`, paise(t.sgstPaise));
-    } else row(`IGST @ ${business.gstRatePct}%`, paise(t.igstPaise));
+    row(`CGST @ ${business.gstRatePct / 2}%`, paise(t.cgstPaise));
+    row(`SGST @ ${business.gstRatePct / 2}%`, paise(t.sgstPaise));
+    row(`IGST @ ${business.gstRatePct}%`, paise(t.igstPaise));
   }
 
   const totalTop = ty + 4;

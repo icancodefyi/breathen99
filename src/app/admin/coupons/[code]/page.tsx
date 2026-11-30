@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { couponDiscountLabel } from '@/lib/pricing';
+import { couponDiscountLabel, fixedPricesLabel, packOffersLabel } from '@/lib/pricing';
 import { notFound } from 'next/navigation';
 import PageHead from '@/components/admin/PageHead';
 import { CouponEditForm, CouponToggle } from '@/components/admin/CouponAdmin';
@@ -55,9 +55,11 @@ export default async function AdminCouponPage({ params }: { params: Promise<{ co
             coupon={{
               code: c.code,
               name: c.name || c.code,
-              discountType: c.discountType === 'flat' ? 'flat' : 'percent',
+              discountType: c.discountType === 'flat' || c.discountType === 'fixed' ? c.discountType : 'percent',
               discountPct: c.discountPct,
               discountRupees: c.discountRupees ?? null,
+              fixedPrices: c.fixedPrices ?? [],
+              packOffers: c.packOffers ?? [],
               packQty: c.packQty ?? null,
               usageLimit: c.usageLimit ?? null,
               expiresOn: ist(c.expiresAt),
@@ -78,7 +80,13 @@ export default async function AdminCouponPage({ params }: { params: Promise<{ co
               {c.usageLimit != null ? ` of ${c.usageLimit}` : ' (no limit)'}
             </dd>
             <dt>Discount</dt>
-            <dd>{couponDiscountLabel(c.discountPct, c.discountType === 'flat' ? (c.discountRupees ?? 0) : 0)}</dd>
+            <dd>
+              {c.discountType === 'fixed'
+                ? fixedPricesLabel(c.fixedPrices ?? [])
+                : c.packOffers?.length
+                  ? packOffersLabel(c.packOffers)
+                  : couponDiscountLabel(c.discountPct, c.discountType === 'flat' ? (c.discountRupees ?? 0) : 0)}
+            </dd>
             <dt>Works on</dt>
             <dd>{c.creatorSlug ? 'All packs' : couponPackLabel(c.packQty)}</dd>
             <dt>Expires</dt>

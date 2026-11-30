@@ -5,9 +5,7 @@ import styles from './StickyBuyBar.module.css';
 import { Tm } from '@/components/ui/Tm';
 
 /** Mobile buy bar: visible once the hero has left the screen, hidden again over the final call to action. */
-const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
-
-export default function StickyBuyBar({ mrp, price }: { mrp: number; price: number }) {
+export default function StickyBuyBar() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -45,13 +43,9 @@ export default function StickyBuyBar({ mrp, price }: { mrp: number; price: numbe
           breathEN
           <Tm /> Oxygen
         </strong>
-        <span className={styles.price}>
-          {mrp > price && <span className={styles.mrp}>{inr(mrp)}</span>}
-          <span>{inr(price)}</span>
-        </span>
       </div>
       <Button href="/checkout" variant="primary" size="sm">
-        Buy Now — {inr(price)}
+        Buy now
       </Button>
     </div>
   );

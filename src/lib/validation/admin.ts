@@ -50,20 +50,57 @@ const discountRupees = z.number().int().min(1).max(100_000);
  * A coupon created in the admin panel. It is either a percentage or a flat rupee amount.
  * Expiry is a calendar date in India, end of that day.
  */
+/** A fixed-price coupon sets the price of each pack: one price for 1 can, 2 cans and 6 cans. */
+const fixedPrices = z
+  .array(
+    z.object({
+      qty: z
+        .number()
+        .int()
+        .refine((q) => (PACK_QTYS as readonly number[]).includes(q), 'Pick a pack'),
+      price: z.number().int().min(1).max(1_000_000),
+    }),
+  )
+  .refine((rows) => PACK_QTYS.every((q) => rows.some((r) => r.qty === q)), 'Enter the price for 1, 2 and 6 cans');
+
+/** For each can size: a percentage off the MRP, or a rupee amount off it. */
+const packOffers = z
+  .array(
+    z
+      .object({
+        qty: z
+          .number()
+          .int()
+          .refine((q) => (PACK_QTYS as readonly number[]).includes(q), 'Pick a pack'),
+        type: z.enum(['percent', 'flat']),
+        value: z.number().int().min(1).max(100_000),
+      })
+      .refine((o) => o.type === 'flat' || o.value <= 90, 'A percentage must be 90 or less'),
+  )
+  .refine((rows) => PACK_QTYS.every((q) => rows.some((r) => r.qty === q)), 'Enter the offer for 1, 2 and 6 cans');
+
 export const couponCreateSchema = z
   .object({
     code: couponCode,
     name: couponName,
-    discountType: z.enum(['percent', 'flat']).default('percent'),
+    discountType: z.enum(['percent', 'flat', 'fixed']).default('percent'),
     discountPct: discount.optional(),
     discountRupees: discountRupees.optional(),
+    fixedPrices: fixedPrices.optional(),
+    packOffers: packOffers.optional(),
     packQty: couponPackQty.optional().default(null),
     usageLimit,
     expiresOn,
   })
-  .refine((v) => (v.discountType === 'flat' ? v.discountRupees != null : v.discountPct != null), {
-    message: 'Enter the discount amount',
-  });
+  .refine(
+    (v) =>
+      v.discountType === 'flat'
+        ? v.discountRupees != null
+        : v.discountType === 'fixed'
+          ? v.fixedPrices != null
+          : v.discountPct != null || v.packOffers != null,
+    { message: 'Enter the discount amount' },
+  );
 
 /** Any subset of a coupon's editable fields. The code never changes. */
 export const couponUpdateSchema = z
@@ -72,6 +109,8 @@ export const couponUpdateSchema = z
     name: z.string().trim().min(1).max(80).optional(),
     discountPct: discount.optional(),
     discountRupees: discountRupees.optional(),
+    fixedPrices: fixedPrices.optional(),
+    packOffers: packOffers.optional(),
     packQty: couponPackQty.optional(),
     usageLimit,
     expiresOn,
@@ -125,14 +164,21 @@ export const creatorSlugParamSchema = z.string().regex(/^[a-z0-9][a-z0-9-]{0,38}
 
 const money = z.number().int().min(1).max(1_000_000);
 
-/** Admin price edit: each pack size has its own MRP and selling price. */
+/** Admin price edit: each pack size has an MRP and a standard discount off that MRP. */
 export const pricingSchema = z.object({
   packs: z
-    .array(z.object({ qty: z.number().int(), mrp: money, price: money }))
-    .length(4)
+    .array(
+      z.object({
+        qty: z.number().int(),
+        mrp: money,
+        discountPct: z.number().int().min(0).max(90),
+        inStock: z.boolean().default(true),
+      }),
+    )
+    .length(PACK_QTYS.length)
     .refine(
-      (packs) => [1, 2, 3, 6].every((q) => packs.some((p) => p.qty === q)),
-      'Prices must cover the 1, 2, 3 and 6 can packs.',
+      (packs) => PACK_QTYS.every((q) => packs.some((p) => p.qty === q)),
+      'Prices must cover the 1, 2 and 6 can packs.',
     ),
 });
 

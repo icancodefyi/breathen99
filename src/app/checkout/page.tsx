@@ -14,8 +14,11 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Sea
         valid
           ? {
               code: valid.code,
-              pct: valid.discountType === 'flat' ? 0 : valid.discountPct,
+              kind: valid.discountType,
+              pct: valid.discountType === 'percent' ? valid.discountPct : 0,
               flat: valid.discountType === 'flat' ? valid.discountRupees : 0,
+              fixed: valid.fixedPrices,
+              packOffers: valid.packOffers,
               packQty: valid.packQty,
             }
           : null

@@ -12,10 +12,11 @@ interface Row {
   label: string;
   image: string;
   mrp: string;
-  price: string;
+  discountPct: string;
+  inStock: boolean;
 }
 
-/** Edits each pack's MRP and selling price. This is the one place prices are changed. */
+/** Edits each pack's MRP and standard discount. This is the one place prices are changed. */
 export default function PricingForm({ rows }: { rows: Row[] }) {
   const router = useRouter();
   const toast = useToast();
@@ -23,8 +24,10 @@ export default function PricingForm({ rows }: { rows: Row[] }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const setField = (qty: number, field: 'mrp' | 'price', value: string) =>
+  const setField = (qty: number, field: 'mrp' | 'discountPct', value: string) =>
     setPrices((rs) => rs.map((r) => (r.qty === qty ? { ...r, [field]: value } : r)));
+  const setStock = (qty: number, inStock: boolean) =>
+    setPrices((rs) => rs.map((r) => (r.qty === qty ? { ...r, inStock } : r)));
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -32,7 +35,12 @@ export default function PricingForm({ rows }: { rows: Row[] }) {
     setMsg(null);
     try {
       await send('/api/admin/pricing', 'PUT', {
-        packs: prices.map((r) => ({ qty: r.qty, mrp: Number(r.mrp), price: Number(r.price) })),
+        packs: prices.map((r) => ({
+          qty: r.qty,
+          mrp: Number(r.mrp),
+          discountPct: Number(r.discountPct),
+          inStock: r.inStock,
+        })),
       });
       setMsg({ ok: true, text: 'Saved. The landing page and checkout now show these prices.' });
       toast('Prices saved');
@@ -53,33 +61,29 @@ export default function PricingForm({ rows }: { rows: Row[] }) {
       <h2 className="mb-4 mt-[clamp(36px,5vw,56px)] text-eyebrow font-medium uppercase text-ink-3">Pack prices</h2>
       <div className="grid gap-2.5">
         <div
-          className={`grid items-center gap-3.5 pb-0 pl-3 pr-[18px] pt-0 text-eyebrow font-medium uppercase tracking-[0.14em] text-ink-3 grid-cols-[64px_minmax(0,1.1fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1.2fr)] max-[640px]:grid-cols-[64px_1fr] max-[640px]:[&>:nth-child(n+3)]:col-span-full max-[640px]:hidden`}
+          className="grid items-center gap-3.5 pb-0 pl-3 pr-[18px] pt-0 text-eyebrow font-medium uppercase tracking-[0.14em] text-ink-3 grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,1fr)] max-[640px]:grid-cols-[64px_1fr] max-[640px]:[&>:nth-child(n+3)]:col-span-full max-[640px]:hidden"
           aria-hidden
         >
           <span />
           <span>Pack</span>
           <span>MRP (₹)</span>
-          <span>Selling price (₹)</span>
-          <span className="text-right">Discount</span>
+          <span>Discount (%)</span>
+          <span>In stock</span>
+          <span className="text-right">Standard price</span>
         </div>
         {prices.map((r) => {
           const mrp = Number(r.mrp) || 0;
-          const price = Number(r.price) || 0;
-          const off = mrp - price;
+          const pct = Number(r.discountPct) || 0;
+          const standard = mrp - Math.round((mrp * pct) / 100);
           return (
             <div
               key={r.qty}
-              className="grid items-center gap-3.5 rounded-[20px] bg-white py-3 pl-3 pr-[18px] tabular-nums grid-cols-[64px_minmax(0,1.1fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1.2fr)] max-[640px]:grid-cols-[64px_1fr] max-[640px]:[&>:nth-child(n+3)]:col-span-full [&_input]:w-full [&_input]:border-transparent [&_input]:bg-surface"
+              className="grid items-center gap-3.5 rounded-[20px] bg-white py-3 pl-3 pr-[18px] tabular-nums grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,1fr)] max-[640px]:grid-cols-[64px_1fr] max-[640px]:[&>:nth-child(n+3)]:col-span-full [&_input]:w-full [&_input]:border-transparent [&_input]:bg-surface"
             >
               <span className="block h-16 w-16 overflow-hidden rounded-2xl bg-surface [&_img]:h-full [&_img]:w-full [&_img]:object-cover">
                 <Image src={r.image} alt="" width={96} height={96} />
               </span>
-              <span className="flex flex-col gap-0.5 font-medium tracking-[-0.015em]">
-                {r.label}
-                <span className="text-caption text-ink-3">
-                  {price > 0 ? `${inr(Math.round(price / r.qty))} per can` : ''}
-                </span>
-              </span>
+              <span className="flex flex-col gap-0.5 font-medium tracking-[-0.015em]">{r.label}</span>
               <input
                 className={CONTROL}
                 aria-label={`${r.label} MRP`}
@@ -93,19 +97,31 @@ export default function PricingForm({ rows }: { rows: Row[] }) {
               />
               <input
                 className={CONTROL}
-                aria-label={`${r.label} selling price`}
+                aria-label={`${r.label} standard discount`}
                 type="number"
-                min={1}
+                min={0}
+                max={90}
                 step={1}
                 inputMode="numeric"
-                value={r.price}
-                onChange={(e) => setField(r.qty, 'price', e.target.value)}
+                value={r.discountPct}
+                onChange={(e) => setField(r.qty, 'discountPct', e.target.value)}
                 required
               />
-              <span
-                className={`text-right ${off > 0 ? 'text-small font-medium text-success' : 'text-small font-medium text-red-deep'}`}
-              >
-                {off > 0 ? `${inr(off)} · ${Math.round((off / mrp) * 100)}% off` : 'No discount'}
+              <label className="flex items-center gap-2 text-small font-medium">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4"
+                  aria-label={`${r.label} in stock`}
+                  checked={r.inStock}
+                  onChange={(e) => setStock(r.qty, e.target.checked)}
+                />
+                {r.inStock ? 'In stock' : 'Out of stock'}
+              </label>
+              <span className="text-right text-small font-medium">
+                {standard > 0 ? inr(standard) : '—'}
+                {standard > 0 && mrp > 0 && (
+                  <span className="block text-caption text-ink-3">{inr(Math.round(standard / r.qty))} per can</span>
+                )}
               </span>
             </div>
           );

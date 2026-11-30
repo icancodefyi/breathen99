@@ -52,6 +52,12 @@
   color: var(--c-white-a70);
 }
 
+/* keeps the button tappable above the rings in .art */
+.cta {
+  position: relative;
+  z-index: 1;
+}
+
 /* the can on faint breathing rings, at the foot of the card */
 .art {
   position: relative;

@@ -3,13 +3,18 @@ import { couponsCol } from '@/server/models/collections';
 import type { CouponDoc } from '@/server/models/types';
 import { HttpError } from '@/lib/http';
 import { type CouponPackQty } from '@/lib/coupon-pack';
+import type { FixedPrice, PackOffer } from '@/lib/coupon-offer';
 
 export interface ValidCoupon {
   code: string;
-  discountType: 'percent' | 'flat';
+  discountType: 'percent' | 'flat' | 'fixed';
   discountPct: number;
   /** The flat rupee amount off (0 for a percentage coupon). */
   discountRupees: number;
+  /** The set price of each pack for a fixed-price coupon (empty otherwise). */
+  fixedPrices: FixedPrice[];
+  /** The percentage off the MRP for each pack, for a per-can percentage coupon (empty otherwise). */
+  packOffers: PackOffer[];
   creatorSlug: string | null;
   /** The pack the coupon is limited to, or null for every pack. */
   packQty: CouponPackQty;
@@ -27,8 +32,10 @@ export async function findValidCoupon(code: string): Promise<ValidCoupon | null>
     discountType: c.discountType ?? 'percent',
     discountPct: c.discountPct,
     discountRupees: c.discountRupees ?? 0,
+    fixedPrices: c.fixedPrices ?? [],
+    packOffers: c.packOffers ?? [],
     creatorSlug: c.creatorSlug ?? null,
-    packQty: c.packQty ?? null,
+    packQty: c.discountType === 'fixed' || c.packOffers?.length ? null : (c.packQty ?? null),
   };
 }
 
@@ -50,11 +57,15 @@ export function expiryFromDate(yyyyMmDd: string | null): Date | null {
 export interface CouponInput {
   code: string;
   name?: string | null;
-  discountType?: 'percent' | 'flat';
+  discountType?: 'percent' | 'flat' | 'fixed';
   /** Used for a percentage coupon. */
   discountPct: number;
   /** Used for a flat coupon: the rupee amount off. */
   discountRupees?: number | null;
+  /** Used for a fixed-price coupon: the price of each pack. */
+  fixedPrices?: FixedPrice[] | null;
+  /** Used for a per-can percentage coupon: the percentage off the MRP for each pack. */
+  packOffers?: PackOffer[] | null;
   usageLimit: number | null;
   expiresOn: string | null;
   creatorSlug?: string | null;
@@ -74,7 +85,10 @@ export async function createCoupon(input: CouponInput) {
       discountType: input.discountType ?? 'percent',
       discountPct: input.discountType === 'flat' ? 0 : input.discountPct,
       discountRupees: input.discountType === 'flat' ? (input.discountRupees ?? null) : null,
-      packQty: input.packQty ?? null,
+      fixedPrices: input.discountType === 'fixed' ? (input.fixedPrices ?? null) : null,
+      packOffers: input.packOffers?.length ? input.packOffers : null,
+      // Fixed-price and per-can coupons carry their own value for every pack, so they are not limited to one pack.
+      packQty: input.discountType === 'fixed' || input.packOffers?.length ? null : (input.packQty ?? null),
       active: true,
       usageLimit: input.usageLimit,
       expiresAt,
@@ -94,6 +108,8 @@ export interface CouponPatch {
   name?: string;
   discountPct?: number;
   discountRupees?: number;
+  fixedPrices?: FixedPrice[];
+  packOffers?: PackOffer[];
   packQty?: CouponPackQty;
   usageLimit?: number | null;
   /** null = never expires. Leave undefined to keep the current expiry. */
@@ -108,6 +124,8 @@ export async function updateCoupon(code: string, patch: CouponPatch) {
   if (patch.name !== undefined) set.name = patch.name;
   if (patch.discountPct !== undefined) set.discountPct = patch.discountPct;
   if (patch.discountRupees !== undefined) set.discountRupees = patch.discountRupees;
+  if (patch.fixedPrices !== undefined) set.fixedPrices = patch.fixedPrices;
+  if (patch.packOffers !== undefined) set.packOffers = patch.packOffers;
   if (patch.packQty !== undefined) set.packQty = patch.packQty;
   if (patch.usageLimit !== undefined) set.usageLimit = patch.usageLimit;
   if (patch.expiresOn !== undefined) {
