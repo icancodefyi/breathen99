@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 
 /**
@@ -39,15 +40,31 @@ const attributionSchema = z.object({
   utmCampaign: z.string().max(60).nullable(),
 });
 
-export function encodeAttribution(a: Attribution): string {
-  return encodeURIComponent(JSON.stringify(a));
+/** The key that signs the cookie. Derived from the admin session secret, so no extra setting is needed. */
+function macFor(body: string, secret: string): Buffer {
+  const key = createHmac('sha256', secret).update('brx-attribution').digest();
+  return createHmac('sha256', key).update(body).digest();
 }
 
-/** Reads the cookie back. Anything malformed is treated as no attribution. */
-export function decodeAttribution(raw: string | undefined): Attribution | null {
-  if (!raw) return null;
+/**
+ * Writes the cookie as body.signature. The signature stops a visitor from typing in a creator's name
+ * to send their own order to that creator.
+ */
+export function encodeAttribution(a: Attribution, secret: string): string {
+  const body = Buffer.from(JSON.stringify(a)).toString('base64url');
+  return encodeURIComponent(`${body}.${macFor(body, secret).toString('base64url')}`);
+}
+
+/** Reads the cookie back. Anything unsigned, tampered with or malformed is treated as no attribution. */
+export function decodeAttribution(raw: string | undefined, secret: string): Attribution | null {
+  if (!raw || !secret) return null;
   try {
-    const parsed = attributionSchema.safeParse(JSON.parse(decodeURIComponent(raw)));
+    const [body, sig, extra] = decodeURIComponent(raw).split('.');
+    if (!body || !sig || extra !== undefined) return null;
+    const expected = macFor(body, secret);
+    const given = Buffer.from(sig, 'base64url');
+    if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
+    const parsed = attributionSchema.safeParse(JSON.parse(Buffer.from(body, 'base64url').toString('utf8')));
     return parsed.success ? parsed.data : null;
   } catch {
     return null;

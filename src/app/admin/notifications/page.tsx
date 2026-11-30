@@ -1,5 +1,6 @@
 import PageHead from '@/components/admin/PageHead';
 import NotificationRecipients from '@/components/admin/NotificationRecipients';
+import EmailCheck from '@/components/admin/EmailCheck';
 import { Card } from '@/components/ui/Surface';
 import { H3 } from '@/components/ui/Type';
 import { requireAdminPage } from '@/server/services/admin-auth';
@@ -20,6 +21,7 @@ export default async function AdminNotificationsPage() {
       <Card>
         <H3 className="mb-5">Who receives alerts</H3>
         <NotificationRecipients initial={emails} />
+        <EmailCheck defaultTo={emails[0] ?? ''} />
       </Card>
     </main>
   );

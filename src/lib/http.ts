@@ -25,9 +25,18 @@ export async function parseBody<T>(req: Request, schema: ZodType<T>): Promise<T>
   return schema.parse(raw);
 }
 
+/**
+ * The visitor's address for rate limits. A proxy appends the address it saw to x-forwarded-for, so the
+ * rightmost entry is the trustworthy one; the leftmost is whatever the visitor typed in.
+ */
 export function clientIp(req: Request): string {
   const fwd = req.headers.get('x-forwarded-for');
-  return fwd?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown';
+  const last = fwd
+    ?.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .at(-1);
+  return last || req.headers.get('x-real-ip') || 'unknown';
 }
 
 /** Maps known errors to safe responses; never leaks internals. */

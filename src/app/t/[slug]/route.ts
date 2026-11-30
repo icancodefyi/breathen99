@@ -3,6 +3,7 @@ import { ATTRIBUTION_COOKIE, ATTRIBUTION_MAX_AGE, encodeAttribution } from '@/li
 import { trackingSlugParamSchema } from '@/lib/validation/admin';
 import { findActiveTrackingLink, recordTrackingVisit } from '@/server/services/tracking';
 import { publicOrigin } from '@/lib/public-origin';
+import { getServerEnv } from '@/lib/env';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -31,13 +32,16 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string }>
   out.headers.set('Cache-Control', 'no-store');
   out.cookies.set(
     ATTRIBUTION_COOKIE,
-    encodeAttribution({
-      creatorSlug: null,
-      trackingSlug: link.slug,
-      utmSource: link.utmSource,
-      utmMedium: link.utmMedium,
-      utmCampaign: link.utmCampaign,
-    }),
+    encodeAttribution(
+      {
+        creatorSlug: null,
+        trackingSlug: link.slug,
+        utmSource: link.utmSource,
+        utmMedium: link.utmMedium,
+        utmCampaign: link.utmCampaign,
+      },
+      getServerEnv().ADMIN_SESSION_SECRET ?? '',
+    ),
     {
       httpOnly: true,
       sameSite: 'lax',

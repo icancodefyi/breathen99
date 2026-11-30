@@ -3,6 +3,7 @@ import { ATTRIBUTION_COOKIE, ATTRIBUTION_MAX_AGE, encodeAttribution, utmFromPara
 import { findValidCoupon } from '@/server/services/coupons';
 import { findActiveCreator, recordVisit } from '@/server/services/creators';
 import { publicOrigin } from '@/lib/public-origin';
+import { getServerEnv } from '@/lib/env';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -36,12 +37,16 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string }>
   if (coupon && creator.destination !== 'home') dest.searchParams.set('coupon', coupon.code);
 
   const res = noStore(NextResponse.redirect(dest, { status: 302 }));
-  res.cookies.set(ATTRIBUTION_COOKIE, encodeAttribution({ creatorSlug: creator.slug, ...utm }), {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: (process.env.NEXT_PUBLIC_SITE_URL ?? '').startsWith('https://'),
-    path: '/',
-    maxAge: ATTRIBUTION_MAX_AGE,
-  });
+  res.cookies.set(
+    ATTRIBUTION_COOKIE,
+    encodeAttribution({ creatorSlug: creator.slug, ...utm }, getServerEnv().ADMIN_SESSION_SECRET ?? ''),
+    {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: (process.env.NEXT_PUBLIC_SITE_URL ?? '').startsWith('https://'),
+      path: '/',
+      maxAge: ATTRIBUTION_MAX_AGE,
+    },
+  );
   return res;
 }

@@ -28,14 +28,27 @@ describe('utmFromParams', () => {
 
 describe('attribution cookie', () => {
   const attr = { creatorSlug: 'riya', utmSource: 'instagram', utmMedium: 'story', utmCampaign: null };
+  const secret = 'x'.repeat(40);
 
-  it('round-trips', () => {
-    expect(decodeAttribution(encodeAttribution(attr))).toEqual(attr);
+  it('round-trips with the right secret', () => {
+    expect(decodeAttribution(encodeAttribution(attr, secret), secret)).toEqual(attr);
+  });
+
+  it('rejects a cookie signed with another secret', () => {
+    expect(decodeAttribution(encodeAttribution(attr, 'y'.repeat(40)), secret)).toBeNull();
+  });
+
+  it('rejects a forged creator name typed in by the visitor', () => {
+    const forged = encodeURIComponent(
+      `${Buffer.from(JSON.stringify({ ...attr, creatorSlug: 'someone-else' })).toString('base64url')}.abc`,
+    );
+    expect(decodeAttribution(forged, secret)).toBeNull();
   });
 
   it('treats missing or tampered values as no attribution', () => {
-    expect(decodeAttribution(undefined)).toBeNull();
-    expect(decodeAttribution('not-json')).toBeNull();
-    expect(decodeAttribution(encodeURIComponent('{"creatorSlug":5}'))).toBeNull();
+    expect(decodeAttribution(undefined, secret)).toBeNull();
+    expect(decodeAttribution('not-json', secret)).toBeNull();
+    expect(decodeAttribution(encodeURIComponent('{"creatorSlug":5}'), secret)).toBeNull();
+    expect(decodeAttribution(encodeAttribution(attr, secret), '')).toBeNull();
   });
 });

@@ -50,7 +50,10 @@ export const businessSchema = z.object({
     address: trimmed(10, 300, 'Please enter the billing address'),
     city: trimmed(2, 80, 'Please enter the billing city'),
     state: z.enum(INDIAN_STATES, { message: 'Please select the billing state' }),
-    pin: z.string().trim().regex(/^\d{6}$/, 'Enter a valid 6-digit PIN for billing'),
+    pin: z
+      .string()
+      .trim()
+      .regex(/^\d{6}$/, 'Enter a valid 6-digit PIN for billing'),
   }),
 });
 
