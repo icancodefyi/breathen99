@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { couponDiscountLabel, fixedPricesLabel, packOffersLabel } from '@/lib/pricing';
 import PageHead from '@/components/admin/PageHead';
 import { CouponForm, CouponToggle } from '@/components/admin/CouponAdmin';
+import DeleteButton from '@/components/admin/DeleteButton';
 import { day } from '@/components/admin/format';
 import { requireAdminPage } from '@/server/services/admin-auth';
 import { listCouponsWithStatus } from '@/server/services/coupons';
@@ -81,7 +82,13 @@ export default async function AdminCouponsPage() {
                     <span className={`${BADGE} ${badgeTone(statusClass(c.status))}`}>{c.status}</span>
                   </td>
                   <td>
-                    <CouponToggle code={c.code} active={c.active} />
+                    <div className="flex flex-wrap gap-2">
+                      <CouponToggle code={c.code} active={c.active} />
+                      <DeleteButton
+                        url={`/api/admin/coupons/${encodeURIComponent(c.code)}`}
+                        what={`coupon ${c.code}`}
+                      />
+                    </div>
                   </td>
                 </tr>
               ))}

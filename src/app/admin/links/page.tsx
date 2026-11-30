@@ -1,5 +1,6 @@
 import PageHead from '@/components/admin/PageHead';
 import { CopyButton, TrackingLinkForm, TrackingLinkToggle } from '@/components/admin/TrackingLinkAdmin';
+import DeleteButton from '@/components/admin/DeleteButton';
 import { inr } from '@/components/admin/format';
 import { Card } from '@/components/ui/Surface';
 import { Table, Th, Td, Empty } from '@/components/ui/Table';
@@ -77,6 +78,7 @@ export default async function AdminLinksPage() {
                     <div className="flex flex-wrap gap-2">
                       <CopyButton url={url} label="Copy link" />
                       <TrackingLinkToggle slug={l.slug} active={l.active} />
+                      <DeleteButton url={`/api/admin/links/${l.slug}`} what={`link ${l.slug}`} />
                     </div>
                   </Td>
                 </tr>

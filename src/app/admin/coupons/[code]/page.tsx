@@ -3,6 +3,7 @@ import { couponDiscountLabel, fixedPricesLabel, packOffersLabel } from '@/lib/pr
 import { notFound } from 'next/navigation';
 import PageHead from '@/components/admin/PageHead';
 import { CouponEditForm, CouponToggle } from '@/components/admin/CouponAdmin';
+import DeleteButton from '@/components/admin/DeleteButton';
 import { day, when } from '@/components/admin/format';
 import { couponCodeParamSchema } from '@/lib/validation/admin';
 import { couponPackLabel } from '@/lib/coupon-pack';
@@ -100,8 +101,13 @@ export default async function AdminCouponPage({ params }: { params: Promise<{ co
               )}
             </dd>
           </dl>
-          <p style={{ marginTop: 16 }}>
+          <p style={{ marginTop: 16 }} className="flex flex-wrap gap-2">
             <CouponToggle code={c.code} active={c.active} />
+            <DeleteButton
+              url={`/api/admin/coupons/${encodeURIComponent(c.code)}`}
+              what={`coupon ${c.code}`}
+              redirectTo="/admin/coupons"
+            />
           </p>
         </section>
       </div>

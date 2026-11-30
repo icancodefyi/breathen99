@@ -137,6 +137,12 @@ export async function updateCoupon(code: string, patch: CouponPatch) {
   if (!res.matchedCount) throw new HttpError(404, 'Coupon not found.');
 }
 
+/** Deletes a coupon. Past orders keep the code they used, so their records stay complete. */
+export async function deleteCoupon(code: string) {
+  const res = await (await couponsCol()).deleteOne({ code });
+  if (!res.deletedCount) throw new HttpError(404, 'Coupon not found.');
+}
+
 export type CouponStatus = 'Off' | 'Expired' | 'Used up' | 'Active';
 
 export function couponStatus(c: Pick<CouponDoc, 'active' | 'expiresAt' | 'usageLimit' | 'usedCount'>, now: number) {

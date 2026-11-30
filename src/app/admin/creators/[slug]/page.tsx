@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PageHead from '@/components/admin/PageHead';
 import { CreatorEditForm, CreatorLink } from '@/components/admin/CreatorAdmin';
+import DeleteButton from '@/components/admin/DeleteButton';
 import { day, inr, pct, sourceLabel, when } from '@/components/admin/format';
 import { creatorSlugParamSchema } from '@/lib/validation/admin';
 import { publicEnv } from '@/lib/env';
@@ -74,6 +75,13 @@ export default async function AdminCreatorPage({ params }: { params: Promise<{ s
         <section className="mb-4 rounded-(--radius-card) bg-surface p-[clamp(22px,3vw,36px)]">
           <h2 className="mb-5 mt-0 text-h3 font-medium tracking-[-0.025em] text-ink">Creator details</h2>
           <CreatorEditForm slug={c.slug} name={c.name} active={c.active} />
+          <div style={{ marginTop: 16 }}>
+            <DeleteButton
+              url={`/api/admin/creators/${c.slug}`}
+              what={`creator ${c.name}`}
+              redirectTo="/admin/creators"
+            />
+          </div>
           <dl
             className="m-0 grid grid-cols-[150px_1fr] gap-x-4 gap-y-3 text-body [&_dt]:font-normal [&_dt]:text-ink-3 [&_dd]:m-0 [&_dd]:break-words"
             style={{ marginTop: 16 }}

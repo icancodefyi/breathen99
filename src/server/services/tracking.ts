@@ -77,6 +77,12 @@ export async function updateTrackingLink(slug: string, patch: { active?: boolean
   if (!res.matchedCount) throw new HttpError(404, 'Link not found.');
 }
 
+/** Deletes a tracking link. Its past visits and orders stay in the records. */
+export async function deleteTrackingLink(slug: string) {
+  const res = await (await trackingLinksCol()).deleteOne({ slug });
+  if (!res.deletedCount) throw new HttpError(404, 'Link not found.');
+}
+
 export async function findActiveTrackingLink(slug: string): Promise<TrackingLinkDoc | null> {
   return (await trackingLinksCol()).findOne({ slug, active: true });
 }

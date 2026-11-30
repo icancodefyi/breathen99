@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import PageHead from '@/components/admin/PageHead';
 import { CreatorForm } from '@/components/admin/CreatorAdmin';
+import DeleteButton from '@/components/admin/DeleteButton';
 import { inr, pct } from '@/components/admin/format';
 import { requireAdminPage } from '@/server/services/admin-auth';
 import { listCreators } from '@/server/services/creators';
@@ -72,6 +73,9 @@ export default async function AdminCreatorsPage() {
                         Coupon: {c.couponStatus}
                       </div>
                     )}
+                    <div style={{ marginTop: 8 }}>
+                      <DeleteButton url={`/api/admin/creators/${c.slug}`} what={`creator ${c.name}`} />
+                    </div>
                   </td>
                 </tr>
               ))}

@@ -74,6 +74,14 @@ export async function listCreators(): Promise<CreatorRow[]> {
   });
 }
 
+/** Deletes a creator and their coupon. Past visits and orders stay in the records, under the creator's link name. */
+export async function deleteCreator(slug: string) {
+  const creator = await getCreator(slug);
+  if (!creator) throw new HttpError(404, 'Creator not found.');
+  await (await couponsCol()).deleteOne({ code: creator.couponCode, creatorSlug: slug });
+  await (await creatorsCol()).deleteOne({ slug });
+}
+
 export async function getCreator(slug: string): Promise<CreatorDoc | null> {
   return (await creatorsCol()).findOne({ slug });
 }
