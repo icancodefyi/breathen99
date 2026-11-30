@@ -2,11 +2,14 @@ import 'server-only';
 import { couponsCol } from '@/server/models/collections';
 import type { CouponDoc } from '@/server/models/types';
 import { HttpError } from '@/lib/http';
+import { type CouponPackQty } from '@/lib/coupon-pack';
 
 export interface ValidCoupon {
   code: string;
   discountPct: number;
   creatorSlug: string | null;
+  /** The pack the coupon is limited to, or null for every pack. */
+  packQty: CouponPackQty;
 }
 
 /** Returns the coupon if it can be used right now, otherwise null. */
@@ -16,7 +19,12 @@ export async function findValidCoupon(code: string): Promise<ValidCoupon | null>
   if (!c || !c.active) return null;
   if (c.expiresAt && c.expiresAt.getTime() < Date.now()) return null;
   if (c.usageLimit != null && c.usedCount >= c.usageLimit) return null;
-  return { code: c.code, discountPct: c.discountPct, creatorSlug: c.creatorSlug ?? null };
+  return {
+    code: c.code,
+    discountPct: c.discountPct,
+    creatorSlug: c.creatorSlug ?? null,
+    packQty: c.packQty ?? null,
+  };
 }
 
 /** Counted once per paid order (see markOrderPaid). */
@@ -41,6 +49,8 @@ export interface CouponInput {
   usageLimit: number | null;
   expiresOn: string | null;
   creatorSlug?: string | null;
+  /** Pack size the coupon is limited to, or null for every pack. */
+  packQty?: CouponPackQty;
 }
 
 export async function createCoupon(input: CouponInput) {
@@ -53,6 +63,7 @@ export async function createCoupon(input: CouponInput) {
       code: input.code,
       name: input.name?.trim() || input.code,
       discountPct: input.discountPct,
+      packQty: input.packQty ?? null,
       active: true,
       usageLimit: input.usageLimit,
       expiresAt,
@@ -71,6 +82,7 @@ export interface CouponPatch {
   active?: boolean;
   name?: string;
   discountPct?: number;
+  packQty?: CouponPackQty;
   usageLimit?: number | null;
   /** null = never expires. Leave undefined to keep the current expiry. */
   expiresOn?: string | null;
@@ -83,6 +95,7 @@ export async function updateCoupon(code: string, patch: CouponPatch) {
   if (patch.active !== undefined) set.active = patch.active;
   if (patch.name !== undefined) set.name = patch.name;
   if (patch.discountPct !== undefined) set.discountPct = patch.discountPct;
+  if (patch.packQty !== undefined) set.packQty = patch.packQty;
   if (patch.usageLimit !== undefined) set.usageLimit = patch.usageLimit;
   if (patch.expiresOn !== undefined) {
     const expiresAt = expiryFromDate(patch.expiresOn);

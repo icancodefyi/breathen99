@@ -4,15 +4,40 @@ import { useRouter } from 'next/navigation';
 import { send, todayIst } from './api';
 import { CONTROL } from '@/components/ui/controls';
 import { useToast } from '@/components/ui/Toast';
+import { COUPON_PACK_CHOICES, couponPackLabel } from '@/lib/coupon-pack';
 
 export interface CouponFields {
   code: string;
   name: string;
   discountPct: number;
+  /** Pack the coupon works on, or null for every pack. */
+  packQty?: number | null;
   usageLimit: number | null;
   /** YYYY-MM-DD in India, or null for never. */
   expiresOn: string | null;
   active: boolean;
+}
+
+/** Dropdown for which pack a general coupon works on. The value is '' for every pack, or the pack size. */
+export function CouponPackSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
+      Works on
+      <select className={CONTROL} value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">All packs</option>
+        {COUPON_PACK_CHOICES.map((q) => (
+          <option key={q} value={String(q)}>
+            {couponPackLabel(q)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/** Turns the dropdown value into what the server expects: a pack size, or null for every pack. */
+function packFromSelect(value: string): number | null {
+  return value ? Number(value) : null;
 }
 
 /** Shared inputs for discount, usage limit and expiry. */
@@ -69,6 +94,7 @@ export function CouponForm() {
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [pct, setPct] = useState('10');
+  const [pack, setPack] = useState('');
   const [limit, setLimit] = useState('');
   const [expires, setExpires] = useState('');
   const [busy, setBusy] = useState(false);
@@ -83,6 +109,7 @@ export function CouponForm() {
         code,
         name: name.trim() || undefined,
         discountPct: Number(pct),
+        packQty: packFromSelect(pack),
         usageLimit: limit ? Number(limit) : null,
         expiresOn: expires || null,
       });
@@ -121,6 +148,7 @@ export function CouponForm() {
           required
         />
       </label>
+      <CouponPackSelect value={pack} onChange={setPack} />
       <CouponFieldInputs
         pct={pct}
         setPct={setPct}
@@ -155,6 +183,7 @@ export function CouponEditForm({ coupon }: { coupon: CouponFields }) {
   const toast = useToast();
   const [name, setName] = useState(coupon.name);
   const [pct, setPct] = useState(String(coupon.discountPct));
+  const [pack, setPack] = useState(coupon.packQty == null ? '' : String(coupon.packQty));
   const [limit, setLimit] = useState(coupon.usageLimit == null ? '' : String(coupon.usageLimit));
   const [expires, setExpires] = useState(coupon.expiresOn ?? '');
   const [busy, setBusy] = useState(false);
@@ -168,6 +197,7 @@ export function CouponEditForm({ coupon }: { coupon: CouponFields }) {
       await send(`/api/admin/coupons/${encodeURIComponent(coupon.code)}`, 'PATCH', {
         name: name.trim() || coupon.code,
         discountPct: Number(pct),
+        packQty: packFromSelect(pack),
         usageLimit: limit ? Number(limit) : null,
         expiresOn: expires || null,
       });
@@ -187,6 +217,7 @@ export function CouponEditForm({ coupon }: { coupon: CouponFields }) {
         Name
         <input className={CONTROL} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
       </label>
+      <CouponPackSelect value={pack} onChange={setPack} />
       <CouponFieldInputs
         pct={pct}
         setPct={setPct}

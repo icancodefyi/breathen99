@@ -4,6 +4,7 @@ import PageHead from '@/components/admin/PageHead';
 import { CouponEditForm, CouponToggle } from '@/components/admin/CouponAdmin';
 import { day, when } from '@/components/admin/format';
 import { couponCodeParamSchema } from '@/lib/validation/admin';
+import { couponPackLabel } from '@/lib/coupon-pack';
 import { requireAdminPage } from '@/server/services/admin-auth';
 import { getCouponWithStatus } from '@/server/services/coupons';
 import { BADGE, badgeTone } from '@/components/ui/Badge';
@@ -54,6 +55,7 @@ export default async function AdminCouponPage({ params }: { params: Promise<{ co
               code: c.code,
               name: c.name || c.code,
               discountPct: c.discountPct,
+              packQty: c.packQty ?? null,
               usageLimit: c.usageLimit ?? null,
               expiresOn: ist(c.expiresAt),
               active: c.active,
@@ -74,6 +76,8 @@ export default async function AdminCouponPage({ params }: { params: Promise<{ co
             </dd>
             <dt>Discount</dt>
             <dd>{c.discountPct}%</dd>
+            <dt>Works on</dt>
+            <dd>{c.creatorSlug ? 'All packs' : couponPackLabel(c.packQty)}</dd>
             <dt>Expires</dt>
             <dd>{c.expiresAt ? when(c.expiresAt) : 'Never'}</dd>
             <dt>Type</dt>

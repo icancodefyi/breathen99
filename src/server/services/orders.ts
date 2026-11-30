@@ -8,6 +8,7 @@ import { HttpError } from '@/lib/http';
 import type { CreateOrderInput } from '@/lib/validation/order';
 import type { Attribution } from '@/lib/attribution';
 import { findValidCoupon, recordCouponUse } from './coupons';
+import { couponAppliesToPack, couponPackLabel } from '@/lib/coupon-pack';
 import { ensureInvoice } from './invoices';
 import { createRazorpayOrder, getRazorpayConfig } from './razorpay';
 
@@ -22,6 +23,13 @@ export async function createOrder(input: CreateOrderInput, source: Attribution |
   if (input.couponCode) {
     const coupon = await findValidCoupon(input.couponCode);
     if (!coupon) throw new HttpError(400, 'This coupon is invalid or expired.', 'invalid_coupon');
+    if (!couponAppliesToPack(coupon.packQty, input.qty)) {
+      throw new HttpError(
+        400,
+        `This code works only on the ${couponPackLabel(coupon.packQty)}. Choose that pack to use it.`,
+        'coupon_wrong_pack',
+      );
+    }
     couponCode = coupon.code;
     couponPct = coupon.discountPct;
     couponCreator = coupon.creatorSlug;

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { FULFILMENT_STATUSES } from '@/server/models/types';
+import { PACK_QTYS } from '@/config/pricing';
 
 export const loginSchema = z.object({ password: z.string().min(1).max(200) });
 
@@ -35,11 +36,19 @@ const expiresOn = z
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick a valid date')
   .nullable();
 
+/** Which pack a coupon works on: one of the pack sizes, or null for every pack. */
+const couponPackQty = z
+  .number()
+  .int()
+  .refine((q) => (PACK_QTYS as readonly number[]).includes(q), 'Pick a pack')
+  .nullable();
+
 /** A coupon created in the admin panel. Expiry is a calendar date in India, end of that day. */
 export const couponCreateSchema = z.object({
   code: couponCode,
   name: couponName,
   discountPct: discount,
+  packQty: couponPackQty.optional().default(null),
   usageLimit,
   expiresOn,
 });
@@ -50,6 +59,7 @@ export const couponUpdateSchema = z
     active: z.boolean().optional(),
     name: z.string().trim().min(1).max(80).optional(),
     discountPct: discount.optional(),
+    packQty: couponPackQty.optional(),
     usageLimit,
     expiresOn,
   })

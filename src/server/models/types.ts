@@ -56,6 +56,8 @@ export interface CouponDoc {
   /** A name for the admin list, e.g. "Summer sale" or "Riya – Instagram". */
   name?: string | null;
   discountPct: number;
+  /** Which pack the coupon works on: a pack size (1, 2, 3 or 6), or null for every pack. Missing on older coupons (= every pack). */
+  packQty?: number | null;
   active: boolean;
   expiresAt?: Date | null;
   usageLimit?: number | null;

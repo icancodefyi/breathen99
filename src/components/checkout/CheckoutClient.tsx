@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { siteConfig } from '@/config/site';
 import { INDIAN_STATES } from '@/config/states';
 import { calcPrices, type PriceTable } from '@/lib/pricing';
+import { couponAppliesToPack, couponPackLabel } from '@/lib/coupon-pack';
 import { businessSchema, customerSchema } from '@/lib/validation/order';
 import Field, { CONTROL } from '@/components/ui/Field';
 import { Tm } from '@/components/ui/Tm';
@@ -104,7 +105,9 @@ function Chevron() {
   );
 }
 
-export type LinkCoupon = { code: string; pct: number };
+export type LinkCoupon = { code: string; pct: number; packQty?: number | null };
+
+type AppliedCoupon = { code: string; pct: number; packQty: number | null };
 
 export default function CheckoutClient({
   initialCoupon = null,
@@ -132,7 +135,9 @@ export default function CheckoutClient({
   const fromLink = Boolean(initialCouponInput);
   const [couponOpen, setCouponOpen] = useState(fromLink);
   const [couponInput, setCouponInput] = useState(initialCouponInput ?? '');
-  const [coupon, setCoupon] = useState<{ code: string; pct: number } | null>(initialCoupon ?? null);
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(
+    initialCoupon ? { code: initialCoupon.code, pct: initialCoupon.pct, packQty: initialCoupon.packQty ?? null } : null,
+  );
   const [couponMsg, setCouponMsg] = useState(fromLink && !initialCoupon ? 'This code is invalid or has expired.' : '');
   const [couponChecking, setCouponChecking] = useState(false);
 
@@ -168,7 +173,9 @@ export default function CheckoutClient({
   // payment window does not leave a pile of half-created orders behind.
   const orderRef = useRef<{ key: string; order: CreatedOrder } | null>(null);
 
-  const price = calcPrices(table, qty, coupon?.pct ?? 0);
+  // A code limited to one pack only discounts that pack. Switching packs keeps the code but pauses it.
+  const couponUsable = Boolean(coupon && couponAppliesToPack(coupon.packQty, qty));
+  const price = calcPrices(table, qty, couponUsable && coupon ? coupon.pct : 0);
   // MRP is the reference price, set per pack in the admin. The discount is the gap to the offer price.
   const mrpTotal = price.mrpTotal;
   const discountAmt = Math.max(0, mrpTotal - price.packPrice);
@@ -211,11 +218,12 @@ export default function CheckoutClient({
     setCouponChecking(true);
     setCouponMsg('');
     try {
-      const data = await api<{ valid: boolean; discountPct?: number; message?: string }>('/api/coupons/validate', {
-        code,
-      });
+      const data = await api<{ valid: boolean; discountPct?: number; packQty?: number | null; message?: string }>(
+        '/api/coupons/validate',
+        { code },
+      );
       if (data.valid && data.discountPct) {
-        setCoupon({ code, pct: data.discountPct });
+        setCoupon({ code, pct: data.discountPct, packQty: data.packQty ?? null });
       } else {
         setCouponMsg(data.message || 'This code is invalid or has expired.');
       }
@@ -264,7 +272,7 @@ export default function CheckoutClient({
       const payload = {
         customer: customerData,
         qty,
-        couponCode: coupon?.code,
+        couponCode: couponUsable && coupon ? coupon.code : undefined,
         ...(isBusiness ? { business: bizPayload() } : {}),
       };
       const key = JSON.stringify(payload);
@@ -708,18 +716,31 @@ export default function CheckoutClient({
                   <span className="ml-auto text-caption text-ink-3">Optional</span>
                 </div>
                 {coupon ? (
-                  <div className="inline-flex items-center gap-2.5 rounded-(--radius-pill) border border-success-line bg-success-bg py-2.5 pl-4 pr-2.5 text-small text-success">
-                    <span>
-                      <strong>{coupon.code}</strong> · {coupon.pct}% off applied
-                    </span>
-                    <button
-                      type="button"
-                      onClick={removeCoupon}
-                      className="cursor-pointer rounded-(--radius-pill) border border-success-line bg-white px-3 py-1.5 font-sans text-caption text-success"
+                  <>
+                    <div
+                      className={`inline-flex items-center gap-2.5 rounded-(--radius-pill) border py-2.5 pl-4 pr-2.5 text-small ${couponUsable ? 'border-success-line bg-success-bg text-success' : 'border-line-strong bg-white text-ink-2'}`}
                     >
-                      Remove
-                    </button>
-                  </div>
+                      <span>
+                        <strong>{coupon.code}</strong>{' '}
+                        {couponUsable
+                          ? `· ${coupon.pct}% off applied`
+                          : `· only for ${couponPackLabel(coupon.packQty)}`}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={removeCoupon}
+                        className={`cursor-pointer rounded-(--radius-pill) border bg-white px-3 py-1.5 font-sans text-caption ${couponUsable ? 'border-success-line text-success' : 'border-line-strong text-ink'}`}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                    {!couponUsable && (
+                      <p className="mb-0 mt-3 text-caption text-ink-3">
+                        This code works only on the {couponPackLabel(coupon.packQty)}. Choose it above to use the
+                        discount.
+                      </p>
+                    )}
+                  </>
                 ) : couponOpen ? (
                   <>
                     <div className="flex gap-2.5 max-[560px]:flex-col">
@@ -824,7 +845,7 @@ export default function CheckoutClient({
                       <b>−{inr(discountAmt)}</b>
                     </li>
                   )}
-                  {coupon && price.couponAmt > 0 && (
+                  {couponUsable && coupon && price.couponAmt > 0 && (
                     <li
                       className={`flex justify-between gap-4 text-body text-white/70 [&_b]:font-normal [&_b]:text-white [&_b]:text-success-soft`}
                     >

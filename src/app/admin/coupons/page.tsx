@@ -5,6 +5,7 @@ import { day } from '@/components/admin/format';
 import { requireAdminPage } from '@/server/services/admin-auth';
 import { listCouponsWithStatus } from '@/server/services/coupons';
 import { BADGE, badgeTone } from '@/components/ui/Badge';
+import { couponPackLabel } from '@/lib/coupon-pack';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,7 +63,10 @@ export default async function AdminCouponsPage() {
                       <span className="text-caption text-ink-3">General</span>
                     )}
                   </td>
-                  <td>{c.discountPct}%</td>
+                  <td>
+                    {c.discountPct}%
+                    {!c.creatorSlug && <div className="text-caption text-ink-3">{couponPackLabel(c.packQty)}</div>}
+                  </td>
                   <td className="text-right">
                     {c.usedCount}
                     {c.usageLimit != null ? ` / ${c.usageLimit}` : ''}
