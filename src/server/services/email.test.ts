@@ -39,12 +39,17 @@ describe('email service (Gmail SMTP)', () => {
     );
   });
 
-  it('sends as the Gmail account by default, or as EMAIL_FROM when set', async () => {
+  it('always sends as the signed-in Gmail account, ignoring EMAIL_FROM', async () => {
+    env.EMAIL_FROM = 'breathEN Orders <info@breathen99.com>';
     await sendEmail(msg);
     expect(sendMail.mock.calls[0][0].from).toBe('breathEN <orders@breathen99.com>');
-    env.EMAIL_FROM = 'breathEN Orders <orders@breathen99.com>';
+  });
+
+  it('sends replies to the store inbox unless a reply address is given', async () => {
     await sendEmail(msg);
-    expect(sendMail.mock.calls[1][0].from).toBe('breathEN Orders <orders@breathen99.com>');
+    expect(sendMail.mock.calls[0][0].replyTo).toBe('info@breathen99.com');
+    await sendEmail({ ...msg, replyTo: 'customer@example.com' });
+    expect(sendMail.mock.calls[1][0].replyTo).toBe('customer@example.com');
   });
 
   it('passes recipients, subject, html and text through', async () => {

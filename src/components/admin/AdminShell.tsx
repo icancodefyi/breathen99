@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import LogoutButton from './LogoutButton';
+import type { AdminRole } from '@/lib/admin-session';
 
 const NAV = [
   { href: '/admin', label: 'Overview' },
@@ -18,10 +19,12 @@ const LINK =
   'flex items-center rounded-(--radius-pill) px-4 py-3 text-[0.95rem] font-medium tracking-[-0.005em] text-ink-2 no-underline transition-[background-color,color] duration-300 ease-[var(--ease-out)] hover:bg-surface hover:text-ink aria-[current=page]:bg-ink aria-[current=page]:text-white';
 
 /** The signed-in admin frame: a sidebar on desktop, a slide-over menu on phones. */
-export default function AdminShell({ children }: { children: React.ReactNode }) {
+export default function AdminShell({ children, role = 'admin' }: { children: React.ReactNode; role?: AdminRole }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const isActive = (href: string) => (href === '/admin' ? pathname === '/admin' : pathname.startsWith(href));
+  // The order manager can change orders only. Every other page is shown, but nothing on it can be used.
+  const readOnly = role === 'orders' && !pathname.startsWith('/admin/orders');
 
   return (
     <div className="min-h-screen bg-bg font-sans text-ink max-[900px]:block min-[901px]:grid min-[901px]:grid-cols-[248px_minmax(0,1fr)]">
@@ -38,7 +41,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           <span className="text-[1.5rem] font-medium leading-none tracking-[-0.045em]">
             breath<b className="font-medium text-red">EN</b>
           </span>
-          <small className="text-[0.72rem] font-medium uppercase tracking-[0.16em] text-ink-3">Admin</small>
+          <small className="text-[0.72rem] font-medium uppercase tracking-[0.16em] text-ink-3">
+            {role === 'orders' ? 'Order manager' : 'Admin'}
+          </small>
         </Link>
 
         <nav className="flex flex-col gap-1" aria-label="Admin sections">
@@ -59,7 +64,10 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           <Link href="/" target="_blank" rel="noopener" className={LINK}>
             View store ↗
           </Link>
-          <LogoutButton className="flex w-full cursor-pointer items-center rounded-(--radius-pill) border-0 bg-transparent px-4 py-3 text-left font-sans text-[0.95rem] font-medium text-ink-3 transition-[background-color,color] duration-300 ease-[var(--ease-out)] hover:bg-surface hover:text-ink" />
+          <LogoutButton
+            loginPath={role === 'orders' ? '/admin/ordermanager' : '/admin/login'}
+            className="flex w-full cursor-pointer items-center rounded-(--radius-pill) border-0 bg-transparent px-4 py-3 text-left font-sans text-[0.95rem] font-medium text-ink-3 transition-[background-color,color] duration-300 ease-[var(--ease-out)] hover:bg-surface hover:text-ink"
+          />
         </div>
       </aside>
 
@@ -99,7 +107,22 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             breath<span className="text-red">EN</span> admin
           </span>
         </header>
-        {children}
+        {readOnly && (
+          <div
+            role="note"
+            className="border-b border-line bg-surface px-[clamp(20px,4vw,48px)] py-3 text-small text-ink-2"
+          >
+            <strong className="font-medium text-ink">View only.</strong> Your login can manage orders. Everything on
+            this page is read-only.
+          </div>
+        )}
+        {/* A disabled fieldset switches off every button, field and dropdown inside it at once. */}
+        <fieldset
+          disabled={readOnly}
+          className="m-0 min-w-0 border-0 p-0 disabled:[&_button]:pointer-events-none disabled:[&_button]:cursor-not-allowed disabled:[&_button]:opacity-45 disabled:[&_input]:cursor-not-allowed disabled:[&_input]:opacity-60 disabled:[&_select]:cursor-not-allowed disabled:[&_select]:opacity-60 disabled:[&_textarea]:cursor-not-allowed disabled:[&_textarea]:opacity-60"
+        >
+          {children}
+        </fieldset>
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 /** Admin only: confirm unpaid orders that Razorpay shows as captured. */
 export async function POST(req: Request) {
   try {
-    await requireAdminApi(req);
+    await requireAdminApi(req, 'orders');
     return json(await syncPendingPayments());
   } catch (err) {
     return handleError(err);

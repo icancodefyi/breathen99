@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 
 export async function PATCH(req: Request, ctx: { params: Promise<{ publicId: string }> }) {
   try {
-    await requireAdminApi(req);
+    await requireAdminApi(req, 'orders');
     const { publicId } = await ctx.params;
     if (!orderPublicIdSchema.safeParse(publicId).success) throw new HttpError(404, 'Order not found.');
 

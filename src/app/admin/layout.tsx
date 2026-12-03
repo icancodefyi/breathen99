@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import AdminShell from '@/components/admin/AdminShell';
 import { ToastProvider } from '@/components/ui/Toast';
-import { isAdminAuthenticated } from '@/server/services/admin-auth';
+import { getAdminRole } from '@/server/services/admin-auth';
 
 export const metadata: Metadata = {
   title: 'Admin — breathEN',
@@ -11,11 +11,11 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const authed = await isAdminAuthenticated();
-  if (authed)
+  const role = await getAdminRole();
+  if (role)
     return (
       <ToastProvider>
-        <AdminShell>{children}</AdminShell>
+        <AdminShell role={role}>{children}</AdminShell>
       </ToastProvider>
     );
 

@@ -17,6 +17,9 @@ const serverSchema = z.object({
   // Admin orders page. If unset, the admin area is disabled (fails closed).
   ADMIN_PASSWORD: optional(12),
   ADMIN_SESSION_SECRET: optional(32),
+  // A second login (/admin/ordermanager) that can manage orders and only view everything else.
+  // Optional: that login is switched off when this is unset. Use a different password from ADMIN_PASSWORD.
+  ORDERS_PASSWORD: optional(12),
 });
 
 const publicSchema = z.object({

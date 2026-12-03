@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
   try {
-    await requireAdminApi(req);
+    await requireAdminApi(req, 'orders');
     // Expire with the exact same attributes the cookie was set with (see sessionCookieOptions).
     (await cookies()).set(ADMIN_COOKIE, '', sessionCookieOptions(0));
     return json({ ok: true });

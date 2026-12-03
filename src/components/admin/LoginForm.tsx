@@ -3,7 +3,14 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CONTROL } from '@/components/ui/controls';
 
-export default function LoginForm() {
+/** The sign-in form. The admin login and the order manager login use the same form with different targets. */
+export default function LoginForm({
+  endpoint = '/api/admin/login',
+  redirectTo = '/admin',
+}: {
+  endpoint?: string;
+  redirectTo?: string;
+}) {
   const router = useRouter();
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -14,13 +21,13 @@ export default function LoginForm() {
     setBusy(true);
     setError('');
     try {
-      const res = await fetch('/api/admin/login', {
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password }),
       });
       if (res.ok) {
-        router.replace('/admin');
+        router.replace(redirectTo);
         router.refresh();
         return;
       }

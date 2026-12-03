@@ -1,5 +1,6 @@
+import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { createSessionToken, passwordMatches, verifySessionToken } from './admin-session';
+import { createSessionToken, passwordMatches, readSessionToken, verifySessionToken } from './admin-session';
 
 const SECRET = 'x'.repeat(40);
 const NOW = 1_800_000_000_000;
@@ -24,6 +25,34 @@ describe('session tokens', () => {
   });
   it('rejects oversized tokens', () => {
     expect(verifySessionToken('a'.repeat(600), SECRET, NOW)).toBe(false);
+  });
+});
+
+describe('session roles', () => {
+  it('defaults to admin and reads the role back', () => {
+    expect(readSessionToken(createSessionToken(SECRET, 60, NOW), SECRET, NOW)).toEqual({ role: 'admin' });
+    expect(readSessionToken(createSessionToken(SECRET, 60, NOW, 'orders'), SECRET, NOW)).toEqual({ role: 'orders' });
+  });
+  it('treats a token made before roles existed as an admin', () => {
+    const payload = Buffer.from(JSON.stringify({ exp: Math.floor(NOW / 1000) + 60 })).toString('base64url');
+    const sig = createSessionToken(SECRET, 60, NOW).split('.')[1];
+    const good = createHmac('sha256', SECRET).update(payload).digest('base64url');
+    expect(sig).toBeTruthy();
+    expect(readSessionToken(`${payload}.${good}`, SECRET, NOW)).toEqual({ role: 'admin' });
+  });
+  it('rejects a token with an unknown role', () => {
+    const payload = Buffer.from(JSON.stringify({ exp: Math.floor(NOW / 1000) + 60, role: 'root' })).toString(
+      'base64url',
+    );
+    const sig = createHmac('sha256', SECRET).update(payload).digest('base64url');
+    expect(readSessionToken(`${payload}.${sig}`, SECRET, NOW)).toBeNull();
+  });
+  it('rejects a role changed in the payload', () => {
+    const [, sig] = createSessionToken(SECRET, 60, NOW, 'orders').split('.');
+    const forged = Buffer.from(JSON.stringify({ exp: Math.floor(NOW / 1000) + 60, role: 'admin' })).toString(
+      'base64url',
+    );
+    expect(readSessionToken(`${forged}.${sig}`, SECRET, NOW)).toBeNull();
   });
 });
 

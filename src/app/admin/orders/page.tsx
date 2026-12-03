@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import SyncPaymentsButton from '@/components/admin/SyncPaymentsButton';
 import PageHead from '@/components/admin/PageHead';
 import { inr, when } from '@/components/admin/format';
 import { orderFiltersSchema } from '@/lib/validation/admin';
@@ -44,6 +45,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
         >
           Export CSV
         </a>
+        <SyncPaymentsButton />
       </PageHead>
 
       <form method="get" action="/admin/orders" className="mb-5 flex flex-wrap items-end gap-3.5">

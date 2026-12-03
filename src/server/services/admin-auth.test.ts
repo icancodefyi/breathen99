@@ -10,7 +10,11 @@ vi.mock('next/headers', () => ({
 }));
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }));
 vi.mock('@/lib/env', () => ({
-  getServerEnv: () => ({ ADMIN_PASSWORD: 'correct-horse-battery', ADMIN_SESSION_SECRET: SECRET }),
+  getServerEnv: () => ({
+    ADMIN_PASSWORD: 'correct-horse-battery',
+    ORDERS_PASSWORD: 'orders-horse-battery',
+    ADMIN_SESSION_SECRET: SECRET,
+  }),
   publicEnv: { NEXT_PUBLIC_SITE_URL: 'https://shop.test' },
 }));
 
@@ -39,11 +43,11 @@ describe('requireAdminApi', () => {
   });
 
   it('allows a signed-in GET with no Origin header', async () => {
-    await expect(requireAdminApi(req('GET'))).resolves.toBeUndefined();
+    await expect(requireAdminApi(req('GET'))).resolves.toBe('admin');
   });
 
   it('allows a signed-in PATCH from our own origin', async () => {
-    await expect(requireAdminApi(req('PATCH', { origin: 'https://shop.test' }))).resolves.toBeUndefined();
+    await expect(requireAdminApi(req('PATCH', { origin: 'https://shop.test' }))).resolves.toBe('admin');
   });
 
   it('blocks a signed-in PATCH from another origin (CSRF)', async () => {
@@ -52,5 +56,43 @@ describe('requireAdminApi', () => {
 
   it('blocks a signed-in PATCH with no Origin header', async () => {
     await expect(requireAdminApi(req('PATCH'))).rejects.toMatchObject({ status: 403 });
+  });
+});
+
+describe('order manager role', () => {
+  const own = { origin: 'https://shop.test' };
+  beforeEach(() => {
+    cookieValue = createSessionToken(SECRET, 3600, Date.now(), 'orders');
+  });
+
+  it('can read every admin area', async () => {
+    await expect(requireAdminApi(req('GET'))).resolves.toBe('orders');
+    await expect(requireAdminApi(req('GET'), 'admin')).resolves.toBe('orders');
+  });
+
+  it('can change orders', async () => {
+    await expect(requireAdminApi(req('PATCH', own), 'orders')).resolves.toBe('orders');
+    await expect(requireAdminApi(req('POST', own), 'orders')).resolves.toBe('orders');
+  });
+
+  it.each(['POST', 'PUT', 'PATCH', 'DELETE'])('cannot %s anything outside orders', async (method) => {
+    await expect(requireAdminApi(req(method, own))).rejects.toMatchObject({ status: 403, code: 'read_only' });
+    await expect(requireAdminApi(req(method, own), 'admin')).rejects.toMatchObject({ status: 403 });
+  });
+
+  it('still needs a valid session and a same-origin request to change orders', async () => {
+    await expect(requireAdminApi(req('PATCH', { origin: 'https://evil.test' }), 'orders')).rejects.toMatchObject({
+      status: 403,
+    });
+    cookieValue = undefined;
+    await expect(requireAdminApi(req('PATCH', own), 'orders')).rejects.toMatchObject({ status: 401 });
+  });
+
+  it('cannot be turned into an admin by editing the cookie', async () => {
+    const [payload, sig] = createSessionToken(SECRET, 3600, Date.now(), 'orders').split('.');
+    const body = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    const forged = Buffer.from(JSON.stringify({ ...body, role: 'admin' })).toString('base64url');
+    cookieValue = `${forged}.${sig}`;
+    await expect(requireAdminApi(req('GET'))).rejects.toMatchObject({ status: 401 });
   });
 });

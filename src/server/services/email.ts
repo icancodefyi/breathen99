@@ -39,19 +39,23 @@ function getTransport(user: string, pass: string): Transporter {
   return global._mailTransport;
 }
 
-/** Sends through Gmail SMTP. Throws on failure so callers can release their claim and retry. */
+/**
+ * Sends through Gmail SMTP. Throws on failure so callers can release their claim and retry.
+ * The mail always goes out as the Gmail account that signs in. A different From address (such as
+ * info@ when that mailbox is not set up in Gmail) gets rejected or junked, so replies go to the store
+ * inbox instead.
+ */
 export async function sendEmail(msg: EmailMessage): Promise<void> {
-  const { GMAIL_USER, GMAIL_APP_PASSWORD, EMAIL_FROM } = getServerEnv();
+  const { GMAIL_USER, GMAIL_APP_PASSWORD } = getServerEnv();
   if (!GMAIL_USER || !GMAIL_APP_PASSWORD) throw new Error('Email is not configured');
 
-  // Gmail only lets you send as the signed-in account or a verified "Send mail as" alias.
   await getTransport(GMAIL_USER, GMAIL_APP_PASSWORD).sendMail({
-    from: EMAIL_FROM || `${siteConfig.name} <${GMAIL_USER}>`,
+    from: `${siteConfig.name} <${GMAIL_USER}>`,
     to: msg.to,
     subject: msg.subject,
     html: msg.html,
     text: msg.text,
     attachments: msg.attachments,
-    replyTo: msg.replyTo,
+    replyTo: msg.replyTo ?? siteConfig.contact.email,
   });
 }

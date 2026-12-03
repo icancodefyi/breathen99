@@ -17,7 +17,7 @@ export async function GET(req: Request) {
       configured: isEmailConfigured(),
       gmailUserSet: Boolean(env.GMAIL_USER),
       passwordSet: Boolean(env.GMAIL_APP_PASSWORD),
-      from: env.EMAIL_FROM || env.GMAIL_USER || null,
+      from: env.GMAIL_USER || null,
       siteUrl: SITE_URL,
     });
   } catch (err) {

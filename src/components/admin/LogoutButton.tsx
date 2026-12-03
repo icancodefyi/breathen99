@@ -1,7 +1,13 @@
 'use client';
 import { useRouter } from 'next/navigation';
 
-export default function LogoutButton({ className }: { className?: string }) {
+export default function LogoutButton({
+  className,
+  loginPath = '/admin/login',
+}: {
+  className?: string;
+  loginPath?: string;
+}) {
   const router = useRouter();
   return (
     <button
@@ -12,7 +18,7 @@ export default function LogoutButton({ className }: { className?: string }) {
       }
       onClick={async () => {
         await fetch('/api/admin/logout', { method: 'POST' });
-        router.replace('/admin/login');
+        router.replace(loginPath);
         router.refresh();
       }}
     >

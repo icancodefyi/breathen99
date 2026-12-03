@@ -29,32 +29,62 @@ function sign(payload: string, secret: string) {
   return createHmac('sha256', secret).update(payload).digest();
 }
 
-/** Signed, expiring session token: base64url(payload).base64url(hmac). Contains no secrets. */
-export function createSessionToken(secret: string, ttlSec = ADMIN_SESSION_TTL_SEC, nowMs = Date.now()): string {
-  const payload = b64(JSON.stringify({ exp: Math.floor(nowMs / 1000) + ttlSec }));
+/** 'admin' can do everything. 'orders' can manage orders and only view the rest. */
+export type AdminRole = 'admin' | 'orders';
+
+/**
+ * Signed, expiring session token: base64url(payload).base64url(hmac). Contains no secrets.
+ * The role is inside the signed payload, so it cannot be changed without the secret.
+ */
+export function createSessionToken(
+  secret: string,
+  ttlSec = ADMIN_SESSION_TTL_SEC,
+  nowMs = Date.now(),
+  role: AdminRole = 'admin',
+): string {
+  const payload = b64(JSON.stringify({ exp: Math.floor(nowMs / 1000) + ttlSec, role }));
   return `${payload}.${b64(sign(payload, secret))}`;
 }
 
-export function verifySessionToken(token: string | undefined | null, secret: string, nowMs = Date.now()): boolean {
-  if (!token || token.length > 512) return false;
+/**
+ * Checks the signature and expiry and returns the role, or null when the token is not valid.
+ * A token made before roles existed has no role and counts as a full admin.
+ */
+export function readSessionToken(
+  token: string | undefined | null,
+  secret: string,
+  nowMs = Date.now(),
+): { role: AdminRole } | null {
+  if (!token || token.length > 512) return null;
   const [payload, sig, extra] = token.split('.');
-  if (!payload || !sig || extra !== undefined) return false;
+  if (!payload || !sig || extra !== undefined) return null;
 
   const expected = sign(payload, secret);
   let given: Buffer;
   try {
     given = Buffer.from(sig, 'base64url');
   } catch {
-    return false;
+    return null;
   }
-  if (given.length !== expected.length || !timingSafeEqual(given, expected)) return false;
+  if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
 
   try {
-    const { exp } = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as { exp?: unknown };
-    return typeof exp === 'number' && exp > Math.floor(nowMs / 1000);
+    const { exp, role } = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+      exp?: unknown;
+      role?: unknown;
+    };
+    if (typeof exp !== 'number' || exp <= Math.floor(nowMs / 1000)) return null;
+    if (role === undefined || role === 'admin') return { role: 'admin' };
+    if (role === 'orders') return { role: 'orders' };
+    return null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+/** True for any valid session, whatever its role. */
+export function verifySessionToken(token: string | undefined | null, secret: string, nowMs = Date.now()): boolean {
+  return readSessionToken(token, secret, nowMs) !== null;
 }
 
 /** Constant-time password comparison (hashes first so lengths never leak). */
