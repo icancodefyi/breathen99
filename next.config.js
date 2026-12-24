@@ -55,6 +55,8 @@ const nextConfig = {
       { source: '/:path*', headers: securityHeaders },
       { source: '/admin/:path*', headers: privateArea },
       { source: '/api/admin/:path*', headers: privateArea },
+      { source: '/creators/:path*', headers: privateArea },
+      { source: '/api/creators/:path*', headers: privateArea },
     ];
   },
 };

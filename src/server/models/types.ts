@@ -85,6 +85,10 @@ export interface CreatorDoc {
   couponCode: string;
   /** Where the creator's link leads: the checkout (default) or the homepage. */
   destination?: 'home' | 'checkout';
+  /** The dashboard password as "salt:hash". Missing on older creators until their first sign-in. */
+  passwordHash?: string;
+  /** The same password, encrypted, so the admin can show it and send it to the creator. */
+  passwordEnc?: string;
   active: boolean;
   createdAt: Date;
   updatedAt: Date;

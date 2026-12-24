@@ -14,7 +14,7 @@ export const orderPublicIdSchema = z.string().regex(/^[a-f0-9]{32}$/);
 /** Query-string filters shared by the admin list page and the CSV export. */
 export const orderFiltersSchema = z.object({
   q: z.string().trim().max(100).optional(),
-  status: z.enum(['all', 'paid', 'created', 'failed']).default('paid'),
+  status: z.enum(['all', 'paid', 'created', 'failed']).default('all'),
   fulfilment: z.enum(['all', ...FULFILMENT_STATUSES] as [string, ...string[]]).default('all'),
   source: z.string().trim().max(60).optional(),
   page: z.coerce.number().int().min(1).max(10_000).default(1),
@@ -174,6 +174,11 @@ export const creatorUpdateSchema = z
   })
   .partial()
   .refine((v) => Object.keys(v).length > 0, 'Nothing to change.');
+
+/** A password the admin sets for a creator. Leaving it out restores the name-based one. */
+export const creatorPasswordSchema = z.object({
+  password: z.string().min(10, 'Use at least 10 characters').max(200).optional(),
+});
 
 export const creatorSlugParamSchema = z.string().regex(/^[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$/);
 

@@ -4,7 +4,9 @@ import type { CreatorDoc } from '@/server/models/types';
 import { HttpError } from '@/lib/http';
 import type { Attribution } from '@/lib/attribution';
 import { createCoupon, couponStatus, getCoupon, type CouponStatus } from './coupons';
-import { couponDiscountLabel } from '@/lib/pricing';
+import { couponDiscountLabel, fixedPricesLabel, packOffersLabel } from '@/lib/pricing';
+import { creatorPasswordFor, passwordFields } from '@/lib/creator-password';
+import { getServerEnv } from '@/lib/env';
 import type { FixedPrice, PackOffer } from '@/lib/coupon-offer';
 
 export interface CreatorStats {
@@ -126,6 +128,7 @@ export async function createCreator(input: {
       handle: input.handle,
       couponCode: input.couponCode,
       destination: input.destination ?? 'checkout',
+      ...passwordFields(creatorPasswordFor(input.name), getServerEnv().ADMIN_SESSION_SECRET),
       active: true,
       createdAt: now,
       updatedAt: now,
@@ -246,3 +249,41 @@ export async function getCreatorDetail(slug: string): Promise<CreatorDetail | nu
     })),
   };
 }
+
+/**
+ * What a creator sees about their own link and coupon. Totals only: no customer details, and no order IDs
+ * (an order ID opens that customer's order and invoice pages).
+ */
+export async function getCreatorDashboard(slug: string) {
+  const detail = await getCreatorDetail(slug);
+  if (!detail) return null;
+  const { creator, coupon, stats, conversion, bySource } = detail;
+  const recent = await (await ordersCol())
+    .find({ status: 'paid', 'attribution.creatorSlug': slug })
+    .sort({ createdAt: -1 })
+    .limit(50)
+    .toArray();
+
+  return {
+    name: creator.name,
+    slug: creator.slug,
+    coupon: coupon && {
+      code: coupon.code,
+      discount: coupon.fixedPrices?.length
+        ? fixedPricesLabel(coupon.fixedPrices)
+        : coupon.packOffers?.length
+          ? packOffersLabel(coupon.packOffers)
+          : couponDiscountLabel(coupon.discountPct, coupon.discountType === 'flat' ? (coupon.discountRupees ?? 0) : 0),
+      status: detail.couponStatus,
+      uses: coupon.usedCount,
+      limit: coupon.usageLimit ?? null,
+      expiresAt: coupon.expiresAt ?? null,
+    },
+    stats,
+    conversion,
+    bySource,
+    sales: recent.map((o) => ({ date: o.paidAt ?? o.createdAt, cans: o.qty, total: o.pricing.total })),
+  };
+}
+
+export type CreatorDashboard = NonNullable<Awaited<ReturnType<typeof getCreatorDashboard>>>;

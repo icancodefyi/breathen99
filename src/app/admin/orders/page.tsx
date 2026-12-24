@@ -27,7 +27,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   const qs = (over: Record<string, string | number>) => {
     const p = new URLSearchParams();
     if (filters.q) p.set('q', filters.q);
-    if (filters.status !== 'paid') p.set('status', filters.status);
+    if (filters.status !== 'all') p.set('status', filters.status);
     if (filters.fulfilment !== 'all') p.set('fulfilment', filters.fulfilment);
     if (filters.source) p.set('source', filters.source);
     for (const [k, v] of Object.entries(over)) p.set(k, String(v));
@@ -70,10 +70,10 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
         <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">
           Payment
           <select className={SELECT} name="status" defaultValue={filters.status}>
+            <option value="all">All</option>
             <option value="paid">Paid</option>
             <option value="created">Awaiting payment</option>
             <option value="failed">Failed</option>
-            <option value="all">All</option>
           </select>
         </label>
         <label className="flex min-w-0 flex-col gap-2 text-caption font-medium tracking-[-0.005em] text-ink">

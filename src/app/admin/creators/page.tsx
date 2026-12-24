@@ -5,12 +5,14 @@ import DeleteButton from '@/components/admin/DeleteButton';
 import { inr, pct } from '@/components/admin/format';
 import { requireAdminPage } from '@/server/services/admin-auth';
 import { listCreators } from '@/server/services/creators';
+import { seedCreatorPasswords } from '@/server/services/creator-auth';
 import { BADGE, badgeTone } from '@/components/ui/Badge';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminCreatorsPage() {
   await requireAdminPage();
+  await seedCreatorPasswords();
   const creators = await listCreators();
 
   return (

@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import PageHead from '@/components/admin/PageHead';
 import { CreatorEditForm, CreatorLink } from '@/components/admin/CreatorAdmin';
 import DeleteButton from '@/components/admin/DeleteButton';
+import CreatorLogin from '@/components/admin/CreatorLogin';
+import { readableCreatorPassword, seedCreatorPasswords } from '@/server/services/creator-auth';
 import { day, inr, pct, sourceLabel, when } from '@/components/admin/format';
 import { creatorSlugParamSchema } from '@/lib/validation/admin';
 import { publicEnv } from '@/lib/env';
@@ -16,10 +18,11 @@ import { BADGE, badgeTone } from '@/components/ui/Badge';
 export const dynamic = 'force-dynamic';
 
 export default async function AdminCreatorPage({ params }: { params: Promise<{ slug: string }> }) {
-  await requireAdminPage();
+  const role = await requireAdminPage();
   const { slug } = await params;
   if (!creatorSlugParamSchema.safeParse(slug).success) notFound();
 
+  await seedCreatorPasswords();
   const detail = await getCreatorDetail(slug);
   if (!detail) notFound();
   const {
@@ -70,6 +73,13 @@ export default async function AdminCreatorPage({ params }: { params: Promise<{ s
             Opening this link records a visit, applies the creator&apos;s coupon and opens checkout.
           </p>
           <CreatorLink siteUrl={publicEnv.NEXT_PUBLIC_SITE_URL} slug={c.slug} />
+          {/* Only the full admin sees or changes creator passwords. */}
+          <CreatorLogin
+            siteUrl={publicEnv.NEXT_PUBLIC_SITE_URL}
+            slug={c.slug}
+            password={role === 'admin' ? readableCreatorPassword(c) : null}
+            canManage={role === 'admin'}
+          />
         </section>
 
         <section className="mb-4 rounded-(--radius-card) bg-surface p-[clamp(22px,3vw,36px)]">
